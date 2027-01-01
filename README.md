@@ -81,3 +81,41 @@ snapping to a nearby point. For example, a branch with origin 100 m can
 represent a supplied 0.3 m as 100.3 m, but the neighbouring binary64 value
 produced by `0.1 + 0.2` may not round-trip. Apply any approved input resolution
 when importing the source data. The library supplies no default rounding rule.
+
+## Evaluate a plan and profile together
+
+Install with `python -m pip install ".[plan,gis]"` for all current kernels.
+The base wheel includes the [criteria register](docs/CRITERIA.md) and
+[vertical geometry](docs/VERTICAL.md). The `plan` extra supplies SciPy for
+[clothoids and projection](docs/HORIZONTAL.md). The `gis` extra supplies
+NumPy and Shapely for [raster and polygon checks](docs/TERRAIN.md).
+
+Continuing the station example, a tangent heading east and a grade of 2%
+give different levels at the two points labelled 45. The plan and profile
+may have different element boundaries. Their complete domains must agree.
+
+```python
+from alignment_checker.geometry import Approach, ReferenceKind, SampleQuery
+from alignment_checker.horizontal import HorizontalAlignment, HorizontalElement, HorizontalKind
+from alignment_checker.provider import AlignmentGeometry
+from alignment_checker.vertical import GradeLine, VerticalProfile
+
+plan = HorizontalAlignment(
+    domain, (HorizontalElement("T", HorizontalKind.TANGENT, 0, 100, 0, 0, 0),), 0, 0
+)
+level = RevisionRef("P", "levels", "1")
+kind = ReferenceKind.FINISHED_SURFACE
+profile = VerticalProfile(
+    road, frame, 100, "local Z", level, kind, "axis", (GradeLine("G", 0, 100, 10, 0.02),)
+)
+geometry = AlignmentGeometry(project, plan, profile)
+for match in stations.inverse(45):
+    request = SampleQuery(match.location, level, kind, "axis", "local Z", Approach.FROM_LOWER_S)
+    sample = geometry.sample(request)
+    print(match.branch_id, sample.east_m, sample.elevation_m)
+# A 45.0 10.9
+# B 55.0 11.1
+```
+
+These synthetic checks use the same ground frame and datum throughout.
+No terrain transformation, design approval or native handover is implied.
