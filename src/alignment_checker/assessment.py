@@ -239,3 +239,15 @@ def frontier(scope: Scope, rows: tuple[Evidence, ...]) -> tuple[RevisionRef, ...
             front = [item for item in front if not _dominates(row, item)]
             front.append(row)
     return tuple(sorted((e.candidate for e in front), key=_revision_key))
+
+
+def dominates_values(scope: Scope, left: Evidence, right: Evidence) -> bool:
+    """Compare complete interval valuations independently of eligibility.
+
+    Require a passing left-hand incumbent. The right-hand alternative
+    may still need a hard check. No eligibility is conferred by this test.
+    """
+    if left.status(scope) is not RuleStatus.PASS:
+        raise ValueError("Only a verified incumbent can exclude an alternative")
+    right.status(scope)
+    return bool(right.values) and _dominates(left, right)
