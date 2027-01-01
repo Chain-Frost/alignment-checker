@@ -7,6 +7,8 @@ from types import MappingProxyType
 
 from ._validation import finite_number, validate_identifier
 from .contracts import EngineeringLocation, RevisionRef
+from .geometry import AlignmentSample, Approach, GeometryProvider, SampleQuery, sample_at
+from .stationing import StationMap
 
 
 class DistanceBasis(StrEnum):
@@ -197,3 +199,54 @@ class ProjectSnapshot:
         if location.s_m > domain.length_m:
             raise ValueError("Location is outside the alignment's canonical interval")
         return domain, frame
+
+    def validate_station_map(self, stations: StationMap) -> None:
+        """Verify a station map covers exactly its assigned canonical domain.
+
+        Parameters
+        ----------
+        stations : StationMap
+            Branch-qualified map for an alignment revision in this snapshot.
+
+        Raises
+        ------
+        ValueError
+            If the alignment or frame is stale, or the horizontal lengths differ.
+        """
+        if type(stations) is not StationMap:
+            raise TypeError("Expected a station map")
+        domain, _ = self.resolve(stations.location(0))
+        if stations.length_m != domain.length_m:
+            raise ValueError("Station map length differs from the pinned alignment length")
+
+    def sample(self, provider: GeometryProvider, query: SampleQuery) -> AlignmentSample:
+        """Check snapshot and endpoint consistency before requesting geometry.
+
+        Parameters
+        ----------
+        provider : GeometryProvider
+            Evaluator bound to this snapshot. It checks the level model,
+            components, internal knots and conversion availability.
+        query : SampleQuery
+            Requested position, level, datum and one-sided limit.
+
+        Returns
+        -------
+        AlignmentSample
+            Provider result matching the request.
+
+        Raises
+        ------
+        ValueError
+            If references, domain, datum, endpoint approach or response disagree.
+        """
+        if type(query) is not SampleQuery:
+            raise TypeError("Expected a sample query")
+        domain, frame = self.resolve(query.location)
+        if query.vertical_datum != frame.vertical_datum:
+            raise ValueError("Query vertical datum differs from the assigned frame")
+        if (query.location.s_m == 0 and query.approach is Approach.FROM_LOWER_S) or (
+            query.location.s_m == domain.length_m and query.approach is Approach.FROM_HIGHER_S
+        ):
+            raise ValueError("Requested approach lies outside the alignment")
+        return sample_at(provider, query)
