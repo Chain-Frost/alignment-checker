@@ -247,5 +247,8 @@ def test_continuous_transition_evidence() -> None:
         )
 
     assert calculate(blend).fill_m3 == 1
+    assert calculate(replace(blend, end_m=2)).fill_m3 == 1
+    with pytest.raises(ValueError, match="covering"):
+        calculate(replace(blend, end_m=0.5))
     with pytest.raises(ValueError, match="transition evidence"):
         calculate(replace(blend, ref=_ref("unrelated")))

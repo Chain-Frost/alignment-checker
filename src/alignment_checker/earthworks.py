@@ -171,7 +171,7 @@ def integrate_reach(
         Absolute check on reported polygon area in square metres. The
         geometric area is used for integration regardless of this check.
     transitions : tuple of side and transition pairs
-        Complete continuous transitions across this reach. Each affected
+        Continuous transitions covering this reach. Each affected
         side must retain the same transition reference in its evidence.
 
     Returns
@@ -206,9 +206,10 @@ def integrate_reach(
             or type(change) is not Transition
             or side in blends
             or change.kind is not TransitionKind.CONTINUOUS
-            or (change.start_m, change.end_m) != (sections[0].station_m, sections[-1].station_m)
+            or change.start_m > sections[0].station_m
+            or change.end_m < sections[-1].station_m
         ):
-            raise ValueError("Expected one complete continuous transition per changing side")
+            raise ValueError("Expected one covering continuous transition per changing side")
         blends[side] = change
     initial = {side.side: side.rules for side in first.sides}
     edges: list[tuple[XY, XY]] = []
@@ -238,8 +239,9 @@ def integrate_reach(
                 sources = evaluated.evidence.sources
                 if (
                     blend.ref not in sources
-                    or (index == 0 and blend.source not in sources)
-                    or (index == len(sections) - 1 and blend.target not in sources)
+                    or (blend.source not in sources and blend.target not in sources)
+                    or (section.station_m == blend.start_m and blend.source not in sources)
+                    or (section.station_m == blend.end_m and blend.target not in sources)
                 ):
                     raise ValueError("Missing continuous transition evidence")
         sample = end if index == len(sections) - 1 else _sample(geometry, section, section.sample.query.approach)
