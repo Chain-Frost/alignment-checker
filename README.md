@@ -2,7 +2,7 @@
 
 Python-first feasibility screening and optimisation for roads, rail and conveyors. Generate and assess geometrically feasible alternatives against terrain, environmental constraints, earthworks, waterways and cost; hand editable alignments to 12d for detailed design.
 
-**Status:** planning only. No engineering capability is qualified. Screening does not certify design compliance.
+**Status:** foundation under review in draft PR #17. No engineering capability is qualified. Screening does not certify design compliance.
 
 - [Agent instructions](AGENTS.md)
 - [Architecture](docs/ARCHITECTURE.md)
@@ -19,3 +19,7 @@ Commercial benchmarks: Trimble Quantm, Softree Optimal, Autodesk InfraWorks, Ben
 Licence: [Sustainable Use License 1.0](LICENSE), matching Ryan Tools. Python 3.14 only; Windows primary, Linux supported for computation and agent development.
 
 [Formation templates and zoned treatments](docs/FORMATION.md) are a core capability.
+
+See [the proposed portable assessment types](docs/adr/0013-shared-contracts.md)
+and [coordination issue #2](https://github.com/Chain-Frost/alignment-checker/issues/2)
+for review status. Development packaging and CI are tracked under #1.
