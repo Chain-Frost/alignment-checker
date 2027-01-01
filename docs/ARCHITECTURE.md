@@ -51,3 +51,19 @@ locks, spatial coverage, required cases and all hard rules independently at the
 declared final fidelity before ranking. Preserve failed and unresolved evidence
 even for a numerically converged candidate. External jobs and file writes belong
 to orchestration. No core dependency on a solver, CAD runtime or model launcher.
+
+### Time, valuation and evidence
+
+Distinguish installed inventory at a point in time from a construction event.
+A shared 40 m³ bench present in two snapshots is one 40 m³ placement. Never
+sum snapshots as events. Track removal separately. Check intermediate storage
+capacity in event order or with proven bounds. An exact closing mass alone
+cannot prove feasibility.
+
+Attribute each reused result to the new run, retaining its original physical
+input revisions and dependency key. A rate-only change reprices the same
+assessed haul plan without remeasurement. Rerun any allocation or ranking
+that consumed the changed rates. Store a rule outcome for each required scope
+and case. Fixture execution, workflow completion, solver termination and rule
+outcomes are separate. A time limit during final assessment leaves unfinished
+checks unverified even when a diagnostic report publishes successfully.

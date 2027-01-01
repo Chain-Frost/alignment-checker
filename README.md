@@ -23,3 +23,32 @@ Licence: [Sustainable Use License 1.0](LICENSE), matching Ryan Tools. Python 3.1
 See [the proposed portable assessment types](docs/adr/0013-shared-contracts.md)
 and [coordination issue #2](https://github.com/Chain-Frost/alignment-checker/issues/2)
 for review status. Development packaging and CI are tracked under #1.
+
+## Verify the foundation
+
+From a checkout containing the package and tooling, use a clean Python 3.14
+virtual environment. The following commands work on Windows and Linux.
+
+```sh
+python -m pip install -e ".[dev]"
+python -m ruff check .
+python -m ruff format --check .
+python -m pyright
+python -m pytest --doctest-modules src tests
+python -m build --wheel
+```
+
+The draft API can identify an engineering location before a geometry kernel is
+available. At a station equation the display may read 110 m while the canonical
+horizontal distance remains 60 m.
+
+```python
+from alignment_checker.contracts import EngineeringLocation, RevisionRef
+
+line = RevisionRef("P", "road", "1")
+frame = RevisionRef("P", "local", "2")
+point = EngineeringLocation(line, frame, 60.0)
+```
+
+Construction checks the record shape and project identity. A project resolver
+must still verify the assigned frame, alignment length and revision membership.
