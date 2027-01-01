@@ -46,6 +46,17 @@ class HorizontalError(ValueError):
         self.code = code
 
 
+def principal_heading(heading_rad: float) -> float:
+    """Reduce a finite heading to the principal interval in radians.
+
+    Preserve the conventional binary64 full turn in inputs within one turn.
+    Beyond that range, use trigonometric argument reduction so accumulated
+    error from division by a rounded value of 2π cannot change direction.
+    """
+    heading = finite_number(heading_rad, "Heading")
+    return remainder(heading, tau) if -tau <= heading <= tau else atan2(sin(heading), cos(heading))
+
+
 def _positive(value: float, name: str) -> float:
     number = finite_number(value, name)
     if number <= 0:
@@ -99,7 +110,6 @@ class HorizontalElement:
             "length_m",
             "east_m",
             "north_m",
-            "heading_rad",
             "start_curvature_per_m",
             "end_curvature_per_m",
         ):
@@ -119,7 +129,7 @@ class HorizontalElement:
         if not valid:
             raise HorizontalError(HorizontalErrorCode.INVALID_ELEMENT, f"Curvature incompatible with {self.kind}")
         _check_finite(self.length_m * k0, self.length_m * k1)
-        object.__setattr__(self, "heading_rad", remainder(self.heading_rad, tau))
+        object.__setattr__(self, "heading_rad", principal_heading(self.heading_rad))
 
     @property
     def end_s_m(self) -> float:

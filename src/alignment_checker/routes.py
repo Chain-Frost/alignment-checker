@@ -8,7 +8,7 @@ from alignment_checker._validation import finite_number, validate_identifier
 from alignment_checker.assessment import Evidence, Scan, Scope, reassess
 from alignment_checker.contracts import EngineeringLocation, RevisionRef, RuleStatus
 from alignment_checker.geometry import Approach
-from alignment_checker.horizontal import HorizontalAlignment
+from alignment_checker.horizontal import HorizontalAlignment, principal_heading
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,7 +48,7 @@ class Waypoint:
         sample = plan.evaluate(
             EngineeringLocation(domain.ref, domain.spatial_context, self.station_m), approach=self.approach
         )
-        delta = remainder(sample.heading_rad, tau) - remainder(self.heading_rad, tau)
+        delta = sample.heading_rad - principal_heading(self.heading_rad)
         return (
             hypot(sample.east_m - self.east_m, sample.north_m - self.north_m) <= self.radius_m
             and abs(remainder(delta, tau)) <= self.angular_tolerance_rad
