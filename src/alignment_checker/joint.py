@@ -4,9 +4,10 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from alignment_checker.assessment import Evidence, Scan, Scope, Stop, frontier, reassess
-from alignment_checker.contracts import RevisionRef, RuleStatus
+from alignment_checker.contracts import EngineeringLocation, RevisionRef, RuleStatus
 from alignment_checker.horizontal import HorizontalAlignment
 from alignment_checker.profile_search import ProfileLimits
+from alignment_checker.project import SpatialContext
 from alignment_checker.provider import AlignmentGeometry
 from alignment_checker.routes import Route, Waypoint, accepts_plan, ranked_plans
 from alignment_checker.vertical_opt import VerticalOptimisation, VerticalStop, optimise_vertical
@@ -103,6 +104,7 @@ def search_corridors(
     attempts: list[RouteAssessment] = []
     completed: list[Evidence] = []
     levels: set[RevisionRef] = set()
+    common_frame: SpatialContext | None = None
     stop = Stop.COMPLETE
 
     def verify(candidate: AlignmentGeometry) -> Evidence:
@@ -123,6 +125,11 @@ def search_corridors(
         initial = control.baseline
         if initial.plan != plan or control.limits.rule != profile_rule:
             raise ValueError("Controls do not match the proposed plan or profile rule")
+        _, resolved = initial.project.resolve(EngineeringLocation(ref, frame, 0))
+        if common_frame is None:
+            common_frame = resolved
+        elif resolved != common_frame:
+            raise ValueError("Conflicting definitions for the comparison frame")
         if initial.profile.level_model in levels:
             raise ValueError("A level revision cannot identify multiple plans")
         levels.add(initial.profile.level_model)

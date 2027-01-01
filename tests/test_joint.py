@@ -273,3 +273,37 @@ def test_route_budget_and_missing_haul() -> None:
     assert result.attempts[-1].vertical is None
     with pytest.raises(ValueError, match="Budgets"):
         run(0)
+
+
+def test_frame_collision() -> None:
+    """The same revision key cannot denote two distinct coordinate systems."""
+    generated = generate_routes(PROBLEM, _length, _length, budget=3)
+
+    def controls(plan: HorizontalAlignment) -> CorridorControls:
+        item = _controls(plan)
+        if len(plan.elements) == 1:
+            return item
+        other = replace(FRAME, horizontal_crs="unrelated grid")
+        project = replace(item.baseline.project, spatial_contexts=(other,))
+        return replace(item, baseline=replace(item.baseline, project=project))
+
+    def missing(g: AlignmentGeometry) -> Evidence:
+        return Evidence(g.profile.level_model, SCOPE.basis, (), ())
+
+    with pytest.raises(ValueError, match="Conflicting definitions"):
+        search_corridors(
+            generated.routes,
+            SCOPE,
+            controls,
+            lambda _: 0,
+            missing,
+            frame=FRAME.ref,
+            plan_rule=PLAN,
+            profile_rule=PROFILE,
+            footprint_rule=LAND,
+            haul_rule=HAUL,
+            max_abs_curvature_per_m=0.03,
+            route_budget=3,
+            evaluations_per_route=1,
+            assessments_per_route=1,
+        )
