@@ -25,3 +25,14 @@ Acceptance targets (proposed, refine before implementation): exact analytic geom
 ## Architecture decision gate (M0)
 
 #2 coordinates ARCH-A–L (#18–#29): see [decision/acceptance matrix](ARCHITECTURE_REGISTER.md). A, D, E, I and J can start independently; B/C follow A, F follows C, G follows D, H integrates A–G, K follows I, L starts controls early and reviews all final contracts. Research may proceed in parallel; implementation issue ownership is unchanged. Resolve blocking decisions before dependent implementation merges. Qualification witnesses are proposal-level until executed.
+
+## Delivery gates and evidence
+
+| Gate | Entry and exit evidence |
+|---|---|
+| A · #1 | Check final-head job names on a PR, then verify effective main rules and squash-only settings. A workflow file alone does not establish protection. |
+| B · #2 | Resolve A–K handoffs and review L against all 20 witnesses. Record proposed and accepted decisions separately. |
+| C · #2 | Exercise stable contracts on both supported systems and from an installed wheel. Keep implementation on draft branches pending A and the relevant accepted decisions. |
+| D · #3–#10 | Start #3 with synthetic rule conflicts, #4/#5 with reversal and station equations, #7 with datum and seam controls. Feed these into #6 editable handover, #8 split-section solids, #9 repeated crossings and #10 recosting. Require one owner per physical quantity. |
+| E · #11–#13 | Compare a fixed-plan solution with an exhaustive tiny case, then check search on a thin exclusion and locked interval. Replay non-dominated alternatives through independent final assessment including infeasible controls. |
+| F · #14–#16 | Maintain discrepancy and native evidence separately. Run #15 from a clean installation including invalid and cancelled requests. Qualify rail and conveyor cases with their own approved criteria and specialist evidence. |

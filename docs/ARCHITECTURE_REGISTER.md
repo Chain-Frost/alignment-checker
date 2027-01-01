@@ -52,3 +52,13 @@ These are design-only child issues of #2; implementation remains in #3–#16. De
 | ARCH-L: Engineering verification strategy | #29 | A–K for final review; controls can start now | #14, #1 | Predeclare tolerance rationale, analytic and independent numerical controls, external vendor comparison and native acceptance; trace each ARC to evidence and test owner. Witness failed/unknown status and discrepancy classification; no claims beyond evidence. |
 
 #2 owns shared contract integration. Claim each issue, record ADR ID/branch and affected files, and obtain review from dependent fronts. ARCH-L tracks all witnesses and reviews qualification readiness; it may start analytically while decisions are pending. Do not duplicate implementation tasks or merge until authorised.
+
+## Decision control
+
+Track branch heads, technical reviews and integration under #2. ADRs 0001–0006
+cover A, D, E, I, J and L respectively. 0007 remains a solver research note.
+Reservations are 0008 C, 0009 G, 0010 K, 0011 F, 0012 H, 0013 shared
+assessment types and 0014 B. Reservations and draft changes confer no approval.
+See [the shared boundary](adr/0013-shared-contracts.md). Record a decision as
+Accepted only after independent review and maintainer acceptance. Record deferred
+and rejected alternatives with rationale, and link any superseding record.
