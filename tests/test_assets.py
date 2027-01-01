@@ -94,6 +94,21 @@ def test_underresolved_railheads_fail_closed(unresolvable: str) -> None:
     assert result.section is None
 
 
+def test_unwrapped_pivot_heading() -> None:
+    """Range reduction uses the full precision of the trigonometric library."""
+    pivot = _query(TRACK, 40, ReferenceKind.RAILHEAD, Approach.FROM_HIGHER_S)
+    cant = RailCant(_ref("rail-model"), pivot, _ref("left"), _ref("right"), 0, -0.75, 1.5, 0.15)
+    sample = AlignmentSample(pivot, "plan", "profile", 40, 0, 10, 1e20, 0, 0)
+    result = resolve_rail_cant(PROJECT, cant, sample, traversal=Traversal.FORWARD)
+    assert result.section is not None
+    left, right = result.section.rails
+    # Independent high-precision cosine and sine at 10**20 radians.
+    east = 0.6452512852657808 * 0.75
+    north = 0.7639704044417283 * 0.75
+    assert (left.east_m, left.north_m) == pytest.approx((40 + east, north), abs=1e-9, rel=0)
+    assert (right.east_m, right.north_m) == pytest.approx((40 - east, -north), abs=1e-9, rel=0)
+
+
 def _conveyor() -> tuple[ConveyorTransfer, TransferActivation, ConveyorCase, ConveyorCase]:
     # The exit from flight A and the entrance into reverse-directed B
     # are at their respective higher canonical endpoints.

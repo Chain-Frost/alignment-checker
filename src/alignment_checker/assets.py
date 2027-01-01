@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from enum import StrEnum, auto
-from math import atan, cos, remainder, sin, tau
+from math import atan, cos, sin
 
 from alignment_checker._validation import finite_number
 from alignment_checker.contracts import RevisionRef, RuleStatus
@@ -117,8 +117,7 @@ def resolve_rail_cant(
         raise ValueError("Sample must match the pinned rail pivot query")
     sign = 1 if traversal is Traversal.FORWARD else -1
     slope = finite_number(model.left_minus_right_m / model.horizontal_span_m, "Canonical rail slope")
-    heading = remainder(pivot.heading_rad, tau)
-    left_e, left_n = -sin(heading), cos(heading)
+    left_e, left_n = -sin(pivot.heading_rad), cos(pivot.heading_rad)
 
     def head(rail: RevisionRef, u: float) -> RailHead:
         return RailHead(
