@@ -4,6 +4,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from enum import StrEnum, auto
+from fractions import Fraction
 from math import fsum
 
 from alignment_checker._validation import finite_number, validate_identifier
@@ -564,7 +565,7 @@ def _optional_sum(values: Iterable[float | None]) -> float | None:
 
 def _capacity(
     capacity: Capacity | None,
-    used_t: float | None,
+    amounts_t: Iterable[float | None] | Fraction | None,
     tolerance_t: float,
     *,
     code: str,
@@ -576,11 +577,16 @@ def _capacity(
         return HaulFinding(f"{code}_unknown", RuleStatus.UNVERIFIED, stage, node_id, arc_id=arc_id)
     if capacity.limit_t is None:
         return None
-    if used_t is None:
+    if isinstance(amounts_t, Fraction):
+        excess = amounts_t - Fraction(capacity.limit_t)
+    elif amounts_t is not None:
+        excess = _optional_sum((*amounts_t, -capacity.limit_t))
+    else:
+        excess = None
+    if excess is None:
         return HaulFinding(f"{code}_usage_unknown", RuleStatus.UNVERIFIED, stage, node_id, arc_id=arc_id)
-    residual = used_t - capacity.limit_t
-    if residual > tolerance_t:
-        return HaulFinding(code, RuleStatus.FAIL, stage, node_id, arc_id=arc_id, residual_t=residual)
+    if excess > tolerance_t:
+        return HaulFinding(code, RuleStatus.FAIL, stage, node_id, arc_id=arc_id, residual_t=float(excess))
     return None
 
 
@@ -772,8 +778,8 @@ def _inventory(
     results: list[StockpileAudit] = []
     for (stage, node), group in groups.items():
         key = stage, node
-        opening = _optional_sum(account.opening_t for account in group)
-        closing = _optional_sum(account.closing_t for account in group)
+        opening = _stock_mass(account.opening_t for account in group)
+        closing = _stock_mass(account.closing_t for account in group)
         extrema = _inventory_extrema(key, group, ordered[key], key in unresolved, tolerance, findings)
         maximum = max((value for value in (opening, closing, extrema[1]) if value is not None), default=None)
         op = operations.get(key)
@@ -782,8 +788,18 @@ def _inventory(
             findings.append(HaulFinding("inventory_capacity_unverified", RuleStatus.UNVERIFIED, stage, node))
         if finding := _capacity(capacity, maximum, tolerance, code="stockpile_capacity", stage=stage, node_id=node):
             findings.append(finding)
-        results.append(StockpileAudit(stage, node, opening, closing, *extrema))
+        reported = tuple(float(value) if value is not None else None for value in (opening, closing, *extrema))
+        results.append(StockpileAudit(stage, node, reported[0], reported[1], reported[2], reported[3]))
     return tuple(results)
+
+
+def _stock_mass(values: Iterable[float | None]) -> Fraction | None:
+    total = Fraction(0)
+    for value in values:
+        if value is None:
+            return None
+        total += Fraction(value)
+    return total
 
 
 def _inventory_extrema(
@@ -793,28 +809,28 @@ def _inventory_extrema(
     unresolved: bool,
     tolerance: float,
     findings: list[HaulFinding],
-) -> tuple[float | None, float | None]:
+) -> tuple[Fraction | None, Fraction | None]:
     stage, node = key
-    masses: dict[_AccountKey, float] = {}
+    masses: dict[_AccountKey, Fraction] = {}
     for account in accounts:
         if account.opening_t is None:
             return None, None
-        masses[_account_key(account)] = account.opening_t
+        masses[_account_key(account)] = Fraction(account.opening_t)
     if unresolved:
         # Ordering also matters to availability within each material/state.
         findings.append(HaulFinding("inventory_order_unknown", RuleStatus.UNVERIFIED, stage, node))
         return None, None
-    total = fsum(masses.values())
+    total = sum(masses.values(), Fraction(0))
     minimum = maximum = total
     for changes in events:
         if not changes.keys() <= masses.keys():
             return None, None
-        diffs: list[float] = []
+        # Exact binary-float inputs retain small transfers next to larger opening stocks.
         for account_key, quantities in changes.items():
-            diff = fsum(quantities)
-            mass = fsum((masses[account_key], *quantities))
+            diff = sum(map(Fraction, quantities), Fraction(0))
+            mass = masses[account_key] + diff
             masses[account_key] = mass
-            diffs.append(diff)
+            total += diff
             if mass < -tolerance:
                 findings.append(
                     HaulFinding(
@@ -824,10 +840,9 @@ def _inventory_extrema(
                         node,
                         material=account_key[2],
                         state=account_key[3],
-                        residual_t=-mass,
+                        residual_t=float(-mass),
                     )
                 )
-        total = fsum((total, *diffs))
         minimum = min(minimum, total)
         maximum = max(maximum, total)
     return minimum, maximum
@@ -936,27 +951,27 @@ def audit_haul_plan(graph: HaulGraphRevision, plan: HaulPlan, *, tolerance_t: fl
             continue
         op = operations.get(key)
         cap = op.capacity if op is not None else None
-        if finding := _capacity(
-            cap, _optional_sum(usage), tolerance, code="node_capacity", stage=stage, node_id=node_id
-        ):
+        if finding := _capacity(cap, usage, tolerance, code="node_capacity", stage=stage, node_id=node_id):
             findings.append(finding)
     capacity_balances: list[CapacityBalance] = []
     for node in graph.nodes:
         if node.kind not in (NodeKind.BORROW, NodeKind.DISPOSAL):
             continue
-        usage = _optional_sum(cumulative[node.node_id])
+        amounts = cumulative[node.node_id]
+        usage = _optional_sum(amounts)
         cap = node.cumulative_capacity
         remaining = None
         if usage is not None and cap is not None and cap.evidence is not None and cap.limit_t is not None:
-            remaining = cap.limit_t - usage
+            excess = _optional_sum((*amounts, -cap.limit_t))
+            remaining = -excess if excess is not None else None
         capacity_balances.append(CapacityBalance(node.node_id, cap, usage, remaining))
         if usage != 0 and (
-            finding := _capacity(cap, usage, tolerance, code="cumulative_capacity", node_id=node.node_id)
+            finding := _capacity(cap, amounts, tolerance, code="cumulative_capacity", node_id=node.node_id)
         ):
             findings.append(finding)
     for (stage, arc_id), loads in arc_loads.items():
         arc = arcs[stage, arc_id]
-        if finding := _capacity(arc.capacity, fsum(loads), tolerance, code="arc_capacity", stage=stage, arc_id=arc_id):
+        if finding := _capacity(arc.capacity, loads, tolerance, code="arc_capacity", stage=stage, arc_id=arc_id):
             findings.append(finding)
     balances = tuple(
         _balance(account, changes[_account_key(account)], tolerance, findings) for account in plan.accounts

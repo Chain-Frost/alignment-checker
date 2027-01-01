@@ -401,3 +401,47 @@ def test_path_and_node_load_use_shared_capacity(fixed_plan: tuple[HaulGraphRevis
     failure = audit_haul_plan(joined, reversed_path, tolerance_t=_TOL)
     assert failure.status is RuleStatus.FAIL
     assert failure.legs[0].dry_t_km is None
+
+
+def test_small_stock_transfer_above_a_large_capacity() -> None:
+    """Resolve a 1 t exceedance even when the reported peak rounds to the limit."""
+    graph, plan = _stock_case()
+    limit = 1e16
+    operations = (
+        graph.operations[0],
+        replace(graph.operations[1], capacity=Capacity(limit, _EVIDENCE)),
+        graph.operations[2],
+    )
+    accounts = (
+        replace(plan.accounts[0], production_t=1),
+        replace(plan.accounts[1], opening_t=limit, closing_t=limit),
+        replace(plan.accounts[2], consumption_t=1),
+    )
+    flows = tuple(replace(flow, dry_mass_t=1) for flow in plan.flows)
+    stage = HaulStage(_S1, tuple(flow.event for flow in flows), _EVIDENCE)
+    result = audit_haul_plan(
+        replace(graph, operations=operations),
+        replace(plan, stages=(stage,), accounts=accounts, flows=flows),
+        tolerance_t=0,
+    )
+    assert result.status is RuleStatus.FAIL
+    assert [(finding.code, finding.residual_t) for finding in result.findings] == [("stockpile_capacity", 1)]
+
+
+def test_shared_arc_capacity_excess_below_reporting_resolution() -> None:
+    """Summing signed loads and the limit preserves a one-tonne overload."""
+    limit = 1e16
+    graph = _graph(
+        (HaulNode("cut", NodeKind.EXCAVATION), HaulNode("fill", NodeKind.FILL)),
+        (_arc("main", "cut", "fill", 1000, capacity=Capacity(limit, _EVIDENCE)),),
+    )
+    accounts = (
+        _account("cut", _LOOSE, _A, production_t=limit),
+        _account("cut", _LOOSE, _B, production_t=1),
+        _account("fill", _LOOSE, _A, consumption_t=limit),
+        _account("fill", _LOOSE, _B, consumption_t=1),
+    )
+    flows = (_flow("A haul", "cut", "fill", limit, ("main",)), _flow("B haul", "cut", "fill", 1, ("main",), _B))
+    result = audit_haul_plan(graph, _plan(graph, accounts, flows), tolerance_t=0)
+    assert result.status is RuleStatus.FAIL
+    assert [(finding.code, finding.residual_t) for finding in result.findings] == [("arc_capacity", 1)]
