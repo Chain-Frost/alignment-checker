@@ -8,7 +8,14 @@ from shapely import Polygon
 
 from alignment_checker._validation import finite_number
 from alignment_checker.contracts import RevisionRef, RuleStatus
-from alignment_checker.formation import HeightCondition, MaterialPolygon, SectionResult
+from alignment_checker.formation import (
+    HeightCondition,
+    MaterialPolygon,
+    SectionResult,
+    Side,
+    Transition,
+    TransitionKind,
+)
 from alignment_checker.geometry import AlignmentSample, Approach, SampleQuery
 from alignment_checker.provider import AlignmentGeometry
 from alignment_checker.spatial import FramedPolygon, validate_area_geometry
@@ -37,12 +44,15 @@ class SectionSlice:
     """Keep placed layers separate from gross cut/fill polygons at a station."""
 
     result: SectionResult
+    sample: AlignmentSample
     layers: tuple[MaterialPolygon, ...] = ()
 
     def __post_init__(self) -> None:
         """Require completed evidence and immutable inputs."""
         if type(self.result) is not SectionResult or self.result.status is not RuleStatus.PASS:
             raise ValueError("Only complete passing section evaluations may be integrated")
+        if type(self.sample) is not AlignmentSample or self.sample.query.location != self.result.request.location:
+            raise ValueError("Source sample must match the section location")
         if type(self.layers) is not tuple or any(type(p) is not MaterialPolygon for p in self.layers):
             raise TypeError("Expected a tuple of layer polygons")
         for layer in self.layers:
@@ -92,8 +102,10 @@ def _sample(geometry: AlignmentGeometry, section: SectionSlice, approach: Approa
         req.location, req.reference_level, profile.kind, profile.component_id, profile.vertical_datum, approach
     )
     sample = geometry.sample(query)
-    if req.design_pivot.u_m != 0 or req.design_pivot.z_m != sample.elevation_m:
-        raise ValueError("Expected centreline pivot at the evaluated profile elevation")
+    if sample != section.sample:
+        raise ValueError("Source sample differs from the resolved alignment or required approach")
+    if req.design_pivot.z_m - req.design_pivot.u_m * req.crossfall != sample.elevation_m:
+        raise ValueError("Pivot and crossfall disagree with the evaluated profile")
     return sample
 
 
@@ -142,6 +154,7 @@ def integrate_reach(
     owner: RevisionRef,
     envelope: RevisionRef,
     area_tolerance_m2: float,
+    transitions: tuple[tuple[Side, Transition], ...] = (),
 ) -> EarthworksReach:
     """Integrate one event-free partition by the average end area method.
 
@@ -157,6 +170,9 @@ def integrate_reach(
     area_tolerance_m2 : float
         Absolute check on reported polygon area in square metres. The
         geometric area is used for integration regardless of this check.
+    transitions : tuple of side and transition pairs
+        Complete continuous transitions across this reach. Each affected
+        side must retain the same transition reference in its evidence.
 
     Returns
     -------
@@ -183,6 +199,18 @@ def integrate_reach(
     end = _sample(geometry, sections[-1], Approach.FROM_LOWER_S)
     if (start.plan_element_id, start.profile_element_id) != (end.plan_element_id, end.profile_element_id):
         raise ValueError("Split the reach at every plan and profile element boundary")
+    blends: dict[Side, Transition] = {}
+    for side, change in transitions:
+        if (
+            type(side) is not Side
+            or type(change) is not Transition
+            or side in blends
+            or change.kind is not TransitionKind.CONTINUOUS
+            or (change.start_m, change.end_m) != (sections[0].station_m, sections[-1].station_m)
+        ):
+            raise ValueError("Expected one complete continuous transition per changing side")
+        blends[side] = change
+    initial = {side.side: side.rules for side in first.sides}
     edges: list[tuple[XY, XY]] = []
     parts: dict[QuantityKey, list[float]] = {}
     previous: dict[QuantityKey, float] = {}
@@ -201,9 +229,20 @@ def integrate_reach(
             != first.request
         ):
             raise ValueError("Section context changed inside a reach")
-        if {s.side: s.rules for s in result.sides} != {s.side: s.rules for s in first.sides}:
-            raise ValueError("Split at every treatment boundary")
-        sample = end if index == len(sections) - 1 else _sample(geometry, section, Approach.FROM_HIGHER_S)
+        for evaluated in result.sides:
+            blend = blends.get(evaluated.side)
+            if blend is None:
+                if evaluated.rules != initial[evaluated.side]:
+                    raise ValueError("Split at every treatment boundary")
+            else:
+                sources = evaluated.evidence.sources
+                if (
+                    blend.ref not in sources
+                    or (index == 0 and blend.source not in sources)
+                    or (index == len(sections) - 1 and blend.target not in sources)
+                ):
+                    raise ValueError("Missing continuous transition evidence")
+        sample = end if index == len(sections) - 1 else _sample(geometry, section, section.sample.query.approach)
         current, right, left = _measure(section, sample, tol)
         edges.append((right, left))
         if index:

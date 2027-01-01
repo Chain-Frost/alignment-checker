@@ -16,7 +16,7 @@ evidence that all required physical items are represented.
 Split at every plan and profile join, ownership boundary, rule change, structure
 interface, onset of a new material or other discontinuity. Evaluate ending
 sections from lower chainage and starting sections from higher chainage.
-The centreline pivot elevation must equal the supplied profile level. Apply
+The crossfall plane at the centreline must match the supplied profile. Bind each slice to its actual sample and inward endpoint approach. A rule change is allowed on a complete continuous transition with side evidence at every station and source and target treatment references at the endpoints. Apply
 the caller's absolute area tolerance in square metres only when checking the
 reported area against its polygon. Resolve terrain support and nonconvergence
 before integration. Missing or failed evidence invalidates the estimate.
