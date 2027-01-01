@@ -100,14 +100,10 @@ from alignment_checker.horizontal import HorizontalAlignment, HorizontalElement,
 from alignment_checker.provider import AlignmentGeometry
 from alignment_checker.vertical import GradeLine, VerticalProfile
 
-plan = HorizontalAlignment(
-    domain, (HorizontalElement("T", HorizontalKind.TANGENT, 0, 100, 0, 0, 0),), 0, 0
-)
+plan = HorizontalAlignment(domain, (HorizontalElement("T", HorizontalKind.TANGENT, 0, 100, 0, 0, 0),), 0, 0)
 level = RevisionRef("P", "levels", "1")
 kind = ReferenceKind.FINISHED_SURFACE
-profile = VerticalProfile(
-    road, frame, 100, "local Z", level, kind, "axis", (GradeLine("G", 0, 100, 10, 0.02),)
-)
+profile = VerticalProfile(road, frame, 100, "local Z", level, kind, "axis", (GradeLine("G", 0, 100, 10, 0.02),))
 geometry = AlignmentGeometry(project, plan, profile)
 for match in stations.inverse(45):
     request = SampleQuery(match.location, level, kind, "axis", "local Z", Approach.FROM_LOWER_S)
