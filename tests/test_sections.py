@@ -442,6 +442,14 @@ def test_linear_and_one_sided_transitions() -> None:
     assert SectionIssue.UNSUPPORTED_TRANSITION in _issues(unsupported)
 
 
+def test_terrain_interpolation_avoids_overflow_of_finite_differences() -> None:
+    """Keep the interpolant finite even if both endpoint differences overflow."""
+    profile = _case((((-1e308, -1e308), (1e308, 1e308)),)).terrain
+    assert profile.elevation(0) == 0
+    assert profile.elevation(-1e308) == -1e308
+    assert profile.elevation(1e308) == 1e308
+
+
 def test_zone_and_geometry_evidence_are_revision_bound() -> None:
     """Keep stale metadata and unresolved swept scopes separate from valid rules."""
     case = _case()

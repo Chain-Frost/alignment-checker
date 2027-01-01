@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
 from enum import StrEnum, auto
 from itertools import pairwise
-from math import cos, fsum, sin
+from math import cos, fsum, isfinite, sin
 
 from shapely import LineString, Point
 
@@ -55,7 +55,16 @@ def _positive(value: float, name: str) -> float:
 def _lerp(a: float, b: float, fraction: float) -> float:
     if fraction == 0 or fraction == 1 or a == b:
         return b if fraction == 1 else a
+    if (a < 0 < b) or (b < 0 < a):
+        return (1 - fraction) * a + fraction * b
     return a + fraction * (b - a)
+
+
+def _fraction(value: float, start: float, end: float) -> float:
+    if not isfinite(end - start):
+        # A difference of finite endpoints can overflow before division.
+        value, start, end = value * 0.5, start * 0.5, end * 0.5
+    return (value - start) / (end - start)
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,7 +120,7 @@ class TerrainProfile:
         if index == 0 or index == len(self._offsets) or index - 1 in self._gaps_after:
             return None
         start, end = self._offsets[index - 1 : index + 1]
-        return _lerp(self._levels[index - 1], self._levels[index], (offset - start) / (end - start))
+        return _lerp(self._levels[index - 1], self._levels[index], _fraction(offset, start, end))
 
     def intervals(self, start: float, end: float) -> Iterator[tuple[float, float, bool]]:
         """Yield consecutive signed-offset pairs and whether each pair is covered."""
@@ -492,7 +501,7 @@ class _Panel:
 
 def _panels(terrain: TerrainProfile, start: SectionPoint, end: SectionPoint) -> Iterator[_Panel | None]:
     def design(offset: float) -> SectionPoint:
-        fraction = (offset - start.u_m) / (end.u_m - start.u_m)
+        fraction = _fraction(offset, start.u_m, end.u_m)
         return SectionPoint(offset, _lerp(start.z_m, end.z_m, fraction))
 
     for u, v, covered in terrain.intervals(start.u_m, end.u_m):
