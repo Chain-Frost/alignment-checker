@@ -1,0 +1,13 @@
+# Mandatory agent instructions
+
+Read README and all linked engineering and development policies before work. Claim a numbered issue by commenting with scope, branch, dependencies and planned files. Inspect current main and open PRs; avoid overlapping edits. Shared contracts require architecture coordination (#2). Never implement an unapproved engineering limit.
+
+- Work on a dedicated branch; no direct main commits, force pushes or unauthorised merges. Squash only. Batch related changes into one push; use integration PRs where useful.
+- Python 3.11-compatible syntax, target support 3.11–3.15; modern built-in generics, explicit public typing, strict Pyright, Ruff format (120 columns), NumPy-style scientific docstrings. Follow docs/DEVELOPMENT.md.
+- Prefer NumPy/SciPy and established geospatial libraries; no unnecessary dependencies or duplicated Ryan specialist functionality. No pinned Ryan package versions.
+- Keep deterministic numerical kernels separate from I/O, CLI, AI and optimisation. Validate finite values, units, CRS, vertical datum, chainage, geometry and coverage. Never silently fill missing evidence.
+- Hard constraints cannot be traded for cost. Recheck feasibility independently after optimisation. Never label screening as certified design.
+- Tests must include analytic controls, boundary/failure cases and relevant regression checks. Predeclare tolerances and report skips, failures and limitations. Never relax acceptance to make CI green.
+- Do not commit proprietary project data, credentials or licensed standards. Cite edition/clause and authorised derived rules.
+- AI may orchestrate and propose rules; engineers approve criteria. Never let AI invent engineering values or override validation.
+- PRs must link issues, identify base/head, document assumptions, tests, independent review and native-validation gaps. Do not claim unperformed checks.

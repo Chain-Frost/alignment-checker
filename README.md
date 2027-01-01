@@ -1,7 +1,14 @@
 # Alignment Checker
 
-Python-first feasibility screening and optimisation of large-scale road, rail and conveyor alignments. Assess geometry, terrain, earthworks, spatial constraints, waterways and cost trade-offs against a controlled project design basis. Export editable alignments for detailed design in 12d.
+Python-first feasibility screening and optimisation for roads, rail and conveyors. Generate and assess geometrically feasible alternatives against terrain, environmental constraints, earthworks, waterways and cost; hand editable alignments to 12d for detailed design.
 
-**Status:** planning; no engineering calculations are qualified yet. Screening is not detailed design or certification.
+**Status:** planning only. No engineering capability is qualified. Screening does not certify design compliance.
 
-Development is issue-led. Use branches and reviewed pull requests; squash merges only. Do not commit project-sensitive data or licensed standards. Repository governance and engineering acceptance must be established before implementation.
+- [Agent instructions](AGENTS.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Roadmap and work fronts](docs/ROADMAP.md)
+- [Engineering assurance](docs/ENGINEERING_ASSURANCE.md)
+- [Development and governance](docs/DEVELOPMENT.md)
+- [Project workspace context](docs/PROJECT_CONTEXT.md)
+
+Commercial benchmarks: Trimble Quantm, Autodesk InfraWorks and Softree Optimal. Evaluate using representative project data, not marketing claims. No licensed standards or confidential project data in this public repository.

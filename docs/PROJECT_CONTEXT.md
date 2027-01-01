@@ -1,0 +1,9 @@
+# ChatGPT project context
+
+Alignment Checker (Chain-Frost/alignment-checker) is a Python-first engineering feasibility and alignment optimisation project for large-scale roads, rail and conveyors. It complements 12d detailed design and TUFLOW/hydrology workflows; it is not a replacement for detailed engineering certification. Generate diverse corridors, apply exact horizontal/vertical geometry, assess mandatory tie-ins and exclusions using full construction footprints, compute earthworks, identify waterway crossings and upstream catchments, and compare cost/risk/environmental/operational objectives. Export editable 12d alignments and GIS/reporting outputs.
+
+Use project-specific approved standards registers (Austroads, authority/client supplements, ARR and asset-specific rail/conveyor requirements). Record edition, clause, applicability, units, assumptions and departures. Catchment area is only a preliminary proxy. Never invent limits or claim unverified compliance.
+
+Follow repository AGENTS.md and engineering/development policies. Use modern typed Python compatible with 3.11–3.15, NumPy/SciPy, established GIS libraries and selective Ryan ecosystem reuse. Require robust validation, analytic controls, reproducibility, independent review and native 12d acceptance where relevant. Windows primary, Linux secondary; Ruff, strict Pyright, pytest, NumPy docstrings, calendar versioning. Work issue-led on separate branches, coordinate parallel agents, batch changes and squash merge only when authorised and validated. Protect main. No confidential data or licensed standards in public GitHub.
+
+Start with geometry, existing alignment assessment and editable interchange; then quantities, waterways, vertical and horizontal optimisation, Pareto screening and multi-asset qualification. Consult live GitHub issues and PRs before work; do not assume past status remains current. Report assigned scope, evidence, limitations, dependencies and next actions.
