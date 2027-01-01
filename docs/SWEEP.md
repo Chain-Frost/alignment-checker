@@ -48,7 +48,8 @@ inside the half-planes of every admissible inner edge, verified against
 box corners. This accounts for world-coordinate rounding. Arithmetic
 failures preserve the last complete enclosure, if available. Element spans
 whose exact binary64 chainage cannot reproduce the authored endpoint
-are reported as a numerical limit.
+are reported as a numerical limit except for the complete constant-width
+case described under Chained primitives below.
 
 Refinement increases panel count up to the supplied maximum. The sum of
 outer-minus-inner polygon areas bounds the unclassified area of the
