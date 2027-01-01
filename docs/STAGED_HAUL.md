@@ -143,3 +143,7 @@ The [mirrored profile investigation](https://github.com/Chain-Frost/alignment-ch
 exhibited solver infeasibility at about 5.17e-10 t net deficit. Check source
 quantities and their numerical derivation before drawing a physical
 conclusion. Never automatically add material or change inventory.
+
+The balance is absent if inputs have not passed account validation or
+the aggregate mass cannot be represented. An unavailable aggregate
+does not override an established closure or a missing-evidence decision.

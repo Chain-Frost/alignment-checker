@@ -482,3 +482,19 @@ def test_fixed_mass_diagnostic(monkeypatch: pytest.MonkeyPatch) -> None:
     assert result.plan is result.audit is result.cost is None
     missing = replace(accounts[0], production_t=None)
     assert _allocate(graph, replace(plan, accounts=(missing, *accounts[1:])), rates).fixed_mass is None
+
+
+def test_unrepresentable_total_preserves_known_failure() -> None:
+    """Two finite sources can overflow a total without changing either closure."""
+    graph, plan, rates = _chain(2)
+    oversized = replace(
+        plan, accounts=tuple(replace(a, production_t=1e308) if a.node_id == "e" else a for a in plan.accounts)
+    )
+    closed = replace(
+        graph,
+        operations=tuple(replace(op, access=RuleStatus.FAIL) if op.node_id == "e" else op for op in graph.operations),
+    )
+    outcome = _allocate(closed, oversized, rates)
+    assert outcome.fixed_mass is None
+    assert outcome.status is AllocationStatus.INFEASIBLE
+    assert outcome.solver_status is None

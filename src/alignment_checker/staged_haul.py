@@ -475,9 +475,8 @@ def allocate_staged_haul(
     try:
         base = replace(base, fixed_mass=_fixed_mass(template, tolerance_t))
     except OverflowError:
-        return replace(
-            base, status=AllocationStatus.SOLVER_FAILURE, message="Fixed horizon mass outside numerical range"
-        )
+        # The optional diagnostic must not override established closures.
+        base = replace(base, fixed_mass=None)
     operations = {(op.stage, op.node_id): op for op in graph.operations}
     contradiction: str | None = None
     active_disposal: set[str] = set()
