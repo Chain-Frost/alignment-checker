@@ -13,3 +13,5 @@ Read README and all linked engineering and development policies before work. Cla
 - PRs must link issues, identify base/head, document assumptions, tests, independent review and native-validation gaps. Do not claim unperformed checks.
 
 - Formation templates are first-class, versioned project inputs; follow docs/FORMATION.md. Never assume symmetric cut/fill or a single global cross section. Resolve zone and height rules explicitly and recheck full footprint.
+
+- For shared contracts, check the ARC register and ARCH investigation issues under #2; submit an ADR and obtain independent review before dependent implementation. Proposed decisions are not accepted policy. Keep assessor independent of optimisation and native adapters; report unknown/unsupported cases explicitly.

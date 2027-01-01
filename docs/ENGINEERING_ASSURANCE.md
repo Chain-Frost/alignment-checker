@@ -11,3 +11,6 @@ Catchment area is a screening proxy, not discharge or structure sizing. Record i
 Qualification levels: analytic/synthetic, independent numerical comparison, representative project comparison, native 12d/TUFLOW acceptance. Never imply a later level from earlier evidence. Maintain discrepancy register (#14).
 
 Formation validation must include independent side-specific cut/fill, height-band and spatial-zone selection, transition boundaries, daylight failures and material conservation. See [formation contracts](FORMATION.md).
+
+
+Architecture acceptance witnesses are indexed in [ARC register](ARCHITECTURE_REGISTER.md); ARCH-L (#29) coordinates their independent qualification and discrepancies. Vendor documentation is feature evidence only, not native interoperability or numerical acceptance. Report fidelity/coverage and uncertainty per evaluator. Final assessment must be independent of the optimiser, including full selected-treatment footprint and constraint recheck.

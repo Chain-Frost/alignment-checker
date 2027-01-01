@@ -6,12 +6,15 @@ Python-first feasibility screening and optimisation for roads, rail and conveyor
 
 - [Agent instructions](AGENTS.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Architecture considerations and investigation register](docs/ARCHITECTURE_REGISTER.md)
+- [Commercial software feature evidence](docs/COMMERCIAL_FEATURES.md)
+- [Architecture decision records](docs/adr/README.md)
 - [Roadmap and work fronts](docs/ROADMAP.md)
 - [Engineering assurance](docs/ENGINEERING_ASSURANCE.md)
 - [Development and governance](docs/DEVELOPMENT.md)
 - [Project workspace context](docs/PROJECT_CONTEXT.md)
 
-Commercial benchmarks: Trimble Quantm, Autodesk InfraWorks and Softree Optimal. Evaluate using representative project data, not marketing claims. No licensed standards or confidential project data in this public repository.
+Commercial benchmarks: Trimble Quantm, Softree Optimal, Autodesk InfraWorks, Bentley OpenRoads/OpenRail, 12d and specialist conveyor software. Evaluate using representative project data, not marketing claims. No licensed standards or confidential project data in this public repository.
 
 Licence: [Sustainable Use License 1.0](LICENSE), matching Ryan Tools. Python 3.14 only; Windows primary, Linux supported for computation and agent development.
 

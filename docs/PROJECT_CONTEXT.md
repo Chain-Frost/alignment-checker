@@ -9,3 +9,6 @@ Follow repository AGENTS.md and engineering/development policies. Use modern typ
 Start with geometry, existing alignment assessment and editable interchange; then quantities, waterways, vertical and horizontal optimisation, Pareto screening and multi-asset qualification. Consult live GitHub issues and PRs before work; do not assume past status remains current. Report assigned scope, evidence, limitations, dependencies and next actions.
 
 Formation templates are mandatory: reusable snippet-like components, independent left/right cut/fill, height-dependent treatments, geographic zones, transitions, material layers and actual footprint feedback. Investigate 12d snippet import without assuming compatibility. Licence: Sustainable Use License 1.0 matching Ryan Tools.
+
+
+Architecture investigations ARC-01–20 / ARCH-A–L are indexed in docs/ARCHITECTURE_REGISTER.md (issues #18–#29 under #2). Use ADR framework and cited commercial feature register. Preserve independent deterministic assessment, multi-alignment identity, external specialist evaluators, scenario provenance and explicit fidelity/status; defer detailed specialist/CAD functionality until required.

@@ -23,3 +23,7 @@ Precompute terrain derivatives, spatial indexes and hydrological accumulation. C
 Road, rail and conveyor share geometry and spatial kernels but have separate approved engineering policies. Native 12d export must retain editable elements, not merely sampled polylines. TUFLOW and other hydraulic engines are optional external assessment stages.
 
 Formation is a separate deterministic kernel; see [formation contracts](FORMATION.md). Optimisation consumes evaluated sections and their actual footprints, not fixed buffers. Native 12d snippet import is an optional adapter, not the internal data model.
+
+## Design investigation programme
+
+See [ARC-01–20 and ARCH-A–L](ARCHITECTURE_REGISTER.md), [ADR workflow](adr/README.md) and [commercial feature evidence](COMMERCIAL_FEATURES.md). These are proposals to resolve before locking shared interfaces, not a commitment to implement every feature immediately. Separate network identity, environment and reference levels, formation and mutually exclusive structure segments, materials/haul, scenario/provenance and external evaluators. Assessment must work without a solver. Do not require proprietary native tools for portable compute or CI.
