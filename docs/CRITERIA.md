@@ -31,3 +31,7 @@ the limit remains unverified. Soft failures remain visible without changing hard
 eligibility. Eligibility covers only the supplied scalar inventory at this scope.
 Require the project observation manifest independently. Sequential, relational,
 lock, footprint and specialist compliance require their own evaluators.
+
+Status is computed directly from the ordered endpoints and limit. Margins are
+binary64 diagnostics. If either difference overflows, the finding retains
+its status and evidence and records `margin_overflow` without a margin pair.

@@ -110,3 +110,19 @@ def test_invalid() -> None:
         replace(OBS, low=91)
     with pytest.raises(ValueError, match="finite"):
         replace(MIN, limit=float("nan"))
+
+
+def test_diagnostic_precision() -> None:
+    """Retain decisions even where a signed margin exceeds the binary64 range."""
+    basis = replace(BASIS, rules=(replace(MIN, limit=-1),), departures=())
+    for value in (2**53, float(2**53)):
+        item = basis.assess(SCOPE, DAY, (replace(OBS, low=value, high=value),)).results[0]
+        assert item.effective.status is RuleStatus.PASS
+        assert item.effective.margins == (float(2**53), float(2**53))
+    basis = replace(basis, rules=(replace(MIN, limit=1e308), replace(MAX, limit=1e308)))
+    report = basis.assess(SCOPE, DAY, (replace(OBS, low=-1e308, high=-1e308),))
+    assert not report.eligible
+    assert [r.effective.status for r in report.results] == [RuleStatus.FAIL, RuleStatus.PASS]
+    for result in report.results:
+        assert result.effective.margins is None
+        assert result.effective.reason == "margin_overflow"

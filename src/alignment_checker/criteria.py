@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum, auto
+from math import isfinite
 
 from alignment_checker._validation import finite_number, validate_identifier
 from alignment_checker.contracts import RevisionRef, RuleStatus
@@ -194,16 +195,21 @@ def _compare(rule: Criterion, limit: float, obs: Observation | None) -> Finding:
         return Finding(RuleStatus.UNVERIFIED, "missing_measurement")
     if obs.unit != rule.unit:
         raise ValueError("Measurement unit mismatch")
+    limit = float(limit)
     if rule.direction is Bound.MINIMUM:
+        passes, fails = obs.low >= limit, obs.high < limit
         low, high = obs.low - limit, obs.high - limit
     else:
+        passes, fails = obs.high <= limit, obs.low > limit
         low, high = limit - obs.high, limit - obs.low
-    margins = (finite_number(low, "lower margin"), finite_number(high, "upper margin"))
-    if low >= 0:
-        return Finding(RuleStatus.PASS, "within_limit", margins)
-    if high < 0:
-        return Finding(RuleStatus.FAIL, "outside_limit", margins)
-    return Finding(RuleStatus.UNVERIFIED, "straddles_limit", margins)
+    margins = (low, high) if isfinite(low) and isfinite(high) else None
+    if passes:
+        status, reason = RuleStatus.PASS, "within_limit"
+    elif fails:
+        status, reason = RuleStatus.FAIL, "outside_limit"
+    else:
+        status, reason = RuleStatus.UNVERIFIED, "straddles_limit"
+    return Finding(status, reason if margins else "margin_overflow", margins)
 
 
 @dataclass(frozen=True, slots=True)
