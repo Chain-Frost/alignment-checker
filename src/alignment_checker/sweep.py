@@ -260,7 +260,9 @@ def _panel(
     right_a, left_a, right_b, left_b = offsets
     if element.kind is HorizontalKind.TANGENT:
         ideal = tuple(
-            _transform(element, heading, _exact_interval(s), _exact_interval(u))
+            (_exact_interval(Fraction(element.east_m) + s), _exact_interval(Fraction(element.north_m) + u))
+            if element.heading_rad == 0
+            else _transform(element, heading, _exact_interval(s), _exact_interval(u))
             for s, u in ((local_a, right_a), (local_b, right_b), (local_b, left_b), (local_a, left_a))
         )
         inner_vertices = outer_vertices = ideal

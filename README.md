@@ -160,3 +160,9 @@ Other costs are outside this synthetic scope.
 - [Continuous footprint bounds](docs/SWEEP.md)
 - [Profile enumeration](docs/PROFILE_SEARCH.md) and [route screening](docs/ROUTES.md)
 - [Independent assessment and uncertainty](docs/ASSESSMENT.md)
+
+The same control suite compares two refined plans. A zone widens the
+preferred route on the left by 2 m. Its batter hits a narrow exclusion
+between sampled sections. The alternative clears the exclusion, with
+60 m³ gross fill instead of 80 m³. This test uses constant levels and
+zone membership throughout each straight reach.
