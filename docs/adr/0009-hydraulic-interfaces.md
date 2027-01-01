@@ -1,6 +1,6 @@
 # ADR-0009: Waterway screening and hydraulic model interfaces (#24)
 
-- Status: Proposed, dependent on ARCH-D (#21). Integration owner #2; independent reviewer pending.
+- Status: Accepted for the internal boundary below. Detailed schemas and fixture tolerances remain proposed.
 - Scope: ARCH-G / ARC-10. Implementation consumers #9, #11 and #13.
 - Related: [geometry and stationing](0001-stationing.md), [surface contracts](0002-surface-contract.md), [engineering rules](0003-rule-contract.md), [formation](../FORMATION.md) and [engineering assurance](../ENGINEERING_ASSURANCE.md). Coordinate ARCH-C (#20), ARCH-E (#22) and ARCH-I (#26).
 
@@ -66,4 +66,7 @@ The following inputs are synthetic. Discrete categories, coverage, counts and to
 
 ## Review
 
-Author checked synthetic station, angle, area, grade and clearance arithmetic separately. Independent review, downstream contract concurrence and acceptance under #2 are pending.
+The #2 integration coordinator accepts this internal direction on 2027-01-01
+following [technical review of ARCH-G](https://github.com/Chain-Frost/alignment-checker/pull/37).
+
+Keep crossing occurrences distinct. Bind hydraulic evidence to event, revision, datum and coverage.

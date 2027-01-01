@@ -1,7 +1,7 @@
 # ADR-0001: Geometry, stationing and reference levels
 
-- Status: Proposed
-- Owner: ARCH-A under [#2](https://github.com/Chain-Frost/alignment-checker/issues/2). Independent reviewer and acceptance date pending.
+- Status: Accepted for the internal boundary below. Detailed schemas and fixture tolerances remain proposed.
+- Owner: ARCH-A under [#2](https://github.com/Chain-Frost/alignment-checker/issues/2).
 - Investigation: [#18](https://github.com/Chain-Frost/alignment-checker/issues/18) · ARC-01, ARC-05, ARC-17. Consumers #4 (plan), #5 (profile), #6 (interchange), #16 (asset extensions).
 - Related: [surface contract](0002-surface-contract.md), [interchange](0005-interchange.md), [verification controls](0006-verification-controls.md). Coordinate with ARCH-D (#21) for spatial mappings, ARCH-B/C (#19/#20) for attachments and formation, and ARCH-E/J (#22/#27) for policy and adapters.
 
@@ -68,4 +68,7 @@ This settles a proposed location and reference interface with explicit unsupport
 
 ## Review
 
-The controls are proposed executable acceptance witnesses. Independent technical review, integration owner decision, downstream agreement and native evidence are pending. No approved engineering limits or compatibility claims.
+The #2 integration coordinator accepts this internal direction on 2027-01-01
+following [technical review of ARCH-A](https://github.com/Chain-Frost/alignment-checker/pull/30).
+
+Canonical horizontal engineering metres, branch-qualified display labels and separate physical reference levels.

@@ -1,7 +1,7 @@
 # ADR-0011: Owned materials, staged haul and versioned costs
 
-- Status: Proposed
-- Owner: ARCH-F under [#2](https://github.com/Chain-Frost/alignment-checker/issues/2). Independent reviewer and acceptance date pending.
+- Status: Accepted for the internal boundary below. Detailed schemas and fixture tolerances remain proposed.
+- Owner: ARCH-F under [#2](https://github.com/Chain-Frost/alignment-checker/issues/2).
 - Investigation: [#23](https://github.com/Chain-Frost/alignment-checker/issues/23) · ARC-08, ARC-09, ARC-18. Consumers #8, #10, #11 and #13.
 - Related: [formation and structural ownership](0008-conditional-formation.md) (ARCH-C in #36), [network and work ownership](0014-network-and-ownership.md) (ARCH-B in #33), ARCH-I (#26), ARCH-H (#25).
 
@@ -60,4 +60,7 @@ Use sparse directed network representation; audit fixed paths and conservation i
 
 ## Review
 
-Independent technical review, architecture owner and consumer decisions, executable tests, representative controls and native evidence are pending.
+The #2 integration coordinator accepts this internal direction on 2027-01-01
+following [technical review of ARCH-F](https://github.com/Chain-Frost/alignment-checker/pull/38).
+
+Conserve dry solids by state and event, check intermediate inventory and separate quantities from valuation.

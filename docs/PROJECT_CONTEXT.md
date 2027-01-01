@@ -14,6 +14,6 @@ Formation templates are mandatory: reusable snippet-like components, independent
 Architecture investigations ARC-01–20 / ARCH-A–L are indexed in docs/ARCHITECTURE_REGISTER.md (issues #18–#29 under #2). Use ADR framework and cited commercial feature register. Preserve independent deterministic assessment, multi-alignment identity, external specialist evaluators, scenario provenance and explicit fidelity/status; defer detailed specialist/CAD functionality until required.
 
 For active work see #2 and draft #17. Use the [delivery gates](ROADMAP.md)
-and [shared contract proposal](adr/0013-shared-contracts.md). All investigation
-PRs target foundation/governance. Treat proposed schemas as review material.
+and [shared contract decision](adr/0013-shared-contracts.md). All investigation
+PRs target foundation/governance. Consult [decision control](ARCHITECTURE_REGISTER.md#decision-control) before extending contracts.
 Check #1 for enforcement evidence before integrating implementation.
