@@ -445,3 +445,46 @@ def test_shared_arc_capacity_excess_below_reporting_resolution() -> None:
     result = audit_haul_plan(graph, _plan(graph, accounts, flows), tolerance_t=0)
     assert result.status is RuleStatus.FAIL
     assert [(finding.code, finding.residual_t) for finding in result.findings] == [("arc_capacity", 1)]
+
+
+def test_known_overruns_survive_unknown_capacity_contributions(
+    fixed_plan: tuple[HaulGraphRevision, HaulPlan],
+) -> None:
+    """Known nonnegative contributions can exceed a bound before evidence is complete."""
+    graph, plan = fixed_plan
+    pit = replace(graph.nodes[1], cumulative_capacity=Capacity(19, _EVIDENCE))
+    graph = replace(graph, nodes=(graph.nodes[0], pit, *graph.nodes[2:]))
+    plan = replace(plan, accounts=(*plan.accounts, _account("pit", _BANK, _B, production_t=None)))
+    borrow = audit_haul_plan(graph, plan, tolerance_t=_TOL)
+    assert borrow.status is RuleStatus.FAIL
+    assert [(finding.code, finding.status, finding.residual_t) for finding in borrow.findings] == [
+        ("cumulative_capacity", RuleStatus.FAIL, 1),
+        ("balance_unknown", RuleStatus.UNVERIFIED, None),
+    ]
+
+    stock_graph, stock_plan = _stock_case()
+    accounts = (*stock_plan.accounts, _account("stock", _LOOSE, _B, opening_t=6, closing_t=None))
+    stockpile = audit_haul_plan(stock_graph, replace(stock_plan, accounts=accounts), tolerance_t=_TOL)
+    assert stockpile.status is RuleStatus.FAIL
+    assert [
+        (finding.code, finding.residual_t) for finding in stockpile.findings if finding.status is RuleStatus.FAIL
+    ] == [
+        ("stockpile_capacity", 1),
+    ]
+    assert stockpile.stockpiles[0].closing_t is None
+
+
+def test_known_intermediate_stockpile_subtotal_exceeds_limit() -> None:
+    """A second material of unknown quantity cannot remove the known 25 t peak."""
+    graph, plan = _stock_case()
+    stage = HaulStage(_S1, (_ref("receipt"), _ref("dispatch")), _EVIDENCE)
+    accounts = (*plan.accounts, _account("stock", _LOOSE, _B, opening_t=None, closing_t=None))
+    updated = replace(plan, accounts=accounts, stages=(stage,))
+    result = audit_haul_plan(graph, updated, tolerance_t=_TOL)
+    assert result.status is RuleStatus.FAIL
+    assert [(finding.code, finding.residual_t) for finding in result.findings if finding.status is RuleStatus.FAIL] == [
+        ("stockpile_capacity", 5),
+    ]
+    assert result.stockpiles[0].maximum_t is None
+    dispatched_first = replace(updated, stages=(replace(stage, inventory_order=(_ref("dispatch"), _ref("receipt"))),))
+    assert audit_haul_plan(graph, dispatched_first, tolerance_t=_TOL).status is RuleStatus.UNVERIFIED
