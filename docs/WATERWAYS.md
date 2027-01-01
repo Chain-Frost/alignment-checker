@@ -66,7 +66,9 @@ is no unique through path, the inventory records an ambiguous contact. An overla
 has an alignment station interval and suppresses a duplicate point at its shared
 control endpoints. Point contact at an endpoint or return on the same side is a
 touch. The unsigned angle is the smaller angle between tangent lines, with skew
-measured from perpendicular, both in radians. Bends without unique tangents,
+measured from perpendicular, both in radians. Exact ray ordering retains
+transverse contacts even when near-parallel bearings would round to the same
+angle. Bends without unique tangents,
 touches, ambiguous contacts and overlaps carry no single angle.
 
 The inventory coverage reports the completeness of the stream catalogue across

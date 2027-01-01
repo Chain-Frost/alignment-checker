@@ -1,7 +1,7 @@
 """Analytic controls for the portable waterway screen."""
 
 from dataclasses import replace
-from math import hypot, pi
+from math import hypot, inf, nextafter, pi
 
 import pytest
 from shapely import Polygon
@@ -262,3 +262,31 @@ def test_collinear_seam_preserves_oblique_angle() -> None:
     assert network.screen(trace) == network.screen(refined)
     (hit,) = network.screen(refined).occurrences
     assert hit.angle_rad == pytest.approx(pi / 4, rel=0, abs=RADIAN_ABS)
+
+
+def test_distinguishable_near_parallel_crossing_is_transverse() -> None:
+    """Angular classification must survive two bearings rounding identically."""
+    stream_y = nextafter(3.0, inf)
+    a = DrainageNode("A", (-1, -stream_y), (), ())
+    b = DrainageNode("B", (1, stream_y), (), ())
+    stream = DrainageReach(_ref("stream"), (a.xy_m, (0, 0), b.xy_m), ((0, "A"), (2, "B")))
+    trace = _trace(((-1, -3), (0, 0), (1, 3)), (0, 4, 8))
+    (hit,) = DrainageNetwork(BASIS, (a, b), (stream,)).screen(trace).occurrences
+    assert hit.contact is ContactType.TRANSVERSE
+    assert hit.start.s_m == 4
+    assert hit.angle_rad is not None
+    assert hit.angle_rad > 0
+    assert hit.angle_rad == pytest.approx((stream_y - 3) / 10, rel=0, abs=RADIAN_ABS)
+
+
+def test_skew_is_retained_when_angle_rounds_to_perpendicular() -> None:
+    """Compute near-zero skew directly instead of subtracting rounded angles."""
+    tilt = 2.0**-54
+    a = DrainageNode("A", (-tilt, -1), (), ())
+    b = DrainageNode("B", (tilt, 1), (), ())
+    stream = DrainageReach(_ref("stream"), (a.xy_m, b.xy_m), ((0, "A"), (1, "B")))
+    trace = _trace(((-1, 0), (1, 0)), (0, 2))
+    (hit,) = DrainageNetwork(BASIS, (a, b), (stream,)).screen(trace).occurrences
+    assert hit.contact is ContactType.TRANSVERSE
+    assert hit.angle_rad == pi / 2
+    assert hit.skew_rad == tilt

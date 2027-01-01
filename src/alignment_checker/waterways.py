@@ -6,8 +6,9 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum, auto
 from fractions import Fraction
+from functools import cmp_to_key
 from itertools import pairwise
-from math import atan2, hypot, isfinite, pi
+from math import atan2, hypot, isfinite
 from types import MappingProxyType
 
 from shapely import Geometry, LineString, Point, STRtree
@@ -19,7 +20,8 @@ from .project import DistanceBasis, SpatialContext
 from .spatial import FramedPolygon, validate_metre_frame
 
 type XY = tuple[float, float]
-type Directions = tuple[XY, XY]
+type _Vector = tuple[Fraction, Fraction]
+type _Directions = tuple[_Vector, _Vector]
 
 
 def _check_xy(xy: XY) -> None:
@@ -263,12 +265,8 @@ class CrossingOccurrence:
     start_xy_m: XY
     end_xy_m: XY
     angle_rad: float | None
+    skew_rad: float | None
     contributing_area: ContributingArea | None
-
-    @property
-    def skew_rad(self) -> float | None:
-        """Return the unsigned angular deviation from perpendicular."""
-        return None if self.angle_rad is None else pi / 2 - self.angle_rad
 
 
 @dataclass(frozen=True, slots=True)
@@ -402,20 +400,35 @@ def _merge_hits(hits: list[_Hit]) -> Iterator[_Hit]:
     yield previous
 
 
-def _vector(origin: XY, target: XY) -> XY:
-    return target[0] - origin[0], target[1] - origin[1]
+def _vector(origin: XY, target: XY) -> _Vector:
+    return Fraction(target[0]) - Fraction(origin[0]), Fraction(target[1]) - Fraction(origin[1])
 
 
-def _scaled(vector: XY) -> XY:
-    x, y = vector
-    scale = max(abs(x), abs(y))
-    return x / scale, y / scale
+def _determinant(a: _Vector, b: _Vector) -> Fraction:
+    return a[0] * b[1] - a[1] * b[0]
 
 
-def _straight(rays: Directions) -> bool:
-    (x0, y0), (x1, y1) = rays
-    opposite = (x0 < 0) != (x1 < 0) if x0 != 0 else (y0 < 0) != (y1 < 0)
-    return opposite and Fraction(x0) * Fraction(y1) == Fraction(y0) * Fraction(x1)
+def _dot(a: _Vector, b: _Vector) -> Fraction:
+    return a[0] * b[0] + a[1] * b[1]
+
+
+def _first_half(ray: _Vector) -> bool:
+    x, y = ray
+    return y > 0 or (y == 0 and x >= 0)
+
+
+def _angular_order(a: _Vector, b: _Vector) -> int:
+    """Order nonzero rays counterclockwise without rounded bearings."""
+    half_a, half_b = _first_half(a), _first_half(b)
+    if half_a != half_b:
+        return -1 if half_a else 1
+    determinant = _determinant(a, b)
+    return (determinant < 0) - (determinant > 0)
+
+
+def _straight(rays: _Directions) -> bool:
+    a, b = rays
+    return _determinant(a, b) == 0 and _dot(a, b) < 0
 
 
 def _matched_vertex(vertices: tuple[XY, ...], segment: int, xy: XY) -> int | None:
@@ -426,7 +439,7 @@ def _matched_vertex(vertices: tuple[XY, ...], segment: int, xy: XY) -> int | Non
     return None
 
 
-def _directions(vertices: tuple[XY, ...], segment: int, vertex: int | None) -> Directions | None:
+def _directions(vertices: tuple[XY, ...], segment: int, vertex: int | None) -> _Directions | None:
     if vertex is None:
         direction = _vector(vertices[segment], vertices[segment + 1])
         return (-direction[0], -direction[1]), direction
@@ -435,24 +448,28 @@ def _directions(vertices: tuple[XY, ...], segment: int, vertex: int | None) -> D
     return _vector(vertices[vertex], vertices[vertex - 1]), _vector(vertices[vertex], vertices[vertex + 1])
 
 
-def _bearing(x: float, y: float) -> float:
-    angle = atan2(y, x)
-    return -pi if angle == pi else angle
-
-
-def _point_contact(alignment: Directions | None, stream: Directions | None) -> tuple[ContactType, float | None]:
+def _point_contact(
+    alignment: _Directions | None,
+    stream: _Directions | None,
+) -> tuple[ContactType, float | None, float | None]:
     if alignment is None or stream is None:
-        return ContactType.TOUCH, None
-    directions = sorted((_bearing(x, y), owner) for owner, rays in enumerate((alignment, stream)) for x, y in rays)
-    for index, (angle, owner) in enumerate(directions):
-        next_angle, next_owner = directions[(index + 1) % 4]
-        if angle == next_angle or owner == next_owner:
-            return ContactType.TOUCH, None
-    angle = None
-    if _straight(alignment) and _straight(stream):
-        a, b = _scaled(alignment[1]), _scaled(stream[1])
-        angle = atan2(abs(a[0] * b[1] - a[1] * b[0]), abs(a[0] * b[0] + a[1] * b[1]))
-    return ContactType.TRANSVERSE, angle
+        return ContactType.TOUCH, None, None
+    angle_key = cmp_to_key(_angular_order)
+    directions = sorted(
+        ((ray, owner) for owner, rays in enumerate((alignment, stream)) for ray in rays),
+        key=lambda item: angle_key(item[0]),
+    )
+    for index, (ray, owner) in enumerate(directions):
+        next_ray, next_owner = directions[(index + 1) % 4]
+        if owner == next_owner or _angular_order(ray, next_ray) == 0:
+            return ContactType.TOUCH, None, None
+    if not _straight(alignment) or not _straight(stream):
+        return ContactType.TRANSVERSE, None, None
+    a, b = alignment[1], stream[1]
+    cross, dot = abs(_determinant(a, b)), abs(_dot(a, b))
+    scale = max(cross, dot)
+    sine, cosine = float(cross / scale), float(dot / scale)
+    return ContactType.TRANSVERSE, atan2(sine, cosine), atan2(cosine, sine)
 
 
 @dataclass(frozen=True, slots=True)
@@ -483,7 +500,7 @@ class DrainageNetwork:
     _areas: Mapping[str, ContributingArea] = field(init=False, repr=False, compare=False)
     _routing: tuple[_ReachRouting, ...] = field(init=False, repr=False, compare=False)
     _owner: Mapping[str, RevisionRef] = field(init=False, repr=False, compare=False)
-    _node_directions: Mapping[str, Directions] = field(init=False, repr=False, compare=False)
+    _node_directions: Mapping[str, _Directions] = field(init=False, repr=False, compare=False)
     _confluences: frozenset[str] = field(init=False, repr=False, compare=False)
     _tree: STRtree = field(init=False, repr=False, compare=False)
     _segments: tuple[_IndexedSegment, ...] = field(init=False, repr=False, compare=False)
@@ -509,8 +526,8 @@ class DrainageNetwork:
         routing: list[_ReachRouting] = []
         incoming_refs: dict[str, list[RevisionRef]] = {}
         downstream: dict[str, tuple[str, RevisionRef]] = {}
-        in_directions: dict[str, list[XY]] = {}
-        out_directions: dict[str, XY] = {}
+        in_directions: dict[str, list[_Vector]] = {}
+        out_directions: dict[str, _Vector] = {}
         for reach in self.reaches:
             if type(reach) is not DrainageReach:
                 raise TypeError("Expected drainage reaches")
@@ -570,7 +587,7 @@ class DrainageNetwork:
         trace: AlignmentTrace,
         hit: _Hit,
         reach_index: int,
-    ) -> tuple[ContactType, float | None, ContributingArea] | None:
+    ) -> tuple[ContactType, float | None, float | None, ContributingArea] | None:
         reach = self.reaches[reach_index]
         routing = self._routing[reach_index]
         xy = hit.start_xy
@@ -584,7 +601,7 @@ class DrainageNetwork:
                 stream_direction = _directions(reach.vertices, 0, vertex)
             area = self._areas[node]
             if stream_direction is None and node in self._confluences:
-                return ContactType.AMBIGUOUS, None, area
+                return ContactType.AMBIGUOUS, None, None, area
         else:
             preceding = bisect_right(routing.control_indices, hit.stream_segment) - 1
             control = reach.controls[preceding][1]
@@ -600,8 +617,10 @@ class DrainageNetwork:
             stream_direction = _directions(reach.vertices, hit.stream_segment, vertex)
 
         alignment_vertex = _matched_vertex(trace.vertices, hit.segment, xy)
-        contact, angle = _point_contact(_directions(trace.vertices, hit.segment, alignment_vertex), stream_direction)
-        return contact, angle, area
+        contact, angle, skew = _point_contact(
+            _directions(trace.vertices, hit.segment, alignment_vertex), stream_direction
+        )
+        return contact, angle, skew, area
 
     def screen(self, trace: AlignmentTrace) -> CrossingInventory:
         """Inventory point and interval contacts on the supplied canonical trace."""
@@ -635,7 +654,7 @@ class DrainageNetwork:
             reach = self.reaches[reach_index].ref
             ordinal = 0
             for hit in hits:
-                contact, angle, area = ContactType.OVERLAP, None, None
+                contact, angle, skew, area = ContactType.OVERLAP, None, None, None
                 if hit.start_m == hit.end_m:
                     node = self._routing[reach_index].controls_by_xy.get(hit.start_xy)
                     if node is not None and (hit.start_m, node) in overlap_controls:
@@ -643,7 +662,7 @@ class DrainageNetwork:
                     point = self._point_occurrence(trace, hit, reach_index)
                     if point is None:
                         continue
-                    contact, angle, area = point
+                    contact, angle, skew, area = point
                 occurrences.append(
                     CrossingOccurrence(
                         CrossingKey(self.basis.ref, trace.ref, reach, ordinal),
@@ -653,6 +672,7 @@ class DrainageNetwork:
                         hit.start_xy,
                         hit.end_xy,
                         angle,
+                        skew,
                         area,
                     )
                 )
