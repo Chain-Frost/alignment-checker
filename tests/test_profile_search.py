@@ -97,3 +97,11 @@ def test_stale_profile_and_basis() -> None:
             search_profiles(BASE, (p,), LIMITS, SCOPE, _cost, budget=1)
     with pytest.raises(ValueError, match="candidate"):
         search_profiles(BASE, PROFILES, LIMITS, SCOPE, lambda _: _cost(BASE), budget=4)
+
+
+def test_stop_between_profiles() -> None:
+    """Preserve the first complete assessment at cancellation."""
+    stop = iter((False, True))
+    scan = search_profiles(BASE, PROFILES, LIMITS, SCOPE, _cost, budget=4, cancelled=lambda: next(stop))
+    assert scan.stop is Stop.CANCELLED
+    assert scan.frontier == (_ref("0"),)

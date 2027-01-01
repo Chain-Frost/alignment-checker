@@ -30,3 +30,7 @@ Real drainage, unit rates, constraints and treatment geometry need separate
 evidence. Complexity is linear in the total elements tested plus lock
 queries, downstream evaluation and frontier maintenance. Keep large search
 spaces outside this small reference enumerator.
+
+The scan retains the aggregate geometry outcome. Archive the exact input
+profiles, limits and independent residuals separately. Detailed per-element
+residual reports remain outstanding. Cancellation is checked between profiles.

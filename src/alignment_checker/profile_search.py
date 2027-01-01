@@ -81,6 +81,7 @@ def search_profiles(
     assess: Callable[[AlignmentGeometry], Evidence],
     *,
     budget: int,
+    cancelled: Callable[[], bool] | None = None,
 ) -> Scan:
     """Compare a finite design catalogue using fresh whole-candidate evidence.
 
@@ -98,6 +99,8 @@ def search_profiles(
     assess : callable
         Recompute remaining hard checks, earthworks and crossing valuation
         on the supplied geometry. Return evidence for this level revision.
+    cancelled : callable, optional
+        Stop between complete candidate assessments.
     budget : int
         Cap on profiles considered, including geometric failures.
 
@@ -130,4 +133,4 @@ def search_profiles(
             raise TypeError("Expected immutable assessment evidence")
         return replace(report, checks=((limits.rule, RuleStatus.PASS), *report.checks))
 
-    return reassess(scope, tuple(p.level_model for p in alternatives), verify, budget=budget)
+    return reassess(scope, tuple(p.level_model for p in alternatives), verify, budget=budget, cancelled=cancelled)
