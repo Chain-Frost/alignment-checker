@@ -449,3 +449,36 @@ def _check_chain(result: staged.StagedHaulResult, arcs_per_stage: int) -> None:
 def test_sparse_chain_scales_by_staged_arc_count() -> None:
     """Verify the four stages and reuse of arc IDs at modest CI scale."""
     _check_chain(_allocate(*_chain(250)), 250)
+
+
+def test_fixed_mass_diagnostic(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Preserve an exact signed residual even when rounded totals agree."""
+    graph, plan, rates = _fixture()
+    ordinary = _allocate(graph, plan, rates)
+    assert ordinary.fixed_mass == staged.FixedMassBalance(13, 15, -2, TOLERANCE_T)
+    assert ordinary.status is AllocationStatus.AUDITED
+
+    def infeasible(*args: object) -> tuple[int, str, None, None]:
+        del args
+        return 2, "synthetic termination", None, None
+
+    monkeypatch.setattr(staged, "_run_highs", infeasible)
+    graph, plan, rates = _chain(2)
+    tiny = 2.0**-41
+    # Two dispatches and two receipts. The second, large pair cancels
+    # exactly but hides the difference when totals are rounded separately.
+    accounts = tuple(
+        replace(a, production_t=20 if a.stage == plan.stages[0].revision else 65536)
+        if a.node_id == "e"
+        else replace(a, consumption_t=20 + tiny if a.stage == plan.stages[1].revision else 65536)
+        if a.node_id == "f"
+        else a
+        for a in plan.accounts
+    )
+    graph = replace(graph, operations=tuple(replace(op, capacity=FREE) for op in graph.operations))
+    result = _allocate(graph, replace(plan, accounts=accounts), rates)
+    assert result.fixed_mass == staged.FixedMassBalance(65556, 65556, -tiny, TOLERANCE_T)
+    assert result.status is AllocationStatus.SOLVER_INFEASIBLE
+    assert result.plan is result.audit is result.cost is None
+    missing = replace(accounts[0], production_t=None)
+    assert _allocate(graph, replace(plan, accounts=(missing, *accounts[1:])), rates).fixed_mass is None
