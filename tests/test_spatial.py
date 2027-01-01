@@ -1,7 +1,7 @@
 """Deterministic exclusion and tie-in witness cases for GIS-01."""
 
 from dataclasses import replace
-from math import pi
+from math import atan2, pi
 
 import pytest
 from shapely import Point, Polygon
@@ -131,3 +131,11 @@ def test_mandatory_tie_in_preserves_identity_residuals_and_missing_data() -> Non
         replace(tie, query=replace(query, vertical_datum="wrong datum")).assess(snapshot, None)
     with pytest.raises(ValueError, match="outside"):
         replace(tie, query=replace(query, approach=Approach.FROM_HIGHER_S)).assess(snapshot, None)
+
+    # Independent trigonometric direction of 1e20 radians.
+    direction = atan2(-0.6452512852657808, 0.7639704044417283)
+    for expected, observed in ((1e20, direction), (direction, 1e20)):
+        unwrapped = replace(tie, heading_rad=expected, heading_tolerance_rad=1e-12)
+        checked = unwrapped.assess(snapshot, replace(actual, heading_rad=observed))
+        assert checked.status is RuleStatus.PASS
+        assert checked.heading_residual_rad == pytest.approx(0, abs=1e-12, rel=0)

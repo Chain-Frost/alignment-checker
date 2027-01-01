@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 from enum import StrEnum, auto
-from math import hypot, pi, remainder
+from math import hypot, pi, remainder, tau
 
 from numpy import isfinite
 from shapely import MultiPolygon, Polygon, STRtree, get_coordinates, has_m
@@ -10,6 +10,7 @@ from shapely import MultiPolygon, Polygon, STRtree, get_coordinates, has_m
 from ._validation import finite_number
 from .contracts import RevisionRef, RuleStatus
 from .geometry import AlignmentSample, Approach, SampleQuery
+from .horizontal import principal_heading
 from .project import ProjectSnapshot, SpatialContext
 
 type AreaGeometry = Polygon | MultiPolygon
@@ -217,10 +218,7 @@ class TieIn:
         heading = None
         grade = None
         if self.heading_rad is not None:
-            period = 2 * pi
-            heading = abs(
-                remainder(remainder(actual.heading_rad, period) - remainder(self.heading_rad, period), period)
-            )
+            heading = abs(remainder(principal_heading(actual.heading_rad) - principal_heading(self.heading_rad), tau))
         if self.grade is not None:
             grade = abs(actual.grade_dz_ds - self.grade)
         pairs = (
