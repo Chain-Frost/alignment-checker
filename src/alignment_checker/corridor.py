@@ -87,6 +87,9 @@ def assess_reach(
             geometry.profile.level_model,
         ) or geometry.sample(query) != sample:
             raise ValueError("Terrain sample does not match the pinned profile and plan")
+        first = inputs[0].terrain.sample
+        if (sample.plan_element_id, sample.profile_element_id) != (first.plan_element_id, first.profile_element_id):
+            raise ValueError("Split at every plan and profile element boundary")
         evaluated.append(
             evaluate_section(
                 geometry.project,

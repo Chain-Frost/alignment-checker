@@ -311,3 +311,26 @@ def test_widening_across_shared_station_label() -> None:
             max_candidates=4,
             area_tolerance_m2=1e-12,
         )
+
+
+def test_missing_terrain_cannot_mask_profile_break() -> None:
+    """Reject an unsplit profile before accepting any coverage outcome."""
+    source = _round_trip()
+    profile = replace(
+        source.geometry.profile, elements=(GradeLine("first", 0, 50, 11, 0), GradeLine("last", 50, 100, 11, 0))
+    )
+    record = replace(source, geometry=replace(source.geometry, profile=profile))
+    start = _section(record, 45, Approach.FROM_HIGHER_S)
+    end = _section(record, 55, Approach.FROM_LOWER_S)
+    incomplete = replace(end, terrain=replace(end.terrain, runs=()))
+    with pytest.raises(ValueError, match="element boundary"):
+        assess_reach(
+            record.geometry,
+            _model(),
+            (start, incomplete),
+            zones=(),
+            owner=_ref("owner"),
+            envelope=_ref("fp"),
+            max_candidates=4,
+            area_tolerance_m2=1e-12,
+        )
