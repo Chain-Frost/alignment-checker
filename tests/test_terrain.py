@@ -144,8 +144,8 @@ def test_absolute_forward_inverse_and_explicit_vertical_shift() -> None:
     raster = RasterSurface(
         SOURCE,
         grid_frame,
-        RasterGrid(1, 1, op.forward_xy((1000, 100)), (2, 0), (0, 2)),
-        (RasterTile(LEFT.ref, 0, 0, np.array([[55.0]]), np.ones((1, 1), dtype=np.bool_)),),
+        RasterGrid(2, 2, (398.98, 1999.2), (2, 0), (0, 2)),
+        (RasterTile(LEFT.ref, 0, 0, np.full((2, 2), 55.0), np.ones((2, 2), dtype=np.bool_)),),
     )
     query = _query(1000, 100)
     result = raster.sample(query, op)
@@ -220,3 +220,28 @@ def test_footprint_vertex_near_grid_line_does_not_hide_an_unsupported_sliver() -
     result = surface.check_footprint(footprint, scenario="baseline", stage="existing")
     assert not result.covered
     assert result.reasons in ((SurfaceReason.NODATA_SUPPORT,), (SurfaceReason.NUMERICAL_RANGE,))
+
+
+def test_explicit_transform_preserves_support_near_grid_line() -> None:
+    """A large translation must not round an inexact stencil onto a cell centre."""
+    grid_frame = replace(FRAME, ref=RevisionRef("P", "translated-grid", "1"))
+    operation = SimilarityOperation(
+        RevisionRef("P", "translation", "1"),
+        FRAME,
+        grid_frame,
+        (500, 1000),
+        1,
+        0,
+        0,
+        (0, 0, 6, 1),
+        (OperationControl((0, 0, 0), (500, 1000, 0)),),
+        "known synthetic translation",
+        ABS_M,
+    )
+    grid = RasterGrid(1, 3, (500, 1000), (3, 0), (0, 1))
+    tile = RasterTile(LEFT.ref, 0, 0, np.array([[10.0, 11.0, 12.0]]), np.array([[True, True, False]]))
+    surface = RasterSurface(SOURCE, grid_frame, grid, (tile,))
+    result = surface.sample(_query(nextafter(3, inf), 0), operation)
+    assert result.status is SurfaceStatus.UNKNOWN
+    assert result.reason is SurfaceReason.NODATA_SUPPORT
+    assert result.support == ((0, 1), (0, 2))

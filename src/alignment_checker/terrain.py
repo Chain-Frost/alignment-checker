@@ -143,6 +143,18 @@ class SimilarityOperation:
         _finite_tuple(target, 2, "Transformed XY")
         return target
 
+    def forward_xy_exact(self, source_xy_m: XY) -> tuple[Fraction, Fraction]:
+        """Apply the stored coefficients without rounding intermediate XY."""
+        if not self.contains(source_xy_m):
+            raise ValueError("Point lies outside the operation domain")
+        east, north = Fraction(source_xy_m[0]), Fraction(source_xy_m[1])
+        cosine, sine = Fraction(self._cos), Fraction(self._sin)
+        scale = Fraction(self.scale)
+        return (
+            Fraction(self.offset_m[0]) + scale * (cosine * east - sine * north),
+            Fraction(self.offset_m[1]) + scale * (sine * east + cosine * north),
+        )
+
     def forward(self, source_xyz_m: XYZ) -> XYZ:
         """Transform an in-domain source XYZ point into the target frame."""
         _finite_tuple(source_xyz_m, 3, "Source XYZ")
@@ -259,8 +271,12 @@ class RasterGrid:
             and abs(round(row) - row) > 8 * ulp(1.0) * (abs(c) * dx + abs(d) * dy)
         ):
             return column, row
-        xa = Fraction(xy_m[0]) - Fraction(self.origin_m[0])
-        ya = Fraction(xy_m[1]) - Fraction(self.origin_m[1])
+        return self.exact_pixel_coordinates((Fraction(xy_m[0]), Fraction(xy_m[1])))
+
+    def exact_pixel_coordinates(self, xy_m: tuple[Fraction, Fraction]) -> tuple[Fraction, Fraction]:
+        """Map exact rational metre coordinates into the pixel lattice."""
+        xa = xy_m[0] - Fraction(self.origin_m[0])
+        ya = xy_m[1] - Fraction(self.origin_m[1])
         aa, bb, cc, dd = self._exact_inverse
         return aa * xa + bb * ya, cc * xa + dd * ya
 
@@ -511,17 +527,15 @@ class RasterSurface:
         if operation is None and query.frame != self.frame:
             return SurfaceSample(*args, SurfaceStatus.UNSUPPORTED, SurfaceReason.INCOMPATIBLE_FRAME)
 
-        xy = query.xy_m
         resolution = self.grid.resolution_m
         operation_ref = None
         if operation is not None:
             operation_ref = operation.ref
             resolution /= operation.scale
-            if not operation.contains(xy):
+            if not operation.contains(query.xy_m):
                 return SurfaceSample(
                     *args, SurfaceStatus.UNKNOWN, SurfaceReason.TRANSFORM_OUTSIDE_DOMAIN, operation=operation_ref
                 )
-            xy = operation.forward_xy(xy)
         if not 0 < resolution < float("inf"):
             return SurfaceSample(
                 *args, SurfaceStatus.UNSUPPORTED, SurfaceReason.NUMERICAL_RANGE, operation=operation_ref
@@ -539,7 +553,11 @@ class RasterSurface:
 
         if query.maximum_resolution_m is not None and resolution > query.maximum_resolution_m:
             return unavailable(SurfaceReason.INSUFFICIENT_RESOLUTION)
-        column, row = self.grid.pixel_coordinates(xy)
+        column, row = (
+            self.grid.pixel_coordinates(query.xy_m)
+            if operation is None
+            else self.grid.exact_pixel_coordinates(operation.forward_xy_exact(query.xy_m))
+        )
         if not (0 <= column <= self.grid.columns - 1 and 0 <= row <= self.grid.rows - 1):
             return unavailable(SurfaceReason.OUTSIDE_COVERAGE)
         stencil = tuple((r, c, wy, wx) for r, wy in _axis_support(row) for c, wx in _axis_support(column))

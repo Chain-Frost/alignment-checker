@@ -47,7 +47,9 @@ row's occupied span. Wide or horizontally disconnected footprints can still
 require substantial work.
 
 Sampling preserves the exact side of lattice boundaries using a rational
-fallback for sensitive binary64 inverse coordinates. A footprint vertex whose
+fallback for sensitive binary64 inverse coordinates. With a similarity
+operation, its stored coefficients are composed with the grid inverse in
+rational arithmetic to avoid rounding intermediate world coordinates. A footprint vertex whose
 computed pixel coordinate rounds onto an adjacent grid line leaves coverage
 unverified. The similarity inverse checks the computed source location
 against the declared closed bounds. Rounding can leave an inverse control
