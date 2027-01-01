@@ -45,3 +45,13 @@ contracts entered the foundation through #34 and #31. See [decision control](ARC
 for the reviewed A–L boundaries. Implementation issues #3–#16 contain their
 first independent controls. Claims require the observation set recorded for
 each scope. Keep #17 in draft until separately authorised.
+
+## Gate D screening and comparison
+
+Use [the corridor control](../tests/test_corridor.py) to reproduce the linked
+#6, #8 and #9 example. Keep [native evidence](NATIVE_VALIDATION.md) under
+#6/#8/#14 separate from portable results. The supplied graph and polygon
+inventory in #9 support screening. Hydraulic design remains a separate task.
+For #10 retain ownership, state and interval when pricing each volume.
+Do not sum the placed-layer ledger into gross embankment, reuse one crossing
+allowance for multiple occurrences, or treat an unresolved screen as free.
