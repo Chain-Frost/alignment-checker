@@ -70,4 +70,4 @@ All limits and capabilities below are synthetic. Predeclare exact checks for sta
 The #2 integration coordinator accepts this internal direction on 2027-01-01
 following [technical review of ARCH-E](https://github.com/Chain-Frost/alignment-checker/pull/35).
 
-Scoped declarative criteria with separate original and effective outcomes. Hard failures block eligibility.
+Scoped declarative criteria with separate original and effective outcomes. An effective hard failure or unresolved required evidence blocks eligibility.
