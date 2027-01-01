@@ -1,7 +1,7 @@
 # ADR 0004 — Project manifests and scenarios
 
-- Status: Proposed
-- Date / owner / reviewers: 2027-01-01 / ARCH-I (#26) / independent review pending
+- Status: Accepted for the internal boundary below. Detailed schemas and fixture tolerances remain proposed.
+- Date / owner / reviewers: 2027-01-01 / ARCH-I (#26)
 - Scope: ARC-13, ARC-15 and ARC-18. Consumers: #10, #13 and #15.
 - Coordinate ARCH-B (#19), ARCH-F (#23), ARCH-H (#25) and ARCH-K (#28). Related proposals: [geometry](0001-stationing.md), [spatial context](0002-surface-contract.md), [verification](0006-verification-controls.md) and ADR 0013 in #31.
 
@@ -59,4 +59,7 @@ Resolve a snapshot and topologically validate dependencies in O(V + E) graph ope
 
 ## Review
 
-Independent reviewer and maintainer acceptance pending under #2. Worked arithmetic, key expectations and failure cases are design controls. Cross-platform replay, crash recovery and native comparisons await implementation and qualification.
+The #2 integration coordinator accepts this internal direction on 2027-01-01
+following [technical review of ARCH-I](https://github.com/Chain-Frost/alignment-checker/pull/40).
+
+Immutable revision references, explicit scenario edits, dependency-aware replay and atomic result visibility.

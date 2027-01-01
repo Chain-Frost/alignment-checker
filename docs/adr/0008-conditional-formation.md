@@ -1,7 +1,7 @@
 # ADR-0008: Conditional formation and structural ownership
 
-- Status: Proposed
-- Owner: ARCH-C under [#2](https://github.com/Chain-Frost/alignment-checker/issues/2). Independent reviewer and acceptance date pending.
+- Status: Accepted for the internal boundary below. Detailed schemas and fixture tolerances remain proposed.
+- Owner: ARCH-C under [#2](https://github.com/Chain-Frost/alignment-checker/issues/2).
 - Investigation: [#20](https://github.com/Chain-Frost/alignment-checker/issues/20) · ARC-03, ARC-06, ARC-17. Consumers #6, #8, #12 and #16.
 - Related: [geometry](0001-stationing.md) (ARCH-A proposal in #30), [network and shared works](0014-network-and-ownership.md) (ARCH-B proposal in #33), [surface queries](0002-surface-contract.md), [rule contract](0003-rule-contract.md), ARCH-F (#23), ARCH-J (#27).
 
@@ -65,4 +65,7 @@ Index zones and surface tiles, batch profiles, and evaluate only applicable comp
 
 ## Review
 
-Independent review, dependent owner confirmation, decision owner acceptance, executable checks and native evidence are pending.
+The #2 integration coordinator accepts this internal direction on 2027-01-01
+following [technical review of ARCH-C](https://github.com/Chain-Frost/alignment-checker/pull/36).
+
+Declarative asymmetric treatments, explicit precedence and transitions, with structure replacement by scope.

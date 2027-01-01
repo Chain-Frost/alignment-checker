@@ -1,7 +1,7 @@
 # ADR 0010 — Structured workflow execution
 
-- Status: Proposed
-- Date / owner / reviewers: 2027-01-01 / ARCH-K (#28) / independent review pending
+- Status: Accepted for the internal boundary below. Detailed schemas and fixture tolerances remain proposed.
+- Date / owner / reviewers: 2027-01-01 / ARCH-K (#28)
 - Scope: ARC-19; implementation consumer #15. Depends on [ARCH-I](0004-project-manifest.md), coordinates with ARCH-H (#25), and uses [verification controls](0006-verification-controls.md).
 
 ## Context and decision boundary
@@ -63,4 +63,7 @@ Status, sentinel content, counts, order and the synthetic cost use exact compari
 
 ## Review
 
-Independent review and maintainer acceptance pending under #2. The positive fixture and failure scenarios are proposed controls. Installed-wheel workflow, concurrency, recovery, resource limits and native adapter evidence remain to be produced.
+The #2 integration coordinator accepts this internal direction on 2027-01-01
+following [technical review of ARCH-K](https://github.com/Chain-Frost/alignment-checker/pull/39).
+
+Bounded workflow requests, explicit side effects, checkpoint validation and distinct execution status.

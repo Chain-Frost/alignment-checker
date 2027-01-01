@@ -1,6 +1,6 @@
 # Roadmap and parallel work fronts
 
-M0: governance #1 and contracts #2. No implementation merges before protection and agreed contracts.
+M0: governance #1 and contracts #2. Keep implementation behind verified protection and agreed contracts.
 M1: horizontal #4 and vertical #5; M2: interchange #6; M3: standards #3 and GIS #7; M4: earthworks #8; M5: waterways #9; M6: vertical optimisation #11; M7: horizontal #12; M8: integrated #13; M9: qualification #14; M10: asset extensions #16. Cost #10 and usability #15 support all stages.
 
 | Front | Issues | Dependencies |
@@ -36,3 +36,12 @@ Acceptance targets (proposed, refine before implementation): exact analytic geom
 | D · #3–#10 | Start #3 with synthetic rule conflicts, #4/#5 with reversal and station equations, #7 with datum and seam controls. Feed these into #6 editable handover, #8 split-section solids, #9 repeated crossings and #10 recosting. Require one owner per physical quantity. |
 | E · #11–#13 | Compare a fixed-plan solution with an exhaustive tiny case, then check search on a thin exclusion and locked interval. Replay non-dominated alternatives through independent final assessment including infeasible controls. |
 | F · #14–#16 | Maintain discrepancy and native evidence separately. Run #15 from a clean installation including invalid and cancelled requests. Qualify rail and conveyor cases with their own approved criteria and specialist evidence. |
+
+## Foundation checkpoint
+
+Main ruleset 31041116 and the three required check names were verified under
+#1. Recheck protection before any release. Packaging and typed identity
+contracts entered the foundation through #34 and #31. See [decision control](ARCHITECTURE_REGISTER.md#decision-control)
+for the reviewed A–L boundaries. Implementation issues #3–#16 contain their
+first independent controls. Claims require the observation set recorded for
+each scope. Keep #17 in draft until separately authorised.

@@ -1,6 +1,6 @@
-# Proposed architecture
+# Architecture
 
-Use a src-layout package (proposed import alignment_checker). Final contracts are owned by #2. Prefer small cohesive modules over speculative abstraction.
+Use a src-layout package (import `alignment_checker`). Final contracts are owned by #2. Prefer small cohesive modules over speculative abstraction.
 
 | Boundary | Responsibility |
 |---|---|
@@ -26,11 +26,11 @@ Formation is a separate deterministic kernel; see [formation contracts](FORMATIO
 
 ## Design investigation programme
 
-See [ARC-01–20 and ARCH-A–L](ARCHITECTURE_REGISTER.md), [ADR workflow](adr/README.md) and [commercial feature evidence](COMMERCIAL_FEATURES.md). These are proposals to resolve before locking shared interfaces, not a commitment to implement every feature immediately. Separate network identity, environment and reference levels, formation and mutually exclusive structure segments, materials/haul, scenario/provenance and external evaluators. Assessment must work without a solver. Do not require proprietary native tools for portable compute or CI.
+See [ARC-01–20 and ARCH-A–L](ARCHITECTURE_REGISTER.md), [ADR workflow](adr/README.md) and [commercial feature evidence](COMMERCIAL_FEATURES.md). The register distinguishes the accepted internal boundaries from proposed details and deferred capabilities. Separate network identity, environment and reference levels, formation and mutually exclusive structure segments, materials/haul, scenario/provenance and external evaluators. Assessment must work without a solver. Do not require proprietary native tools for portable compute or CI.
 
 ## Integration boundary under #2
 
-[ADR 0013](adr/0013-shared-contracts.md) proposes revision references, canonical
+[ADR 0013](adr/0013-shared-contracts.md) defines revision references, canonical
 locations and rule outcomes. Geometry resolves an alignment revision and its
 station map. A spatial context reference resolves to ARCH-D frame and operation
 records. A surface value still needs adequate coverage and accuracy for the

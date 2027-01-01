@@ -1,7 +1,7 @@
 # ADR-0012: Classical search and independent candidate assessment
 
-- Status: Proposed
-- Owner: ARCH-H under [#2](https://github.com/Chain-Frost/alignment-checker/issues/2). Independent reviewer and acceptance date pending.
+- Status: Accepted for the internal boundary below. Detailed schemas and fixture tolerances remain proposed.
+- Owner: ARCH-H under [#2](https://github.com/Chain-Frost/alignment-checker/issues/2).
 - Investigation: [#25](https://github.com/Chain-Frost/alignment-checker/issues/25) · ARC-11, ARC-12, ARC-16. Consumers #11, #12 and #13.
 - Related: A–G proposals (#30, #33, #36, #32, #35, #38, #37), [project manifests](0004-project-manifest.md) (ARCH-I #40), ARCH-K (#39), and [classical solver research note](0007-solver-research.md). Retain the research note and apply the documented classical-only scope.
 
@@ -62,4 +62,7 @@ Exact assertions apply to candidate IDs, categories, eligibility, coverage, rule
 
 ## Review
 
-Independent technical review, decision owner acceptance, downstream concurrence, executable witnesses and representative/native qualification are pending.
+The #2 integration coordinator accepts this internal direction on 2027-01-01
+following [technical review of ARCH-H](https://github.com/Chain-Frost/alignment-checker/pull/42).
+
+Separate classical search from deterministic final assessment and proof of search completeness.

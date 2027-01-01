@@ -1,7 +1,7 @@
 # ADR-0006: Engineering verification controls
 
-- Status: Proposed.
-- Date / owner / reviewers: 2027-01-01 / ARCH-L (#29), integration owner #2 / independent review of this ADR pending.
+- Status: Accepted for the internal boundary below. Detailed schemas and fixture tolerances remain proposed.
+- Date / owner / reviewers: 2027-01-01 / ARCH-L (#29), integration owner #2
 - Scope: ARC-20 and assurance traceability for ARC-01–20. Consumers #14 for qualification evidence and #1 for portable tooling and governance.
 - Related: [architecture register](../ARCHITECTURE_REGISTER.md), [engineering assurance](../ENGINEERING_ASSURANCE.md), [formation](../FORMATION.md), [development](../DEVELOPMENT.md), [commercial feature register](../COMMERCIAL_FEATURES.md) and the ARCH-A–K proposals under #2.
 
@@ -93,4 +93,12 @@ For representative comparisons reconcile units, horizontal/vertical datum, dista
 
 ## Review
 
-Independent ARCH-L desk review did not execute domain implementation, field comparisons or native tooling. Outstanding are independent review of this ADR, #2 concurrence, reviewer and owner assignment for executable controls, and appropriate representative/native acceptance. The [pinned A–K, shared-contract and tooling review ledger](https://github.com/Chain-Frost/alignment-checker/pull/43#issuecomment-8284250643) records reviewed heads, arithmetic checks and the evidence scope. Review later semantic changes before reusing its conclusions.
+The #2 integration coordinator accepts this internal direction on 2027-01-01
+following [technical review of ARCH-L](https://github.com/Chain-Frost/alignment-checker/pull/43).
+
+Predeclare required observations per claim and preserve unresolved discrepancies and evidence gaps.
+
+The [review ledger](https://github.com/Chain-Frost/alignment-checker/pull/43#issuecomment-8284250643)
+records the supporting revisions and evidence. The [verification review](https://github.com/Chain-Frost/alignment-checker/pull/43#pullrequestreview-6584233262)
+covers the final assurance matrix. Implementation, engineering approval and
+qualification remain separate. Reassess dependencies after semantic changes.

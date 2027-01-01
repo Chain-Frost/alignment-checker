@@ -1,7 +1,7 @@
 # ADR-0002: Surface and coordinate contracts (#21)
 
-- Status: Proposed.
-- Owner: ARCH-D (#21); integration #2; independent reviewer pending.
+- Status: Accepted for the internal boundary below. Detailed schemas and fixture tolerances remain proposed.
+- Owner: ARCH-D (#21); integration #2.
 - Scope: ARC-04, ARC-05 and the terrain portion of ARC-12. Implementation consumers #7, #8 and #9.
 - Related: [geometry and stationing](0001-stationing.md), [formation](../FORMATION.md), [assurance](../ENGINEERING_ASSURANCE.md). Coordinate ARCH-A (#18), ARCH-C (#20), ARCH-G (#24), ARCH-H (#25) and ARCH-I (#26).
 
@@ -68,4 +68,7 @@ All examples use synthetic data. Predeclared absolute tolerance is `1e-9 m` for 
 
 ## Review
 
-Author checked synthetic arithmetic separately; fixtures and adapters are proposed. Independent review and downstream concurrence are pending under #2. No engineering criteria or native fidelity are approved.
+The #2 integration coordinator accepts this internal direction on 2027-01-01
+following [technical review of ARCH-D](https://github.com/Chain-Frost/alignment-checker/pull/32).
+
+Explicit frame operations and coverage-aware surface evidence. Separate grid, ground and slope distances.

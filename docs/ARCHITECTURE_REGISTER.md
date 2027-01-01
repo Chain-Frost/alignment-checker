@@ -1,6 +1,6 @@
 # Architecture considerations and acceptance register
 
-Proposed investigation baseline under #2, not approved implementation or engineering limits. **Now** means settle the irreversible contract before dependent code; deferred capability need not be built now. See [ADR framework](adr/README.md), [commercial feature register](COMMERCIAL_FEATURES.md) and [formation](FORMATION.md).
+Architecture baseline under #2. See [decision control](#decision-control) for scope and evidence. **Now** means settle the irreversible contract before dependent code; deferred capability need not be built now. See [ADR framework](adr/README.md), [commercial feature register](COMMERCIAL_FEATURES.md) and [formation](FORMATION.md).
 
 | ID | Concern | Owner | Timing | Contract to investigate | Acceptance witness (proposed) |
 |---|---|---|---|---|---|
@@ -55,10 +55,29 @@ These are design-only child issues of #2; implementation remains in #3–#16. De
 
 ## Decision control
 
-Track branch heads, technical reviews and integration under #2. ADRs 0001–0006
-cover A, D, E, I, J and L respectively. 0007 remains a solver research note.
-Reservations are 0008 C, 0009 G, 0010 K, 0011 F, 0012 H, 0013 shared
-assessment types and 0014 B. Reservations and draft changes confer no approval.
-See [the shared boundary](adr/0013-shared-contracts.md). Record a decision as
-Accepted only after independent review and maintainer acceptance. Record deferred
-and rejected alternatives with rationale, and link any superseding record.
+The coordinator accepts the following internal boundaries under #2. Each
+reviewed ADR retains its alternatives, counterexamples and implementation
+owners. Exact future schemas, local fixture tolerances and performance budgets
+remain proposals. Changes to project criteria, native profiles and irreversible
+commitments require separate approval.
+
+| Investigation | Review | Accepted direction |
+|---|---|---|
+| [A · #18](adr/0001-stationing.md) | [#30](https://github.com/Chain-Frost/alignment-checker/pull/30) | Canonical horizontal engineering metres, branch-qualified display labels and separate physical reference levels. |
+| [B · #19](adr/0014-network-and-ownership.md) | [#33](https://github.com/Chain-Frost/alignment-checker/pull/33) | Directed stage-aware connectivity and a single physical owner for each shared work item. |
+| [C · #20](adr/0008-conditional-formation.md) | [#36](https://github.com/Chain-Frost/alignment-checker/pull/36) | Declarative asymmetric treatments, explicit precedence and transitions, with structure replacement by scope. |
+| [D · #21](adr/0002-surface-contract.md) | [#32](https://github.com/Chain-Frost/alignment-checker/pull/32) | Explicit frame operations and coverage-aware surface evidence. Separate grid, ground and slope distances. |
+| [E · #22](adr/0003-rule-contract.md) | [#35](https://github.com/Chain-Frost/alignment-checker/pull/35) | Scoped declarative criteria with separate original and effective outcomes. Hard failures block eligibility. |
+| [F · #23](adr/0011-materials-haul-and-cost.md) | [#38](https://github.com/Chain-Frost/alignment-checker/pull/38) | Conserve dry solids by state and event, check intermediate inventory and separate quantities from valuation. |
+| [G · #24](adr/0009-hydraulic-interfaces.md) | [#37](https://github.com/Chain-Frost/alignment-checker/pull/37) | Keep crossing occurrences distinct. Bind hydraulic evidence to event, revision, datum and coverage. |
+| [H · #25](adr/0012-independent-assessor.md) | [#42](https://github.com/Chain-Frost/alignment-checker/pull/42) | Separate classical search from deterministic final assessment and proof of search completeness. |
+| [I · #26](adr/0004-project-manifest.md) | [#40](https://github.com/Chain-Frost/alignment-checker/pull/40) | Immutable revision references, explicit scenario edits, dependency-aware replay and atomic result visibility. |
+| [J · #27](adr/0005-interchange.md) | [#41](https://github.com/Chain-Frost/alignment-checker/pull/41) | Version-specific exchange with explicit losses and a separate native edit gate. |
+| [K · #28](adr/0010-workflows.md) | [#39](https://github.com/Chain-Frost/alignment-checker/pull/39) | Bounded workflow requests, explicit side effects, checkpoint validation and distinct execution status. |
+| [L · #29](adr/0006-verification-controls.md) | [#43](https://github.com/Chain-Frost/alignment-checker/pull/43) | Predeclare required observations per claim and preserve unresolved discrepancies and evidence gaps. |
+
+[ADR 0013](adr/0013-shared-contracts.md) defines the shared Python identity,
+location and rule status types. ADR 0012 supersedes research note 0007.
+Use the [verification matrix](adr/0006-verification-controls.md) to trace each
+ARC to an implementation issue and the evidence still required. A reviewed
+example does not establish a qualified calculation.

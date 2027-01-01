@@ -1,7 +1,7 @@
 # ADR-0005: Interchange boundaries (#27)
 
-- Status: Proposed.
-- Owner: ARCH-J (#27); integration #2; independent reviewer pending.
+- Status: Accepted for the internal boundary below. Detailed schemas and fixture tolerances remain proposed.
+- Owner: ARCH-J (#27); integration #2.
 - Scope: ARC-14 and interchange support for ARC-17. Consumers #6, #7, #14 and #16.
 - Related: [geometry and stationing](0001-stationing.md), [surface contracts](0002-surface-contract.md), [formation](../FORMATION.md), [commercial feature register](../COMMERCIAL_FEATURES.md) and [verification controls](0006-verification-controls.md). Coordinate ARCH-A (#18), ARCH-C (#20) and ARCH-D (#21).
 
@@ -69,4 +69,7 @@ Use synthetic geometry in one explicit engineering horizontal and vertical frame
 
 ## Review
 
-Synthetic station, arc, profile, section offset and sagitta arithmetic checked separately by the author. Independent review, downstream concurrence and #2 integration acceptance are pending.
+The #2 integration coordinator accepts this internal direction on 2027-01-01
+following [technical review of ARCH-J](https://github.com/Chain-Frost/alignment-checker/pull/41).
+
+Version-specific exchange with explicit losses and a separate native edit gate.

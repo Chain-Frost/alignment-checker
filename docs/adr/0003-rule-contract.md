@@ -1,7 +1,7 @@
 # ADR-0003: Engineering rules (#22)
 
-- Status: Proposed.
-- Owner: ARCH-E (#22); integration #2; independent reviewer pending.
+- Status: Accepted for the internal boundary below. Detailed schemas and fixture tolerances remain proposed.
+- Owner: ARCH-E (#22); integration #2.
 - Scope: ARC-07, ARC-16 and ARC-17. Implementation consumers #3, #11, #12 and #16.
 - Related: [geometry and stationing](0001-stationing.md), [surface contracts](0002-surface-contract.md), [formation](../FORMATION.md) and [engineering assurance](../ENGINEERING_ASSURANCE.md). Coordinate ARCH-A (#18), ARCH-B (#19), ARCH-C (#20) and ARCH-H (#25).
 
@@ -67,4 +67,7 @@ All limits and capabilities below are synthetic. Predeclare exact checks for sta
 
 ## Review
 
-Author checked synthetic margins and interval lengths separately. Independent technical review, downstream concurrence and integration acceptance remain pending under #2. Fixture limits confer no project design authority.
+The #2 integration coordinator accepts this internal direction on 2027-01-01
+following [technical review of ARCH-E](https://github.com/Chain-Frost/alignment-checker/pull/35).
+
+Scoped declarative criteria with separate original and effective outcomes. Hard failures block eligibility.

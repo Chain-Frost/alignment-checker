@@ -1,7 +1,7 @@
 # ADR-0014: Directed alignment networks and shared works ownership
 
-- Status: Proposed
-- Owner: ARCH-B under [#2](https://github.com/Chain-Frost/alignment-checker/issues/2). Independent reviewer and acceptance date pending.
+- Status: Accepted for the internal boundary below. Detailed schemas and fixture tolerances remain proposed.
+- Owner: ARCH-B under [#2](https://github.com/Chain-Frost/alignment-checker/issues/2).
 - Investigation: [#19](https://github.com/Chain-Frost/alignment-checker/issues/19) · ARC-02, ARC-16, ARC-18. Consumers #8, #10, #13 and #16.
 - Related: [geometry](0001-stationing.md) (ARCH-A proposal in #30), ARCH-C (#20), ARCH-F (#23), ARCH-H (#25), ARCH-I (#26).
 
@@ -64,4 +64,7 @@ Review work-item identity and replacement partitions with #20/#23, revision/stag
 
 ## Review
 
-Independent technical review, consumer confirmation, decision owner acceptance and native evidence are pending.
+The #2 integration coordinator accepts this internal direction on 2027-01-01
+following [technical review of ARCH-B](https://github.com/Chain-Frost/alignment-checker/pull/33).
+
+Directed stage-aware connectivity and a single physical owner for each shared work item.
