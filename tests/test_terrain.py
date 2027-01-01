@@ -2,7 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
-from math import pi, sqrt
+from math import inf, nextafter, pi, sqrt
 
 import numpy as np
 import pytest
@@ -193,3 +193,30 @@ def test_covered_corners_do_not_establish_footprint_coverage() -> None:
     assert surface.check_footprint(outside, scenario="baseline", stage="existing").reasons == (
         SurfaceReason.OUTSIDE_COVERAGE,
     )
+
+
+def test_point_just_past_grid_line_requires_masked_cell() -> None:
+    """Rounded fractional indexes must preserve nonzero support on either side."""
+    grid = RasterGrid(1, 3, (0, 0), (3, 0), (0, 1))
+    tile = RasterTile(LEFT.ref, 0, 0, np.array([[10.0, 11.0, 12.0]]), np.array([[True, True, False]]))
+    surface = RasterSurface(SOURCE, FRAME, grid, (tile,))
+    assert surface.sample(_query(3, 0)).support == ((0, 1),)
+    after = surface.sample(_query(nextafter(3, inf), 0))
+    assert after.status is SurfaceStatus.UNKNOWN
+    assert after.reason is SurfaceReason.NODATA_SUPPORT
+    assert after.support == ((0, 1), (0, 2))
+    before = surface.sample(_query(nextafter(3, 0), 0))
+    assert before.status is SurfaceStatus.VALUE
+    assert before.support == ((0, 0), (0, 1))
+
+
+def test_footprint_vertex_near_grid_line_does_not_hide_an_unsupported_sliver() -> None:
+    """A footprint that rounds onto an adjacent grid line stays unverified."""
+    grid = RasterGrid(2, 3, (0, 0), (3, 0), (0, 1))
+    tile = RasterTile(LEFT.ref, 0, 0, np.zeros((2, 3)), np.array([[True, True, False], [True, True, False]]))
+    surface = RasterSurface(SOURCE, FRAME, grid, (tile,))
+    right = nextafter(3, inf)
+    footprint = FramedPolygon(RevisionRef("P", "sliver", "1"), FRAME, Polygon(((0, 0), (right, 0), (right, 1), (0, 1))))
+    result = surface.check_footprint(footprint, scenario="baseline", stage="existing")
+    assert not result.covered
+    assert result.reasons in ((SurfaceReason.NODATA_SUPPORT,), (SurfaceReason.NUMERICAL_RANGE,))

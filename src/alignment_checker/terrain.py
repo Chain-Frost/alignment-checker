@@ -3,16 +3,13 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum, auto
-from math import ceil, cos, floor, fsum, hypot, sin, ulp
+from fractions import Fraction
+from math import ceil, cos, floor, fsum, hypot, isfinite, sin, ulp
 from types import MappingProxyType
 
 import numpy as np
 from numpy.typing import NDArray
-from shapely import Polygon
-from shapely.affinity import (
-    affine_transform,  # pyright: ignore[reportUnknownVariableType]
-    translate,  # pyright: ignore[reportUnknownVariableType]
-)
+from shapely import Polygon, transform
 
 from ._validation import finite_number, validate_identifier
 from .contracts import RevisionRef
@@ -165,7 +162,12 @@ class SimilarityOperation:
         return source
 
     def inverse(self, target_xyz_m: XYZ) -> XYZ:
-        """Transform target XYZ after checking the recovered source domain."""
+        """Transform target XYZ after checking the computed source domain.
+
+        A target coordinate produced by rounding a source boundary point can
+        invert to just outside the source bounds. The domain is checked
+        without expanding it or snapping the recovered point.
+        """
         source = self._inverse(target_xyz_m)
         if not self.contains(source[:2]):
             raise ValueError("Point lies outside the operation domain")
@@ -188,6 +190,7 @@ class RasterGrid:
     column_step_m: XY
     row_step_m: XY
     _inverse: tuple[float, float, float, float] = field(init=False, repr=False, compare=False)
+    _exact_inverse: tuple[Fraction, Fraction, Fraction, Fraction] = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         """Require a finite and invertible pixel-centre lattice."""
@@ -196,17 +199,21 @@ class RasterGrid:
         _finite_tuple(self.origin_m, 2, "Grid origin")
         _finite_tuple(self.column_step_m, 2, "Column step")
         _finite_tuple(self.row_step_m, 2, "Row step")
-        a, c = self.column_step_m
-        b, d = self.row_step_m
-        scale = max(abs(a), abs(b), abs(c), abs(d))
-        if scale == 0:
-            raise ValueError("Grid transform is singular")
-        a, b, c, d = a / scale, b / scale, c / scale, d / scale
+        a, c = (Fraction(value) for value in self.column_step_m)
+        b, d = (Fraction(value) for value in self.row_step_m)
         determinant = a * d - b * c
         if determinant == 0:
             raise ValueError("Grid transform is singular")
-        inverse = (d / determinant / scale, -b / determinant / scale, -c / determinant / scale, a / determinant / scale)
-        _finite_tuple(inverse, 4, "Grid inverse")
+        exact_inverse = (d / determinant, -b / determinant, -c / determinant, a / determinant)
+        try:
+            inverse = (
+                float(exact_inverse[0]),
+                float(exact_inverse[1]),
+                float(exact_inverse[2]),
+                float(exact_inverse[3]),
+            )
+        except OverflowError as exc:
+            raise ValueError("Grid inverse is unrepresentable") from exc
         if inverse == (0, 0, 0, 0):
             raise ValueError("Grid inverse is unrepresentable")
         finite_number(self.resolution_m, "Grid resolution")
@@ -222,23 +229,40 @@ class RasterGrid:
             if count > 1 and all(abs(delta) <= 4 * ulp(bound) for delta, bound in zip(step, magnitude, strict=True)):
                 raise ValueError("Adjacent grid centres are not resolved across the frame extent")
         object.__setattr__(self, "_inverse", inverse)
+        object.__setattr__(self, "_exact_inverse", exact_inverse)
 
     @property
     def resolution_m(self) -> float:
         """Return the larger of the two centre-to-centre axis spacings."""
         return max(hypot(*self.column_step_m), hypot(*self.row_step_m))
 
-    @property
-    def inverse_linear(self) -> tuple[float, float, float, float]:
-        """Return the row-major inverse map for XY relative to the origin."""
-        return self._inverse
+    def pixel_coordinates(self, xy_m: XY) -> tuple[float | Fraction, float | Fraction]:
+        """Return fractional (column, row) and preserve the exact grid-line side.
 
-    def pixel_coordinates(self, xy_m: XY) -> XY:
-        """Return fractional (column, row) for the finite frame point."""
+        The inverse normally uses binary64. Near a lattice boundary, evaluate
+        with exact fractions of the supplied binary64 numbers to preserve the
+        stencil even if a fractional pixel rounds to an integer as a float.
+        """
         _finite_tuple(xy_m, 2, "Raster XY")
         a, b, c, d = self._inverse
         x, y = xy_m[0] - self.origin_m[0], xy_m[1] - self.origin_m[1]
-        return a * x + b * y, c * x + d * y
+        column, row = a * x + b * y, c * x + d * y
+        # Bound rounding in the coefficient conversion, origin subtraction,
+        # products and sum using their uncancelled magnitudes. The bound is
+        # for selecting exact arithmetic only. It does not move the point.
+        dx = abs(xy_m[0]) + abs(self.origin_m[0])
+        dy = abs(xy_m[1]) + abs(self.origin_m[1])
+        if (
+            isfinite(column)
+            and isfinite(row)
+            and abs(round(column) - column) > 8 * ulp(1.0) * (abs(a) * dx + abs(b) * dy)
+            and abs(round(row) - row) > 8 * ulp(1.0) * (abs(c) * dx + abs(d) * dy)
+        ):
+            return column, row
+        xa = Fraction(xy_m[0]) - Fraction(self.origin_m[0])
+        ya = Fraction(xy_m[1]) - Fraction(self.origin_m[1])
+        aa, bb, cc, dd = self._exact_inverse
+        return aa * xa + bb * ya, cc * xa + dd * ya
 
 
 @dataclass(frozen=True, slots=True, eq=False, init=False)
@@ -404,12 +428,12 @@ class FootprintSupport:
     method: str = field(default="bilinear-centre-v1", init=False)
 
 
-def _axis_support(index: float) -> tuple[tuple[int, float], ...]:
+def _axis_support(index: float | Fraction) -> tuple[tuple[int, float], ...]:
     lower = floor(index)
     offset = index - lower
     if offset == 0:
         return ((lower, 1.0),)
-    return (lower, 1 - offset), (lower + 1, offset)
+    return (lower, float(1 - offset)), (lower + 1, float(offset))
 
 
 def _rectangle(left: int, bottom: int, right: int, top: int) -> Polygon:
@@ -578,10 +602,25 @@ class RasterSurface:
             return FootprintSupport(
                 footprint.ref, self.source, self.frame, False, (SurfaceReason.INSUFFICIENT_RESOLUTION,), resolution
             )
-        a, b, c, d = self.grid.inverse_linear
-        x, y = self.grid.origin_m
-        pixel_area = affine_transform(translate(footprint.geometry, -x, -y), [a, b, c, d, 0, 0])
-        validate_area_geometry(pixel_area)
+
+        def to_pixels(coordinates: NDArray[np.float64]) -> NDArray[np.float64]:
+            converted = np.empty_like(coordinates)
+            for index, point in enumerate(coordinates):
+                column, row = self.grid.pixel_coordinates((float(point[0]), float(point[1])))
+                for axis, ordinate in enumerate((column, row)):
+                    rounded = float(ordinate)
+                    if rounded.is_integer() and ordinate != rounded:
+                        raise ArithmeticError("Footprint vertex rounds onto a raster grid line")
+                    converted[index, axis] = rounded
+            return converted
+
+        try:
+            pixel_area = transform(footprint.geometry, to_pixels)
+            validate_area_geometry(pixel_area)
+        except ArithmeticError, ValueError:
+            return FootprintSupport(
+                footprint.ref, self.source, self.frame, False, (SurfaceReason.NUMERICAL_RANGE,), resolution
+            )
         min_c, min_r, max_c, max_r = pixel_area.bounds
         reasons: set[SurfaceReason] = set()
         if min_c < 0 or min_r < 0 or max_c > self.grid.columns - 1 or max_r > self.grid.rows - 1:

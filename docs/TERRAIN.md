@@ -46,9 +46,13 @@ the caller's responsibility. A check scans rows and then patches in each
 row's occupied span. Wide or horizontally disconnected footprints can still
 require substantial work.
 
-Both sampling and footprint geometry use binary64, exact boundary comparisons
-on computed coordinates and no snapping. Ingest sufficiently resolved
-coordinates for the frame and grid. The lattice rejects steps that cannot
+Sampling preserves the exact side of lattice boundaries using a rational
+fallback for sensitive binary64 inverse coordinates. A footprint vertex whose
+computed pixel coordinate rounds onto an adjacent grid line leaves coverage
+unverified. The similarity inverse checks the computed source location
+against the declared closed bounds. Rounding can leave an inverse control
+point just outside a source boundary. Supply sufficiently resolved input
+coordinates. The lattice rejects steps that cannot
 resolve adjacent centres across its extent, including an interior loss of
 precision away from the corners. The bounded buckets index immutable tile
 extents and avoid a per-cell catalogue. Tile data are in memory. The
@@ -112,8 +116,8 @@ data, with no disk reads or cache hits. No operational threshold was set.
 
 | Workload | Observations |
 |---|---|
-| Exclusions | 25,000 one-metre squares, lower-left `(5i,8j)` for `i=0..199, j=0..124`; 50 unit-square footprints based at `(5i+0.2,0.2)`. Index build 0.034 s, first queries 0.003 s, repeated queries 0.002 s, full scan 0.351 s. The index returned 50 bounding-box candidates and all 50 exact hit sets matched the full scan. Process peak RSS through this workload was about 50 MiB. |
-| Raster | 512 × 512 samples at 1 m spacing, 16 tiles of 128 × 128, no halo, masked where `(column+17*row) mod 101 == 0`. For query index `i=0..99999`, XY is `(i mod 511 + 0.25, (113i) mod 511 + 0.5)`. Tiled queries took 2.147 s first and 1.961 s repeated, untiled 2.129 s. All three produced the same 95,891 value results and 4,109 unknown results. An independent plane and four-cell mask calculation verified their elevations and coverage. Cumulative process peak RSS was about 259 MiB with three full sample-result vectors retained. |
+| Exclusions | 25,000 one-metre squares, lower-left `(5i,8j)` for `i=0..199, j=0..124`; 50 unit-square footprints based at `(5i+0.2,0.2)`. Index build 0.072 s, first queries 0.005 s, repeated queries 0.004 s, full scan 0.683 s. The index returned 50 bounding-box candidates and all 50 exact hit sets matched the full scan. Process peak RSS through this workload was about 50 MiB. |
+| Raster | 512 × 512 samples at 1 m spacing, 16 tiles of 128 × 128, no halo, masked where `(column+17*row) mod 101 == 0`. For query index `i=0..99999`, XY is `(i mod 511 + 0.25, (113i) mod 511 + 0.5)`. Tiled queries took 2.717 s first and 2.240 s repeated, untiled 2.885 s. All three produced the same 95,891 value results and 4,109 unknown results. An independent plane and four-cell mask calculation verified their elevations and coverage. Cumulative process peak RSS was about 259 MiB with three full sample-result vectors retained. |
 
 ## Qualification boundary
 
