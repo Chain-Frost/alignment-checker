@@ -91,6 +91,18 @@ jobs:
           from pathlib import Path
 
           import alignment_checker
+          import alignment_checker.formation
+          from alignment_checker.contracts import RevisionRef
+          from alignment_checker.project import AlignmentDomain, DistanceBasis, ProjectSnapshot, SpatialContext
+          from alignment_checker.stationing import StationBranch, StationMap
+
+          line = RevisionRef("P", "road", "1")
+          frame = RevisionRef("P", "frame", "2")
+          context = SpatialContext(frame, "synthetic EN", "local Z", "m", "m", DistanceBasis.GROUND)
+          project = ProjectSnapshot(RevisionRef("P", "snapshot", "1"), (context,), (AlignmentDomain(line, frame, 100),))
+          stations = StationMap(line, frame, (StationBranch("A", 0, 50, 0), StationBranch("B", 50, 100, 40)))
+          project.validate_station_map(stations)
+          assert [m.location.s_m for m in stations.inverse(45)] == [45, 55]
 
           assert alignment_checker.__file__ is not None
           assert Path(alignment_checker.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())

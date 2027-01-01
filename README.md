@@ -20,7 +20,7 @@ Licence: [Sustainable Use License 1.0](LICENSE), matching Ryan Tools. Python 3.1
 
 [Formation templates and zoned treatments](docs/FORMATION.md) are a core capability.
 
-See [the proposed portable assessment types](docs/adr/0013-shared-contracts.md)
+See [the portable assessment types](docs/adr/0013-shared-contracts.md)
 and [coordination issue #2](https://github.com/Chain-Frost/alignment-checker/issues/2)
 for review status. Development packaging and CI are tracked under #1.
 
@@ -34,21 +34,50 @@ python -m pip install -e ".[dev]"
 python -m ruff check .
 python -m ruff format --check .
 python -m pyright
-python -m pytest --doctest-modules src tests
+python -m pytest
 python -m build --wheel
 ```
 
-The draft API can identify an engineering location before a geometry kernel is
-available. At a station equation the display may read 110 m while the canonical
-horizontal distance remains 60 m.
+## Resolve a repeated station label
+
+A 100 m synthetic road has an equation at 50 m. The display changes from
+50 m back to 40 m ahead. A survey label of 45 m can therefore refer to
+two different points. Keep both results until the branch is known.
 
 ```python
-from alignment_checker.contracts import EngineeringLocation, RevisionRef
+from alignment_checker.contracts import RevisionRef
+from alignment_checker.project import AlignmentDomain, DistanceBasis, ProjectSnapshot, SpatialContext
+from alignment_checker.stationing import StationBranch, StationMap
 
-line = RevisionRef("P", "road", "1")
-frame = RevisionRef("P", "local", "2")
-point = EngineeringLocation(line, frame, 60.0)
+road = RevisionRef("P", "road", "1")
+frame = RevisionRef("P", "frame", "2")
+context = SpatialContext(frame, "synthetic EN", "local Z", "m", "m", DistanceBasis.GROUND)
+project = ProjectSnapshot(RevisionRef("P", "snapshot", "1"), (context,), (AlignmentDomain(road, frame, 100),))
+stations = StationMap(road, frame, (StationBranch("A", 0, 50, 0), StationBranch("B", 50, 100, 40)))
+project.validate_station_map(stations)
+print([(m.branch_id, m.location.s_m) for m in stations.inverse(45)])
+# [('A', 45.0), ('B', 55.0)]
+point = stations.inverse_one(45, branch_id="B").location
+domain, assigned_frame = project.resolve(point)
 ```
 
-Construction checks the record shape and project identity. A project resolver
-must still verify the assigned frame, alignment length and revision membership.
+An unqualified `inverse_one(45)` raises `StationError`. A map with the wrong
+length or frame revision fails before evaluation. `project.sample(provider, query)`
+also checks the vertical datum and endpoint approach. A supplied provider
+must evaluate the requested physical level and handle internal discontinuities.
+The package does not perform a datum transformation or infer missing levels.
+
+Formation records describe components, transitions and evidence. A section
+trace alone cannot establish the swept footprint of a corridor. See the
+[formation guide](docs/FORMATION.md) and [verification controls](docs/adr/0006-verification-controls.md)
+before using these contracts in an assessment.
+
+### Station precision
+
+Display stationing is a presentation and lookup interface. Retain the original
+canonical location for calculations. If a translation would lose station identity,
+the map raises `StationError` with `UNREPRESENTABLE_STATION` instead of silently
+snapping to a nearby point. For example, a branch with origin 100 m can
+represent a supplied 0.3 m as 100.3 m, but the neighbouring binary64 value
+produced by `0.1 + 0.2` may not round-trip. Apply any approved input resolution
+when importing the source data. The library supplies no default rounding rule.
