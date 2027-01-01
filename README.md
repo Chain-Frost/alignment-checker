@@ -115,3 +115,22 @@ for match in stations.inverse(45):
 
 These synthetic checks use the same ground frame and datum throughout.
 No terrain transformation, design approval or native handover is implied.
+
+## Screen a synthetic corridor
+
+[The corridor test](tests/test_corridor.py) connects the editable LandXML
+prototype to formation selection, daylighting, separate material volumes,
+waterway crossings and floodplain exposure. Use the development installation
+above and run `python -m pytest tests/test_corridor.py`.
+
+The level example has two different crossings labelled 45. Over the intervening
+10 m the 4 m platform and fill batters occupy an 8 m strip. Testing only the
+platform would miss 2 m² of floodplain exposure on the left batter. The
+60 m³ gross fill excludes 10 m³ of placed layer material.
+
+- [Formation sections](docs/SECTIONS.md) and [volume integration](docs/EARTHWORKS.md)
+- [Waterway screening](docs/WATERWAYS.md) using a supplied drainage graph
+- [Exchange subsets and losses](docs/INTERCHANGE.md) and [native verification](docs/NATIVE_VALIDATION.md)
+
+These examples use synthetic ground coordinates. Sampled envelopes require
+independent coverage checks. Contributing area alone cannot size a crossing.

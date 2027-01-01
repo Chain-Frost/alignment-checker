@@ -70,6 +70,10 @@ For an abrupt transition, the exact station is evaluated from the sample's
 lower or higher side. The lower-side rule range uses the limit from the
 left, and the selected treatment must match the transition source. The
 higher-side evaluation uses station membership and must select the target.
+For other rule seams the corridor checks both the exact station and the
+inward limit. A change of rule ID alone retains the inward rule evidence
+when both select the same treatment. An undeclared change of treatment
+withholds quantities. Continuous endpoints keep the declared blend policy.
 `SectionModel.station_boundaries()` supplies authored rule and transition
 stations. Longitudinal consumers still need a verified event inventory for
 plan and profile joins, geometric zone changes, ownership changes, coverage
