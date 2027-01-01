@@ -96,3 +96,20 @@ def test_plan_violations() -> None:
         _scan((original, original))
     with pytest.raises(ValueError, match="resolution"):
         _scan((original, replace(ROUTES[1], estimates=(1, 2, 3))))
+
+
+def test_cancelled_invalid_controls() -> None:
+    """Cancellation must not suppress malformed mandatory waypoint errors."""
+    with pytest.raises(ValueError, match="mandatory waypoints"):
+        screen_routes(
+            ROUTES,
+            SCOPE,
+            _audit,
+            geometry_rule=GEOM,
+            footprint_rule=FOOT,
+            frame=FRAME,
+            waypoints=(),
+            max_abs_curvature_per_m=1,
+            budget=1,
+            cancelled=lambda: True,
+        )

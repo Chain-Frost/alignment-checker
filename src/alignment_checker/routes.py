@@ -96,12 +96,16 @@ def ranked_plans(routes: tuple[Route, ...], frame: RevisionRef) -> tuple[Horizon
     return tuple(plans[ref] for ref in order)
 
 
-def accepts_plan(plan: HorizontalAlignment, waypoints: tuple[Waypoint, ...], max_abs_curvature_per_m: float) -> bool:
-    """Apply all mandatory position, tangent and element curvature checks."""
+def _validate_limits(waypoints: tuple[Waypoint, ...], max_abs_curvature_per_m: float) -> None:
     if type(waypoints) is not tuple or not waypoints or any(type(w) is not Waypoint for w in waypoints):
         raise ValueError("Expected mandatory waypoints")
     if finite_number(max_abs_curvature_per_m, "curvature") < 0:
         raise ValueError("Invalid curvature limit")
+
+
+def accepts_plan(plan: HorizontalAlignment, waypoints: tuple[Waypoint, ...], max_abs_curvature_per_m: float) -> bool:
+    """Apply all mandatory position, tangent and element curvature checks."""
+    _validate_limits(waypoints, max_abs_curvature_per_m)
     return not (
         any(
             max(abs(e.start_curvature_per_m), abs(e.end_curvature_per_m)) > max_abs_curvature_per_m
@@ -155,6 +159,7 @@ def screen_routes(
     """
     if geometry_rule == footprint_rule or geometry_rule not in scope.required or footprint_rule not in scope.required:
         raise ValueError("Require distinct geometry and footprint rules")
+    _validate_limits(waypoints, max_abs_curvature_per_m)
     plans = {plan.domain.ref: plan for plan in ranked_plans(routes, frame)}
     order = tuple(plans)
 

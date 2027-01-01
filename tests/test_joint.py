@@ -209,6 +209,8 @@ def test_catalogue() -> None:
     scan = reassess(SCOPE, inventory, replay, budget=6, seed=31)
     assert verify_catalogue(SCOPE, inventory, scan, replay)
     assert not verify_catalogue(SCOPE, inventory, replace(scan, seed=32), replay)
+    foreign = (RevisionRef("elsewhere", "a", "1"),)
+    assert not verify_catalogue(SCOPE, foreign, replace(scan, order=foreign), replay)
     partial = reassess(SCOPE, inventory[:-1], replay, budget=6)
     assert partial.frontier == scan.frontier
     assert not verify_catalogue(SCOPE, inventory, partial, replay)
@@ -273,6 +275,8 @@ def test_route_budget_and_missing_haul() -> None:
     assert result.attempts[-1].vertical is None
     with pytest.raises(ValueError, match="Budgets"):
         run(0)
+    with pytest.raises(ValueError, match="curvature"):
+        run(1, cancel=True, curvature=-1)
 
 
 def test_frame_collision() -> None:

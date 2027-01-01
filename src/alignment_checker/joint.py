@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 
+from alignment_checker._validation import finite_number
 from alignment_checker.assessment import Evidence, Scan, Scope, Stop, frontier, reassess
 from alignment_checker.contracts import EngineeringLocation, RevisionRef, RuleStatus
 from alignment_checker.horizontal import HorizontalAlignment
@@ -100,6 +101,8 @@ def search_corridors(
         raise ValueError("Frame outside comparison project")
     if any(type(b) is not int or b <= 0 for b in (route_budget, evaluations_per_route, assessments_per_route)):
         raise ValueError("Budgets must be positive integers")
+    if finite_number(max_abs_curvature_per_m, "curvature") < 0:
+        raise ValueError("Invalid curvature limit")
     plans = ranked_plans(routes, frame)
     attempts: list[RouteAssessment] = []
     completed: list[Evidence] = []
@@ -173,7 +176,9 @@ def verify_catalogue(
     if (
         submitted.scope != scope
         or submitted.stop is not Stop.COMPLETE
+        or type(inventory) is not tuple
         or not inventory
+        or any(type(r) is not RevisionRef or r.project_id != scope.basis.project_id for r in inventory)
         or len(set(inventory)) != len(inventory)
         or len(submitted.order) != len(inventory)
         or set(submitted.order) != set(inventory)
