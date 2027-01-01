@@ -24,6 +24,13 @@ See [the portable assessment types](docs/adr/0013-shared-contracts.md)
 and [coordination issue #2](https://github.com/Chain-Frost/alignment-checker/issues/2)
 for review status. Development packaging and CI are tracked under #1.
 
+## Screening examples
+
+- [Compare editable profiles on a 4 km staged corridor](docs/CORRIDOR_CONTROL.md).
+- [Refine uncertain footprint checks](docs/REFINEMENT.md) and [assess formation transitions and retaining walls](docs/TRANSITIONS.md).
+- [Archive a reproducible quantity and GeoPackage bundle](docs/EXPORT.md).
+- [Prepare rail and conveyor inputs for specialist review](docs/SPECIALIST.md).
+
 ## Verify the foundation
 
 From a checkout containing the package and tooling, use a clean Python 3.14

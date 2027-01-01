@@ -17,3 +17,9 @@ For active work see #2 and draft #17. Use the [delivery gates](ROADMAP.md)
 and [shared contract decision](adr/0013-shared-contracts.md). All investigation
 PRs target foundation/governance. Consult [decision control](ARCHITECTURE_REGISTER.md#decision-control) before extending contracts.
 Check #1 for enforcement evidence before integrating implementation.
+
+For a reproducible cross-discipline starting point, run the
+[staged corridor control](CORRIDOR_CONTROL.md). Preserve unresolved
+footprint checks and exact input revisions. Keep sampled envelope exports
+separate from continuous clearance evidence. Track outstanding local
+validation on [#14](https://github.com/Chain-Frost/alignment-checker/issues/14).

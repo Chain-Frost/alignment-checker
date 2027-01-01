@@ -79,3 +79,14 @@ preserves proposal and assessment limits separately. Automated free-form
 network search, representative convergence, multiple interacting material
 states and stages, and durable [workflow execution](PROFILE_IO.md)
 remain outside these first implementations.
+
+## Integrated screening controls
+
+[Editable intersections](PVI.md) feed the fixed-plan search.
+[Competitive footprint refinement](REFINEMENT.md) retains unresolved
+outcomes and requires a fixed treatment and objective basis.
+[Staged haul](STAGED_HAUL.md) covers one material and state under explicit
+dispatch ordering. See the [4 km benchmark](CORRIDOR_CONTROL.md) for
+mesh convergence and a numerically sensitive balance. [Evidence export](EXPORT.md)
+preserves a bounded result set. General multi-material conversion, durable
+job resumption and representative project validation remain open.
