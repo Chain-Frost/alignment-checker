@@ -2,7 +2,8 @@
 
 from dataclasses import dataclass
 from enum import StrEnum, auto
-from math import isfinite
+
+from alignment_checker._validation import finite_number, validate_identifier
 
 
 class RuleStatus(StrEnum):
@@ -12,13 +13,6 @@ class RuleStatus(StrEnum):
     FAIL = auto()
     UNVERIFIED = auto()
     NOT_APPLICABLE = auto()
-
-
-def _identifier(value: object) -> None:
-    if type(value) is not str:
-        raise TypeError("Identifiers must be strings")
-    if not value or value != value.strip():
-        raise ValueError("Identifiers must be nonempty and trimmed")
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,19 +32,7 @@ class RevisionRef:
     def __post_init__(self) -> None:
         """Reject invalid identifiers without silently normalising them."""
         for value in (self.project_id, self.entity_id, self.revision_id):
-            _identifier(value)
-
-
-def _distance(value: object) -> float:
-    if type(value) is not int and type(value) is not float:
-        raise TypeError("s_m must be a built-in float or int")
-    try:
-        distance = float(value)
-    except OverflowError as exc:
-        raise ValueError("s_m is outside the finite float range") from exc
-    if not isfinite(distance) or distance < 0 or distance != value:
-        raise ValueError("s_m must be finite, nonnegative and representable without loss")
-    return distance
+            validate_identifier(value)
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,4 +66,7 @@ class EngineeringLocation:
             raise TypeError("Expected alignment and spatial context revision references")
         if self.alignment.project_id != self.spatial_context.project_id:
             raise ValueError("References must belong to the same project")
-        object.__setattr__(self, "s_m", _distance(self.s_m))
+        distance = finite_number(self.s_m, "s_m")
+        if distance < 0:
+            raise ValueError("s_m must be nonnegative")
+        object.__setattr__(self, "s_m", distance)
