@@ -5,12 +5,15 @@ from datetime import date
 from decimal import Decimal
 
 from corridor_control import FRAME, STAGE, model_for, ref, round_trip, section_at
+from shapely import Polygon
 
 from alignment_checker.assessment import Evidence, Interval, Objective, Scope
 from alignment_checker.contracts import RuleStatus
 from alignment_checker.corridor import assess_reach
 from alignment_checker.earthworks import EarthworksReach
+from alignment_checker.formation import ZoneCondition, ZonePredicate, ZoneScope
 from alignment_checker.geometry import Approach
+from alignment_checker.horizontal import HorizontalAlignment
 from alignment_checker.materials import (
     Capacity,
     ConversionRule,
@@ -50,6 +53,10 @@ from alignment_checker.pricing import (
 )
 from alignment_checker.profile_search import ProfileLimits, search_profiles
 from alignment_checker.provider import AlignmentGeometry
+from alignment_checker.routes import Route, Waypoint, screen_routes
+from alignment_checker.sections import ZoneBinding
+from alignment_checker.spatial import ExclusionContact, ExclusionIndex, FramedPolygon
+from alignment_checker.sweep import SweepSection, assess_sweep_exclusions, bound_sweep
 from alignment_checker.vertical import GradeLine
 
 LIMIT, SUPPLY, CROSS = map(ref, ("profile limits", "supply", "clearance"))
@@ -231,3 +238,78 @@ def test_haul_selection() -> None:
     run(3, True)
     run(2, False)
     run(None, True)
+
+
+def test_zoned_route_reassessment() -> None:
+    """An extra 2 m on the left puts the preferred alignment inside an exclusion."""
+    road = round_trip()
+    base = road.geometry
+    original = base.plan
+    alternate = replace(
+        original,
+        domain=replace(original.domain, ref=ref("south")),
+        elements=(replace(original.elements[0], north_m=-2),),
+    )
+    survey = FramedPolygon(ref("survey"), FRAME, Polygon([(0, -10), (100, -10), (100, 10), (0, 10)]))
+    zone = FramedPolygon(ref("wide"), FRAME, Polygon([(40, -1), (60, -1), (60, 1), (40, 1)]))
+    thin = FramedPolygon(ref("thin"), FRAME, Polygon([(50.1, 5), (50.2, 5), (50.2, 5.5), (50.1, 5.5)]))
+    index = ExclusionIndex(survey, (thin,))
+    model = model_for()
+    left, right = model.rules
+    wide = replace(model.treatments[0], ref=ref("wide left"), width_m=4)
+    condition = ZoneCondition(zone.ref, FRAME.ref, ZoneScope.CENTRELINE, ZonePredicate.COVERED_BY)
+    model = replace(
+        model,
+        treatments=(*model.treatments, wide),
+        rules=(left, right, replace(left, ref=ref("widen"), priority=2, zone=condition, treatment=wide.ref)),
+    )
+    metric = Objective("fill", "m3")
+    footprint = ref("exclusion")
+    scope = Scope(ref("zoned"), (LIMIT, footprint), (metric,))
+
+    def verify(plan: HorizontalAlignment) -> Evidence:
+        key = plan.domain.ref
+        project = replace(base.project, ref=ref(f"project-{key.entity_id}"), alignments=(plan.domain,))
+        geometry = replace(base, project=project, plan=plan, profile=replace(base.profile, alignment=key))
+        record = replace(road, geometry=geometry, stations=replace(road.stations, alignment=key))
+        inputs = tuple(
+            replace(section_at(record, s, side), trace_ref=ref(f"{key.entity_id}-{s}"))
+            for s, side in ((45, Approach.FROM_HIGHER_S), (55, Approach.FROM_LOWER_S))
+        )
+        result = assess_reach(
+            geometry,
+            model,
+            inputs,
+            zones=(ZoneBinding(ref("zones"), zone, survey),),
+            owner=ref("owner"),
+            envelope=ref(f"strip-{key.entity_id}"),
+            max_candidates=4,
+            area_tolerance_m2=1e-12,
+        )
+        q = result.quantities
+        assert q is not None
+        # Constant ground, profile, zone membership and widths throughout this tangent.
+        edges = []
+        for section in result.evaluations:
+            assert section.trace is not None
+            edges.append(SweepSection(section.sample.query.location.s_m, section.trace.min_u_m, section.trace.max_u_m))
+        bounds = bound_sweep(
+            project, plan, q.sampled_envelope.ref, edges[0], edges[1], area_gap_limit_m2=0, max_panels=1
+        )
+        status = assess_sweep_exclusions(bounds, index, ExclusionContact.ANY_CONTACT).status
+        return Evidence(key, scope.basis, ((footprint, status),), (Interval(metric, q.fill_m3, q.fill_m3),))
+
+    scan = screen_routes(
+        (Route("original", original, (0, 1)), Route("south", alternate, (2, 3))),
+        scope,
+        verify,
+        geometry_rule=LIMIT,
+        footprint_rule=footprint,
+        frame=FRAME.ref,
+        waypoints=(Waypoint(0, Approach.FROM_HIGHER_S, 0, 0, 0, 2, 0),),
+        max_abs_curvature_per_m=0,
+        budget=2,
+    )
+    assert [row.values[0].low for row in scan.evaluated] == [80, 60]
+    assert [row.status(scope) for row in scan.evaluated] == [RuleStatus.FAIL, OK]
+    assert scan.frontier == (alternate.domain.ref,)
