@@ -210,7 +210,12 @@ def test_catalogue() -> None:
     assert verify_catalogue(SCOPE, inventory, scan, replay)
     assert not verify_catalogue(SCOPE, inventory, replace(scan, seed=32), replay)
     foreign = (RevisionRef("elsewhere", "a", "1"),)
-    assert not verify_catalogue(SCOPE, foreign, replace(scan, order=foreign), replay)
+    assert not verify_catalogue(
+        SCOPE,
+        foreign,
+        replace(scan, order=foreign, evaluated=(replace(scan.evaluated[0], candidate=foreign[0]),)),
+        replay,
+    )
     partial = reassess(SCOPE, inventory[:-1], replay, budget=6)
     assert partial.frontier == scan.frontier
     assert not verify_catalogue(SCOPE, inventory, partial, replay)
