@@ -39,6 +39,21 @@ type _StageNode = tuple[RevisionRef, str]
 
 
 @dataclass(frozen=True, slots=True)
+class FixedMassBalance:
+    """Describe all fixed horizon masses before optional borrow, in dry t.
+
+    Positive net indicates surplus. The net is summed directly over
+    signed inputs to preserve small differences between large totals.
+    The supplied audit tolerance is diagnostic only.
+    """
+
+    supply_t: float
+    demand_t: float
+    net_t: float
+    audit_tolerance_t: float
+
+
+@dataclass(frozen=True, slots=True)
 class StagedHaulResult:
     """Allocation outcome, revision-bound rates and independently replayed plan."""
 
@@ -52,6 +67,7 @@ class StagedHaulResult:
     audit: HaulAudit | None = None
     cost: float | None = None
     solver_objective: float | None = None
+    fixed_mass: FixedMassBalance | None = None
 
 
 @dataclass(slots=True)
@@ -139,6 +155,18 @@ def _validate_accounts(
         if any((stage.revision, node) not in accounts for stage in template.stages):
             missing = missing or f"Missing consecutive stockpile accounts at {node}"
     return missing
+
+
+def _fixed_mass(template: HaulPlan, tolerance_t: float) -> FixedMassBalance:
+    # Validated templates contain only zero placeholders for variable flows.
+    supply = [value for a in template.accounts for value in (a.production_t, a.opening_t) if value]
+    demand = [value for a in template.accounts for value in (a.consumption_t, a.closing_t) if value]
+    return FixedMassBalance(
+        fsum(supply),
+        fsum(demand),
+        fsum((*supply, *(-x for x in demand))),
+        tolerance_t,
+    )
 
 
 def _usable_arcs(
@@ -444,6 +472,11 @@ def allocate_staged_haul(
     accounts = {(account.stage, account.node_id): account for account in template.accounts}
     if gap := _validate_accounts(template, kinds, accounts):
         return replace(base, message=gap)
+    try:
+        base = replace(base, fixed_mass=_fixed_mass(template, tolerance_t))
+    except OverflowError:
+        # The optional diagnostic must not override established closures.
+        base = replace(base, fixed_mass=None)
     operations = {(op.stage, op.node_id): op for op in graph.operations}
     contradiction: str | None = None
     active_disposal: set[str] = set()

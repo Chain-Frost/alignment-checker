@@ -125,3 +125,25 @@ print(result.solver_status, perf_counter() - start, getrusage(RUSAGE_SELF).ru_ma
 Representative routing workloads, material and capacity calibration, approval
 of construction ordering, and native 12d comparisons remain qualification
 work.
+
+## Interpreting a small imbalance
+
+After quantity validation, inspect `result.fixed_mass` even when HiGHS
+reports infeasibility. Supply is excavation plus initial stock. Demand
+is fixed fill, disposal and required final stock. Net dry tonnes are
+summed over the signed input quantities directly. Subtracting two rounded
+totals can conceal a smaller residual. A negative net requires borrow
+under these accounting assumptions. It can be expected in a feasible
+model with approved borrow rights. A balanced horizon alone implies
+nothing about the timing or accessibility of material.
+
+Compare the magnitude with the recorded independent audit tolerance and
+the scale of the inputs. The tolerance does not relax any LP constraint.
+The [mirrored profile investigation](https://github.com/Chain-Frost/alignment-checker/issues/13#issuecomment-8288362692)
+exhibited solver infeasibility at about 5.17e-10 t net deficit. Check source
+quantities and their numerical derivation before drawing a physical
+conclusion. Never automatically add material or change inventory.
+
+The balance is absent if inputs have not passed account validation or
+the aggregate mass cannot be represented. An unavailable aggregate
+does not override an established closure or a missing-evidence decision.
