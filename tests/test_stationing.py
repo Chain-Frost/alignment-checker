@@ -135,7 +135,7 @@ def test_rejects_invalid_station_numbers(value: float) -> None:
 
 def test_reports_rounding_into_equation_boundary() -> None:
     """Keep interior values distinct from exact equation endpoints."""
-    stations = StationMap(LINE, FRAME, (StationBranch("a", 0, 50, 0), StationBranch("b", 50, 100, 100)))
+    stations = StationMap(LINE, FRAME, (StationBranch("a", 0, 50, 0), StationBranch("b", 50, 100, 1000)))
     with pytest.raises(StationError) as exc:
         stations.forward(stations.location(nextafter(50.0, inf)))
     assert exc.value.code == StationErrorCode.UNREPRESENTABLE_STATION
@@ -180,3 +180,64 @@ def test_rejects_malformed_station_match() -> None:
         StationMatch("a", 1, cast("EngineeringLocation", None))
     with pytest.raises(TypeError, match="EquationSide"):
         StationMatch("a", 1, location, cast("EquationSide", "back"))
+
+
+def test_rejects_interior_alias_from_display_station() -> None:
+    """Reject an interior display station whose canonical target rounds elsewhere."""
+    large = 2**53
+    stations = StationMap(LINE, FRAME, (StationBranch("a", 0, large, -large), StationBranch("b", large, large + 8, 0)))
+    with pytest.raises(StationError) as exc:
+        stations.inverse_one(3, branch_id="b")
+    assert exc.value.code == StationErrorCode.UNREPRESENTABLE_STATION
+    match = stations.inverse_one(4, branch_id="b")
+    assert match.location.s_m == large + 4
+    assert stations.forward(match.location) == match
+
+
+def test_rejects_interior_alias_from_canonical_location() -> None:
+    """Reject an interior canonical distance whose display label rounds elsewhere."""
+    large = 2**53
+    stations = StationMap(LINE, FRAME, (StationBranch("a", 0, 8, large),))
+    with pytest.raises(StationError) as exc:
+        stations.forward(stations.location(3))
+    assert exc.value.code == StationErrorCode.UNREPRESENTABLE_STATION
+    match = stations.forward(stations.location(4))
+    assert match.station_m == large + 4
+    assert stations.inverse_one(match.station_m) == match
+
+
+@pytest.mark.parametrize(("location_m", "station_m"), [(0.1, 100.1), (0.3, 100.3), (2.45, 102.45)])
+def test_ordinary_decimal_stations_round_trip(location_m: float, station_m: float) -> None:
+    """Preserve authored decimal locations and labels despite unequal float spacing."""
+    stations = StationMap(LINE, FRAME, (StationBranch("a", 0, 10, 100),))
+    location = stations.location(location_m)
+    match = stations.forward(location)
+    assert match.station_m == station_m
+    assert stations.inverse_one(station_m).location == location
+    assert stations.forward(stations.location(10)).station_m == 110.0
+
+
+def test_roundoff_neighbour_cannot_alias_an_authored_decimal() -> None:
+    """Fail an unrepresentable coordinate even if its neighbour round trips."""
+    stations = StationMap(LINE, FRAME, (StationBranch("a", 0, 10, 100),))
+    with pytest.raises(StationError) as exc:
+        stations.forward(stations.location(0.1 + 0.2))
+    assert exc.value.code == StationErrorCode.UNREPRESENTABLE_STATION
+    assert stations.inverse_one(100.3).location.s_m == 0.3
+
+
+def test_decimal_equation_end_uses_the_interior_translation_policy() -> None:
+    """Keep the authored decimal back label distinct from nearby floats."""
+    branch = StationBranch("a", 0, 0.2, 0.1)
+    stations = StationMap(LINE, FRAME, (branch, StationBranch("b", 0.2, 0.5, 0.5)))
+    assert branch.station_end_m == 0.3
+    back = stations.forward(stations.location(0.2), back=True)
+    assert back.station_m == 0.3
+    assert stations.inverse_one(0.3, branch_id="a") == back
+    assert stations.inverse(nextafter(0.3, inf), branch_id="a") == ()
+
+
+def test_rejects_unrepresentable_branch_end() -> None:
+    """Do not construct an equation label that aliases another endpoint."""
+    with pytest.raises(ValueError, match="Display interval end must be representable"):
+        StationBranch("a", 0, 3, 2**53)

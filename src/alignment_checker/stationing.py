@@ -1,9 +1,10 @@
 """Map canonical engineering distances to branch-qualified display stations."""
 
 from bisect import bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum, auto
-from math import isfinite
+from fractions import Fraction
+from math import isfinite, ulp
 
 from alignment_checker._validation import finite_number, validate_identifier
 from alignment_checker.contracts import EngineeringLocation, RevisionRef
@@ -35,6 +36,33 @@ class StationError(ValueError):
         self.code = code
 
 
+def _translate(value: float, source_origin: float, target_origin: float) -> float:
+    candidate = target_origin + (value - source_origin)
+    if isfinite(candidate) and ulp(value) == ulp(candidate) and source_origin + (candidate - target_origin) == value:
+        return candidate
+
+    # At differing float resolutions, a binary round trip can keep one of
+    # several possible inputs. Preserve authored decimals only when their
+    # exact translated decimal value itself has a round-trip float spelling.
+    exact = Fraction(str(target_origin)) + Fraction(str(value)) - Fraction(str(source_origin))
+    try:
+        candidate = float(exact)
+    except OverflowError as exc:
+        raise StationError(StationErrorCode.UNREPRESENTABLE_STATION, "Translated station is not representable") from exc
+    if Fraction(str(candidate)) != exact:
+        raise StationError(StationErrorCode.UNREPRESENTABLE_STATION, "Translated station is not representable")
+    return candidate
+
+
+def _interior_coordinate(value: float, source_origin: float, target_origin: float, target_end: float) -> float:
+    candidate = _translate(value, source_origin, target_origin)
+    if not target_origin < candidate < target_end:
+        raise StationError(StationErrorCode.UNREPRESENTABLE_STATION, "Interior station does not remain interior")
+    if _translate(candidate, target_origin, source_origin) != value:
+        raise StationError(StationErrorCode.UNREPRESENTABLE_STATION, "Interior station does not round trip")
+    return candidate
+
+
 @dataclass(frozen=True, slots=True)
 class StationBranch:
     """Map one canonical interval to a linearly increasing display station.
@@ -54,6 +82,7 @@ class StationBranch:
     s_start_m: float
     s_end_m: float
     station_start_m: float
+    _station_end_m: float = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
         """Validate the interval and both display endpoints."""
@@ -64,18 +93,23 @@ class StationBranch:
         station = finite_number(self.station_start_m, "station_start_m")
         if start < 0 or end <= start:
             raise ValueError("Branch must have a nonnegative start and positive length")
-        display_end = station + (end - start)
-        if not isfinite(display_end) or display_end <= station:
-            raise ValueError("Display interval must have finite, increasing endpoints")
+        try:
+            display_end = _translate(end, start, station)
+            restored_end = _translate(display_end, station, start)
+        except StationError as exc:
+            raise ValueError("Display interval end must be representable and round trip") from exc
+        if display_end <= station or restored_end != end:
+            raise ValueError("Display interval must have increasing endpoints that round trip")
 
         object.__setattr__(self, "s_start_m", start)
         object.__setattr__(self, "s_end_m", end)
         object.__setattr__(self, "station_start_m", station)
+        object.__setattr__(self, "_station_end_m", display_end)
 
     @property
     def station_end_m(self) -> float:
         """Return the end label in metres, including a back equation label."""
-        return self.station_start_m + (self.s_end_m - self.s_start_m)
+        return self._station_end_m
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,9 +161,14 @@ class StationMap:
 
     Notes
     -----
-    Boundary comparisons are exact on the stored binary64 values. Interior
-    arithmetic uses floating point. If rounding would change an interior
-    point or label into an endpoint, the query raises a station error.
+    Boundary comparisons are exact on stored binary64 values. Branch end
+    labels and interior coordinates use the same translation policy, which
+    uses binary64 at equal float spacing when it round trips.
+    Otherwise it tries exact translation of the shortest round-trip decimal
+    spellings, preserving ordinary decimal inputs such as 0.1 and 100.1.
+    A binding must round trip under the same translation policy and remain
+    interior in both domains. Inputs that would alias another coordinate
+    or cross an endpoint raise a station error. No distance tolerance is used.
 
     Examples
     --------
@@ -204,9 +243,7 @@ class StationMap:
         if location.s_m == self.length_m:
             return StationMatch(branch.branch_id, branch.station_end_m, location)
 
-        station = branch.station_start_m + (location.s_m - branch.s_start_m)
-        if not branch.station_start_m < station < branch.station_end_m:
-            raise StationError(StationErrorCode.UNREPRESENTABLE_STATION, "Display station rounds to a branch endpoint")
+        station = _interior_coordinate(location.s_m, branch.s_start_m, branch.station_start_m, branch.station_end_m)
         return StationMatch(branch.branch_id, station, location)
 
     def inverse(self, station_m: float, *, branch_id: str | None = None) -> tuple[StationMatch, ...]:
@@ -235,11 +272,7 @@ class StationMap:
                 if index < len(self.branches) - 1:
                     side = EquationSide.BACK
             else:
-                s_m = branch.s_start_m + (station - branch.station_start_m)
-                if not branch.s_start_m < s_m < branch.s_end_m:
-                    raise StationError(
-                        StationErrorCode.UNREPRESENTABLE_STATION, "Canonical station rounds to a branch endpoint"
-                    )
+                s_m = _interior_coordinate(station, branch.station_start_m, branch.s_start_m, branch.s_end_m)
             location = EngineeringLocation(self.alignment, self.spatial_context, s_m)
             matches.append(StationMatch(branch.branch_id, station, location, side))
 
