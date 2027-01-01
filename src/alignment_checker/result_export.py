@@ -28,7 +28,8 @@ from ._validation import finite_number
 from .contracts import RevisionRef
 from .earthworks import EarthworksReach, QuantityKey, Volume
 from .formation import HeightCondition, SectionRequest
-from .profile_io import INPUT_BYTES, Record, encode_report, profile_report
+from .geometry import Approach
+from .profile_io import INPUT_BYTES, Record, encode_report, parse_profile_request, profile_report
 from .project import DistanceBasis, ProjectSnapshot, SpatialContext
 from .spatial import FramedPolygon
 
@@ -248,6 +249,11 @@ def _validate_partition(request: ExportRequest) -> tuple[SpatialContext, Section
             b.station_m <= a.station_m for a, b in pairwise(reach.sections)
         ):
             raise ExportError("INVALID_PARTITION")
+        if (
+            reach.sections[0].sample.query.approach is not Approach.FROM_HIGHER_S
+            or reach.sections[-1].sample.query.approach is not Approach.FROM_LOWER_S
+        ):
+            raise ExportError("INVALID_PARTITION")
         for section in reach.sections:
             section_request = section.result.request
             request.project.resolve(section_request.location)
@@ -259,6 +265,8 @@ def _validate_partition(request: ExportRequest) -> tuple[SpatialContext, Section
                 or section_request.operating_case != first.operating_case
                 or section_request.assessment_policy != first.assessment_policy
                 or section_request.terrain != first.terrain
+                or section.sample.query.location != section_request.location
+                or section.sample.query.level_model != section_request.reference_level
                 or section.sample.query.kind != first_section.sample.query.kind
                 or section.sample.query.component_id != first_section.sample.query.component_id
                 or section.sample.query.vertical_datum != frame.vertical_datum
@@ -307,24 +315,34 @@ def _source_profile(request: ExportRequest, frame: SpatialContext, first: Sectio
             continue
         if profile is not None or source.format_id != "profile-request-v1":
             raise ExportError("INVALID_SOURCE")
+        try:
+            parsed = parse_profile_request(source.data)
+        except ValueError, TypeError, ArithmeticError, RecursionError:
+            raise ExportError("INVALID_PROFILE") from None
+        declared = parsed.profile
+        domain, _ = request.project.resolve(first.location)
+        first_query = request.reaches[0].sections[0].sample.query
+        if (
+            parsed.snapshot != request.project.ref
+            or parsed.scenario != request.scenario
+            or declared.alignment != domain.ref
+            or declared.spatial_context != frame.ref
+            or declared.level_model != first.reference_level
+            or declared.kind != first_query.kind
+            or declared.component_id != first_query.component_id
+            or declared.plan_length_m != domain.length_m
+            or declared.vertical_datum != frame.vertical_datum
+        ):
+            raise ExportError("REVISION_MISMATCH")
+        for reach in request.reaches:
+            for section in reach.sections:
+                observed = section.sample
+                generated = declared.evaluate(section.station_m, observed.query.approach)
+                if (generated.elevation_m, generated.grade_dz_ds) != (observed.elevation_m, observed.grade_dz_ds):
+                    raise ExportError("PROFILE_SAMPLE_MISMATCH")
         report = profile_report(source.data, dry_run=False)
         if report.get("state") != "sampled":
             raise ExportError("INVALID_PROFILE")
-        raw = cast(Record, json.loads(source.data))  # profile_report already validated the exact bytes.
-        domain, _ = request.project.resolve(first.location)
-        if (
-            raw["project"] != request.project.project_id
-            or raw["snapshot"] != _ref(request.project.ref, request.project.project_id)
-            or raw["scenario"] != _ref(request.scenario, request.project.project_id)
-            or raw["alignment"] != _ref(domain.ref, request.project.project_id)
-            or raw["frame"] != _ref(frame.ref, request.project.project_id)
-            or raw["level"] != _ref(first.reference_level, request.project.project_id)
-            or raw["kind"] != request.reaches[0].sections[0].sample.query.kind.value
-            or raw["component"] != request.reaches[0].sections[0].sample.query.component_id
-            or raw["length_m"] != domain.length_m
-            or raw["datum"] != frame.vertical_datum
-        ):
-            raise ExportError("REVISION_MISMATCH")
         profile = encode_report(report)
     return profile
 

@@ -28,7 +28,10 @@ SHA, and explicit assumptions and limitations. List source artifacts in the orde
 you want them archived. A source with role `profile_request` and format
 `profile-request-v1` is validated and sampled with the [stateless profile
 operation](PROFILE_IO.md). Its project, snapshot, scenario, alignment, frame,
-reference level, datum and alignment extent must match the partition. Other
+reference level, datum and alignment extent must match the partition. The
+export re-evaluates every section at its recorded station and side and requires
+exact same-runtime elevation and grade agreement, including sections absent
+from the requested profile samples. Other
 sources are retained with their declared revision, role and format as opaque
 bytes. The caller is responsible for the completeness and provenance of those
 sources and the prior assessment.

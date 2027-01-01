@@ -169,6 +169,24 @@ def _parse(raw: object) -> ProfileRequest:
     return ProfileRequest(snapshot, scenario, profile, tuple(queries))
 
 
+def parse_profile_request(payload: bytes) -> ProfileRequest:
+    """Decode a bounded v1 request for callers that need the resolved profile.
+
+    This validates the same request fields and canonical query domain as the
+    profile service. It raises for invalid input and performs no file I/O.
+    """
+    if type(payload) is not bytes or len(payload) > INPUT_BYTES:
+        raise ValueError("Expected a bounded profile request")
+    raw: object = json.loads(payload.decode("utf-8"), object_pairs_hook=_unique)
+    if type(raw) is not dict:
+        raise ValueError("Expected a profile request object")
+    data = cast(Record, raw)
+    version = data.get("schema_version")
+    if type(version) is not int or version != _VERSION:
+        raise ValueError("Unsupported profile request version")
+    return _parse(data)
+
+
 def _error(code: str) -> Record:
     return {"state": "failed", "schema_version": _VERSION, "code": code}
 

@@ -268,3 +268,35 @@ def test_reject_changed_evidence_and_manifest_traversal(tmp_path: Path, request_
         read_export(tmp_path, "run")
     with pytest.raises(ExportError, match=r"^INVALID_RUN_ID$"):
         publish_export(tmp_path, "../escape", request_data)
+
+
+def test_profile_rejects_same_revision_with_changed_ordinates(tmp_path: Path, request_data: ExportRequest) -> None:
+    """Check station observations even when the export query list omits them."""
+    (source,) = request_data.sources
+    raw = cast(Record, json.loads(source.data))
+    raw["queries"] = [{"s_m": 45, "approach": "from_higher_s"}]
+    (original,) = cast(list[Record], raw["elements"])
+    for elements in (
+        [{**original, "z_m": 111}],
+        [
+            {**original, "end_m": 50},
+            {**original, "id": "altered", "start_m": 50, "end_grade": 0.25},
+        ],
+        [{**original, "z_m": 5.375, "grade": 0.125}],
+    ):
+        payload = encode_report({**raw, "elements": elements})
+        changed = replace(source, data=payload, sha256=sha256(payload).hexdigest())
+        with pytest.raises(ExportError, match=r"^PROFILE_SAMPLE_MISMATCH$"):
+            publish_export(tmp_path, "stale-level", replace(request_data, sources=(changed,)))
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_reject_forged_section_level_binding(tmp_path: Path, request_data: ExportRequest) -> None:
+    """Do not archive an observation from a different model revision."""
+    (reach,) = request_data.reaches
+    start, end = reach.sections
+    changed = replace(start.sample, query=replace(start.sample.query, level_model=ref("different-level")))
+    forged = replace(reach, sections=(replace(start, sample=changed), end))
+    with pytest.raises(ExportError, match=r"^REVISION_MISMATCH$"):
+        publish_export(tmp_path, "wrong-level", replace(request_data, reaches=(forged,)))
+    assert list(tmp_path.iterdir()) == []
