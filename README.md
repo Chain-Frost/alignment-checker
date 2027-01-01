@@ -166,3 +166,14 @@ preferred route on the left by 2 m. Its batter hits a narrow exclusion
 between sampled sections. The alternative clears the exclusion, with
 60 m³ gross fill instead of 80 m³. This test uses constant levels and
 zone membership throughout each straight reach.
+
+## Generate and check alternatives
+
+- [Generate horizontal routes](docs/ROUTE_OPT.md) with explicit endpoints and offset families.
+- [Optimise a profile](docs/VERTICAL_OPT.md) subject to declared limits and locks.
+- [Allocate haul](docs/ALLOCATION.md) on a directed network with dry-mass and capacity checks.
+- [Run the joint control](docs/JOINT.md) to see why the shortest route is excluded.
+
+For a read-only check with the base install, follow the
+[JSON profile guide](docs/PROFILE_IO.md). The offline schema, dry run
+and sample commands use standard input and output.

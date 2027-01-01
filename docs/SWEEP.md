@@ -95,3 +95,14 @@ bounds and classifications. Comparisons against GEOS area sums use
 absolute 1e-9 m² for binary64 arithmetic in the small synthetic fixture.
 The tests set no project policy. Representative project geometry,
 performance and native 12d footprint comparison remain unqualified.
+
+### Chained primitives
+
+When accumulated binary64 station addition rounds the final label of an
+element, subtracting the two labels can yield a different local length.
+A complete constant-width strip uses the stored primitive length at the
+end, matching one-sided plan evaluation. Interior panel breaks retain
+their canonical positions. Reject a collapsed or inverted local panel.
+A partial strip ending at that ambiguous join or a varying width still
+requires explicit reconciliation. This does not bridge spatial gaps
+between independently authored elements.

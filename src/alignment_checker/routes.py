@@ -72,6 +72,45 @@ class Route:
             finite_number(score, "estimate")
 
 
+def ranked_plans(routes: tuple[Route, ...], frame: RevisionRef) -> tuple[HorizontalAlignment, ...]:
+    """Interleave ranked route families without dropping any plan."""
+    if type(routes) is not tuple or not routes or any(type(r) is not Route for r in routes):
+        raise ValueError("Expected immutable route inventory")
+    families: dict[str, list[Route]] = {}
+    plans: dict[RevisionRef, HorizontalAlignment] = {}
+    for route in routes:
+        domain = route.plan.domain
+        if domain.spatial_context != frame or len(route.estimates) != len(routes[0].estimates) or domain.ref in plans:
+            raise ValueError("Incompatible frame, duplicate plan or different resolution levels")
+        plans[domain.ref] = route.plan
+        families.setdefault(route.family, []).append(route)
+    # Each finer estimate reranks its family, with coarser scores breaking ties.
+    for group in families.values():
+        group.sort(key=lambda r: (r.estimates[::-1], r.plan.domain.ref.entity_id, r.plan.domain.ref.revision_id))
+    ranked = sorted(families, key=lambda f: (min(r.estimates[0] for r in families[f]), f))
+    interleaved = sorted(
+        (i, rank, r.plan.domain.ref) for rank, f in enumerate(ranked) for i, r in enumerate(families[f])
+    )
+    order = tuple(ref for _, _, ref in interleaved)
+
+    return tuple(plans[ref] for ref in order)
+
+
+def accepts_plan(plan: HorizontalAlignment, waypoints: tuple[Waypoint, ...], max_abs_curvature_per_m: float) -> bool:
+    """Apply all mandatory position, tangent and element curvature checks."""
+    if type(waypoints) is not tuple or not waypoints or any(type(w) is not Waypoint for w in waypoints):
+        raise ValueError("Expected mandatory waypoints")
+    if finite_number(max_abs_curvature_per_m, "curvature") < 0:
+        raise ValueError("Invalid curvature limit")
+    return not (
+        any(
+            max(abs(e.start_curvature_per_m), abs(e.end_curvature_per_m)) > max_abs_curvature_per_m
+            for e in plan.elements
+        )
+        or not all(w.matches(plan) for w in waypoints)
+    )
+
+
 def screen_routes(
     routes: tuple[Route, ...],
     scope: Scope,
@@ -114,37 +153,14 @@ def screen_routes(
         Only independent results can enter the frontier. Proxy estimates
         affect assessment order alone.
     """
-    if type(routes) is not tuple or not routes or any(type(r) is not Route for r in routes):
-        raise ValueError("Expected immutable route inventory")
-    if type(waypoints) is not tuple or not waypoints or any(type(w) is not Waypoint for w in waypoints):
-        raise ValueError("Expected mandatory waypoints")
     if geometry_rule == footprint_rule or geometry_rule not in scope.required or footprint_rule not in scope.required:
         raise ValueError("Require distinct geometry and footprint rules")
-    if finite_number(max_abs_curvature_per_m, "curvature") < 0:
-        raise ValueError("Invalid curvature limit")
-    families: dict[str, list[Route]] = {}
-    plans: dict[RevisionRef, HorizontalAlignment] = {}
-    for route in routes:
-        domain = route.plan.domain
-        if domain.spatial_context != frame or len(route.estimates) != len(routes[0].estimates) or domain.ref in plans:
-            raise ValueError("Incompatible frame, duplicate plan or different resolution levels")
-        plans[domain.ref] = route.plan
-        families.setdefault(route.family, []).append(route)
-    # Each finer estimate reranks its family, with coarser scores breaking ties.
-    for group in families.values():
-        group.sort(key=lambda r: (r.estimates[::-1], r.plan.domain.ref.entity_id, r.plan.domain.ref.revision_id))
-    ranked = sorted(families, key=lambda f: (min(r.estimates[0] for r in families[f]), f))
-    interleaved = sorted(
-        (i, rank, r.plan.domain.ref) for rank, f in enumerate(ranked) for i, r in enumerate(families[f])
-    )
-    order = tuple(ref for _, _, ref in interleaved)
+    plans = {plan.domain.ref: plan for plan in ranked_plans(routes, frame)}
+    order = tuple(plans)
 
     def check(ref: RevisionRef) -> Evidence:
         plan = plans[ref]
-        if any(
-            max(abs(e.start_curvature_per_m), abs(e.end_curvature_per_m)) > max_abs_curvature_per_m
-            for e in plan.elements
-        ) or not all(w.matches(plan) for w in waypoints):
+        if not accepts_plan(plan, waypoints, max_abs_curvature_per_m):
             return Evidence(ref, scope.basis, ((geometry_rule, RuleStatus.FAIL),), ())
         fresh = assess(plan)
         if type(fresh) is not Evidence or type(fresh.checks) is not tuple:
