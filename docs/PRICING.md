@@ -72,7 +72,7 @@ checks and missing rules even when another hard rule fails.
 
 Call `price_plan(plan, book)` with the same immutable plan and a new rate-book
 revision to reprice. `fixed_plan_delta` compares complete central ledger
-totals for the same fixed plan and a matching valuation basis. The caller
+totals for the same fixed plan, valuation basis and accounting inclusions. The caller
 reruns an allocation or ranking recipe that consumed the changed rate.
 Detailed project manifest and cache integration follow
 [ADR 0004](adr/0004-project-manifest.md).

@@ -578,7 +578,8 @@ def fixed_plan_delta(baseline: PricingResult, revised: PricingResult, ledger: Le
     """Return the signed change of a complete, same-basis central ledger.
 
     The two results must retain the same fixed plan, including all physical
-    input and constraint evidence. This calculation can diagnose sensitivity
+    input and constraint evidence, and preserve accounting inclusions.
+    This calculation can diagnose sensitivity
     even when the physical plan is ineligible.
     """
     if type(ledger) is not Ledger:
@@ -597,6 +598,9 @@ def fixed_plan_delta(baseline: PricingResult, revised: PricingResult, ledger: Le
     updated = next(item for item in revised.ledgers if item.ledger is ledger)
     if original.total is None or updated.total is None:
         raise ValueError("Rate sensitivity requires complete ledger totals")
+    for before, after in zip(original.lines, updated.lines, strict=True):
+        if before.rate is None or after.rate is None or set(before.rate.components) != set(after.rate.components):
+            raise ValueError("Rate sensitivity requires the same accounting inclusions")
     try:
         with localcontext(_arithmetic()):
             return updated.total.central - original.total.central

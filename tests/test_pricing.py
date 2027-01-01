@@ -129,6 +129,17 @@ def test_adr_fixed_plan_repricing_and_separate_ledgers() -> None:
     reused_revision = price_plan(plan, replace(revised_book, revision=book.revision))
     with pytest.raises(ValueError, match="share an immutable revision"):
         fixed_plan_delta(baseline, reused_revision, Ledger.CAPEX)
+    changed_inclusions = replace(
+        revised_book, rates=(_rate(site_haul, "2.50", "haul", "loading"), *revised_book.rates[1:])
+    )
+    with pytest.raises(ValueError, match="same accounting inclusions"):
+        fixed_plan_delta(baseline, price_plan(plan, changed_inclusions), Ledger.CAPEX)
+    reordered = replace(
+        changed_inclusions,
+        revision=_ref("rate-book", "3"),
+        rates=(replace(changed_inclusions.rates[0], components=("loading", "haul")), *changed_inclusions.rates[1:]),
+    )
+    assert fixed_plan_delta(price_plan(plan, changed_inclusions), price_plan(plan, reordered), Ledger.CAPEX) == 0
     changed_basis = replace(revised_book, financial=replace(book.financial, base_date=date(2027, 2, 1)))
     with pytest.raises(ValueError, match="matching valuation bases"):
         fixed_plan_delta(baseline, price_plan(plan, changed_basis), Ledger.CAPEX)
