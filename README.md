@@ -134,3 +134,35 @@ platform would miss 2 m² of floodplain exposure on the left batter. The
 
 These examples use synthetic ground coordinates. Sampled envelopes require
 independent coverage checks. Contributing area alone cannot size a crossing.
+
+## Compare costed alternatives
+
+Run `python -m pytest tests/test_costed_search.py` with development extras.
+[The combined control](tests/test_costed_search.py) compares three editable
+profiles on the same 10 m reach of the corridor. A 4 m platform and 2H:1V
+batters over level ground give fill volume 10h(4 + 2h) m³ at height h in
+metres. The fixture assumes 2 dry tonnes per compacted cubic metre, a 2 km
+haul, AUD 2 per dry tonne-kilometre, 150 t available and a synthetic
+minimum crossing level of 11 m.
+
+| Level (m) | Gross fill (m³) | Dry mass (t) | Haul and placement (AUD) | Outcome |
+|---:|---:|---:|---:|---|
+| 10.5 | 25 | 50 | 450 | Fails crossing level |
+| 11 | 60 | 120 | 940 | Eligible for this control |
+| 11.5 | 105 | 210 | 1,570 | Exceeds supply |
+
+Compaction costs AUD 6 per m³ and the separate 10 m³ layer costs AUD 10 per m³.
+Missing haul coverage or a missing haul rate removes the middle profile from consideration.
+At AUD 3 per dry tonne-kilometre the middle total becomes AUD 1,180.
+Other costs are outside this synthetic scope.
+
+- [Material balance](docs/MATERIALS.md) and [fixed-plan pricing](docs/PRICING.md)
+- [Continuous footprint bounds](docs/SWEEP.md)
+- [Profile enumeration](docs/PROFILE_SEARCH.md) and [route screening](docs/ROUTES.md)
+- [Independent assessment and uncertainty](docs/ASSESSMENT.md)
+
+The same control suite compares two refined plans. A zone widens the
+preferred route on the left by 2 m. Its batter hits a narrow exclusion
+between sampled sections. The alternative clears the exclusion, with
+60 m³ gross fill instead of 80 m³. This test uses constant levels and
+zone membership throughout each straight reach.
