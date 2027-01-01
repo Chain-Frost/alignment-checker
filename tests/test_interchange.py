@@ -189,6 +189,9 @@ def test_clothoid_definitions_survive() -> None:
         (b"<CoordGeom>", b"<CrossSects/><CoordGeom>", "CrossSects", ExchangeStatus.UNSUPPORTED),
         (b"</CoordGeom>", b"</CoordGeom><CoordGeom/>", "CoordGeom", ExchangeStatus.INVALID),
         (b'length="100"><Start>', b'length="NaN"><Start>', "length", ExchangeStatus.INVALID),
+        (b'length="100"><Start>', 'length="\u0661\u0660\u0660"><Start>'.encode(), "length", ExchangeStatus.INVALID),
+        (b"<Start>0 0</Start>", "<Start>0\u00a00</Start>".encode(), "Start", ExchangeStatus.UNSUPPORTED),
+        (b'staAhead="40"/>', b'staAhead="40">unmapped</StaEquation>', "StaEquation", ExchangeStatus.INVALID),
         (
             b"<LandXML ",
             b'<!DOCTYPE LandXML [<!ENTITY bad SYSTEM "file:///dev/null">]><LandXML ',

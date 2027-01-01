@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from itertools import pairwise
 from math import atan2, cos, hypot, isfinite, pi, remainder, sin, tau
+from re import split
 from xml.etree import ElementTree as ET
 
 from alignment_checker.contracts import EngineeringLocation, RevisionRef
@@ -62,7 +63,7 @@ def _attr(node: ET.Element, name: str) -> float:
 
 
 def _pair(node: ET.Element, attributes: set[str] | None = None) -> tuple[float, float]:
-    values = read_xml_text(node, attributes).split()
+    values = split(r"[ \t\r\n]+", read_xml_text(node, attributes))
     if len(values) != 2:
         raise ExchangeError(ExchangeStatus.UNSUPPORTED, node.tag, "Only two ordinates are supported")
     return read_xml_number(values[0], node.tag), read_xml_number(values[1], node.tag)

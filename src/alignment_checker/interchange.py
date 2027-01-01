@@ -3,11 +3,14 @@
 from dataclasses import dataclass
 from enum import StrEnum, auto
 from hashlib import sha256
+from re import compile as compile_pattern
 from xml.etree import ElementTree as ET
 
 from alignment_checker._validation import finite_number
 from alignment_checker.provider import AlignmentGeometry
 from alignment_checker.stationing import StationMap
+
+_XML_DOUBLE = compile_pattern(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 
 
 class ExchangeStatus(StrEnum):
@@ -117,14 +120,18 @@ def parse_exchange_xml(data: bytes) -> ET.Element:
         raise ExchangeError(ExchangeStatus.INVALID, "/", str(exc)) from exc
 
 
-def check_xml_fields(node: ET.Element, allowed: set[str], attributes: set[str] | None = None) -> None:
+def check_xml_fields(
+    node: ET.Element, allowed: set[str], attributes: set[str] | None = None, *, allow_text: bool = False
+) -> None:
     """Reject XML fields outside the adapter-specific allowlist."""
     if attributes is None:
         attributes = set()
     for name in node.attrib.keys() - attributes:
         raise ExchangeError(ExchangeStatus.UNSUPPORTED, f"{node.tag}/@{name}", "Unmapped attribute")
-    if (allowed and (node.text or "").strip()) or any((child.tail or "").strip() for child in node):
-        raise ExchangeError(ExchangeStatus.INVALID, node.tag, "Unexpected mixed content")
+    if (not allow_text and (node.text or "").strip(" \t\r\n")) or any(
+        (child.tail or "").strip(" \t\r\n") for child in node
+    ):
+        raise ExchangeError(ExchangeStatus.INVALID, node.tag, "Unexpected text content")
     for child in node:
         if child.tag not in allowed:
             raise ExchangeError(ExchangeStatus.UNSUPPORTED, child.tag, "Unmapped element")
@@ -140,8 +147,8 @@ def require_xml_element(node: ET.Element, tag: str) -> ET.Element:
 
 def read_xml_text(node: ET.Element, attributes: set[str] | None = None) -> str:
     """Read nonempty leaf text with an explicit attribute allowlist."""
-    check_xml_fields(node, set(), attributes)
-    value = (node.text or "").strip()
+    check_xml_fields(node, set(), attributes, allow_text=True)
+    value = (node.text or "").strip(" \t\r\n")
     if not value:
         raise ExchangeError(ExchangeStatus.INVALID, node.tag, "Expected a nonempty value")
     return value
@@ -149,9 +156,10 @@ def read_xml_text(node: ET.Element, attributes: set[str] | None = None) -> str:
 
 def read_xml_number(value: str | None, field: str) -> float:
     """Read a finite floating-point XML field."""
+    lexical = value.strip(" \t\r\n") if value is not None else ""
     try:
-        if value is None or "_" in value:
+        if _XML_DOUBLE.fullmatch(lexical) is None:
             raise ValueError
-        return finite_number(float(value), field)
+        return finite_number(float(lexical), field)
     except ValueError as exc:
         raise ExchangeError(ExchangeStatus.INVALID, field, "Expected a finite number") from exc
