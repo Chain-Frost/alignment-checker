@@ -5,12 +5,11 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
-from alignment_checker.interchange import EditableAlignment, ExchangeTolerance
-from alignment_checker.interchange_landxml import LandXMLArtifact, write_landxml
-
 from alignment_checker.contracts import RevisionRef
 from alignment_checker.geometry import ReferenceKind
 from alignment_checker.horizontal import HorizontalAlignment, HorizontalElement, HorizontalKind
+from alignment_checker.interchange import EditableAlignment, ExchangeTolerance
+from alignment_checker.interchange_landxml import LandXMLArtifact, write_landxml
 from alignment_checker.project import AlignmentDomain, DistanceBasis, ProjectSnapshot, SpatialContext
 from alignment_checker.provider import AlignmentGeometry
 from alignment_checker.stationing import StationBranch, StationMap

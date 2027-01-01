@@ -334,3 +334,43 @@ def test_missing_terrain_cannot_mask_profile_break() -> None:
             max_candidates=4,
             area_tolerance_m2=1e-12,
         )
+
+
+def test_rule_seam_requires_unchanged_treatment_or_transition() -> None:
+    """Use inside rule provenance and withhold volumes for undeclared jumps."""
+    record = _round_trip()
+    model = _model()
+    left, right = model.rules
+    before = replace(left, stations=StationSpan(0, 50, False))
+    after = replace(left, ref=_ref("after"), stations=StationSpan(50, 100, True))
+    model = replace(model, rules=(before, after, right))
+    for a, b, rule in ((45, 50, before), (50, 55, after)):
+        result = assess_reach(
+            record.geometry,
+            model,
+            (_section(record, a, Approach.FROM_HIGHER_S), _section(record, b, Approach.FROM_LOWER_S)),
+            zones=(),
+            owner=_ref("owner"),
+            envelope=_ref("fp"),
+            max_candidates=4,
+            area_tolerance_m2=1e-12,
+        )
+        assert result.quantities is not None
+        assert result.quantities.fill_m3 == pytest.approx(30, abs=1e-9, rel=0)
+        assert all(e.result.sides[0].rules == (rule.ref,) for e in result.evaluations)
+    wide = replace(model.treatments[0], ref=_ref("wider"), width_m=4)
+    jump = replace(
+        model, treatments=(*model.treatments, wide), rules=(before, replace(after, treatment=wide.ref), right)
+    )
+    result = assess_reach(
+        record.geometry,
+        jump,
+        (_section(record, 45, Approach.FROM_HIGHER_S), _section(record, 50, Approach.FROM_LOWER_S)),
+        zones=(),
+        owner=_ref("owner"),
+        envelope=_ref("fp"),
+        max_candidates=4,
+        area_tolerance_m2=1e-12,
+    )
+    assert result.quantities is None
+    assert result.evaluations[-1].result.status is RuleStatus.UNVERIFIED

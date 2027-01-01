@@ -99,6 +99,7 @@ def assess_reach(
                 trace_ref=item.trace_ref,
                 zones=zones,
                 max_candidates=max_candidates,
+                reach_endpoint=index in (0, len(inputs) - 1),
             )
         )
     quantities = None

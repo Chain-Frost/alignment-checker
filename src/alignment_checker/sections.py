@@ -757,12 +757,14 @@ def _select(
     side: Side,
     zones: dict[RevisionRef, ZoneBinding],
     max_candidates: int,
+    *,
+    inward: bool = False,
 ) -> tuple[_Candidate | None, tuple[SectionDiagnostic, ...], RevisionRef | None]:
     station = request.location.s_m
     transition = _active_transition(model, side, station)
     approach = terrain.sample.query.approach
     abrupt = transition is not None and transition.kind is TransitionKind.ABRUPT
-    lower_limit = abrupt and approach is Approach.FROM_LOWER_S
+    lower_limit = (abrupt or inward) and approach is Approach.FROM_LOWER_S
     transition_ref = transition.ref if transition is not None else None
 
     def unresolved(issue: SectionIssue) -> tuple[None, tuple[SectionDiagnostic, ...], RevisionRef | None]:
@@ -773,6 +775,8 @@ def _select(
     for rule in model.rules:
         stations = rule.stations
         in_range = stations.start_m < station <= stations.end_m if lower_limit else stations.contains(station)
+        if inward and not lower_limit:
+            in_range = stations.start_m <= station < stations.end_m
         if rule.side is not side or rule.asset is not request.asset or not in_range:
             continue
         probe = probes[rule.height_probe]
@@ -925,6 +929,7 @@ def evaluate_section(
     trace_ref: RevisionRef,
     zones: tuple[ZoneBinding, ...],
     max_candidates: int,
+    reach_endpoint: bool = False,
 ) -> EvaluatedSection:
     """Evaluate gross areas, daylight, rules, layered platform and a plan trace.
 
@@ -940,6 +945,10 @@ def evaluate_section(
         responses and predicates needing a corridor sweep remain unverified.
     max_candidates : int
         Explicit maximum number of alternative treatments examined per side.
+    reach_endpoint : bool
+        At a rule seam, retain the inward rule provenance only if it
+        independently selects the same treatment as the exact station.
+        Explicit transitions retain their own endpoint semantics.
 
     Returns
     -------
@@ -1008,6 +1017,21 @@ def evaluate_section(
     transitions: list[RevisionRef] = []
     for side in (Side.LEFT, Side.RIGHT):
         selected, diagnostics, transition = _select(request, terrain, model, side, zone_index, max_candidates)
+        if (
+            reach_endpoint
+            and transition is None
+            and selected is not None
+            and any(
+                rule.side is side and request.location.s_m in (rule.stations.start_m, rule.stations.end_m)
+                for rule in model.rules
+            )
+        ):
+            limit, extra, _ = _select(request, terrain, model, side, zone_index, max_candidates, inward=True)
+            if limit is None or limit.treatment.ref != selected.treatment.ref:
+                diagnostics = (*diagnostics, *extra, SectionDiagnostic(SectionIssue.UNSUPPORTED_TRANSITION, side))
+                selected = None
+            else:
+                selected, diagnostics = limit, extra
         all_diagnostics.extend(diagnostics)
         if transition is not None:
             transitions.append(transition)
