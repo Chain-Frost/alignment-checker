@@ -55,3 +55,17 @@ inventory in #9 support screening. Hydraulic design remains a separate task.
 For #10 retain ownership, state and interval when pricing each volume.
 Do not sum the placed-layer ledger into gross embankment, reuse one crossing
 allowance for multiple occurrences, or treat an unresolved screen as free.
+
+## Finite search baselines
+
+[The costed control](../tests/test_costed_search.py) connects #8, #10,
+#11 and #13 on synthetic ground. #12 orders supplied refined alternatives
+and rechecks actual controls. Use [bounded sweeps](SWEEP.md) only where
+the intervening edge model has been established independently. Station
+traces alone do not establish affine behaviour.
+
+Keep continuous proposal generation, complete hydraulic and structure
+dependencies, directed allocation optimisation, representative convergence,
+resource profiling and proof of catalogue completeness separate from the
+finite baselines. Defer all local software qualification to
+[the open checklist](https://github.com/Chain-Frost/alignment-checker/issues/14#issuecomment-8286868652).
