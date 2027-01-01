@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "project": "synthetic",
+  "snapshot": {"entity": "survey", "revision": "1"},
+  "scenario": {"entity": "option", "revision": "A"},
+  "alignment": {"entity": "road", "revision": "1"},
+  "frame": {"entity": "local-ground-m", "revision": "1"},
+  "level": {"entity": "formation", "revision": "1"},
+  "datum": "synthetic local Z",
+  "kind": "subgrade",
+  "component": "axis",
+  "length_m": 110,
+  "elevation_tolerance_m": 0,
+  "grade_tolerance": 0,
+  "elements": [
+    {"id": "crest", "start_m": 0, "end_m": 100, "z_m": 10, "grade": 0.02, "end_grade": -0.02},
+    {"id": "out", "start_m": 100, "end_m": 110, "z_m": 10, "grade": -0.02}
+  ],
+  "queries": [
+    {"s_m": 50, "approach": "from_higher_s"},
+    {"s_m": 100, "approach": "from_lower_s"},
+    {"s_m": 100, "approach": "from_higher_s"},
+    {"s_m": 110, "approach": "from_lower_s"}
+  ]
+}
