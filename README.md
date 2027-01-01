@@ -145,15 +145,16 @@ metres. The fixture assumes 2 dry tonnes per compacted cubic metre, a 2 km
 haul, AUD 2 per dry tonne-kilometre, 150 t available and a synthetic
 minimum crossing level of 11 m.
 
-| Level (m) | Gross fill (m³) | Dry mass (t) | Haul only (AUD) | Outcome |
+| Level (m) | Gross fill (m³) | Dry mass (t) | Haul and placement (AUD) | Outcome |
 |---:|---:|---:|---:|---|
-| 10.5 | 25 | 50 | 200 | Fails crossing level |
-| 11 | 60 | 120 | 480 | Eligible for this control |
-| 11.5 | 105 | 210 | 840 | Exceeds supply |
+| 10.5 | 25 | 50 | 450 | Fails crossing level |
+| 11 | 60 | 120 | 940 | Eligible for this control |
+| 11.5 | 105 | 210 | 1,570 | Exceeds supply |
 
-Missing haul coverage removes the middle profile from consideration.
-At AUD 3 per dry tonne-kilometre its haul allowance becomes AUD 720.
-Placed layers and all other charges are outside this single-rate example.
+Compaction costs AUD 6 per m³ and the separate 10 m³ layer costs AUD 10 per m³.
+Missing haul coverage or a missing haul rate removes the middle profile from consideration.
+At AUD 3 per dry tonne-kilometre the middle total becomes AUD 1,180.
+Other costs are outside this synthetic scope.
 
 - [Material balance](docs/MATERIALS.md) and [fixed-plan pricing](docs/PRICING.md)
 - [Continuous footprint bounds](docs/SWEEP.md)
