@@ -2,11 +2,19 @@
 
 from dataclasses import FrozenInstanceError
 from math import inf, nan, nextafter
+from typing import cast
 
 import pytest
 
 from alignment_checker.contracts import EngineeringLocation, RevisionRef
-from alignment_checker.stationing import EquationSide, StationBranch, StationError, StationErrorCode, StationMap
+from alignment_checker.stationing import (
+    EquationSide,
+    StationBranch,
+    StationError,
+    StationErrorCode,
+    StationMap,
+    StationMatch,
+)
 
 LINE = RevisionRef("project", "alignment", "1")
 FRAME = RevisionRef("project", "frame", "1")
@@ -147,3 +155,28 @@ def test_station_map_and_branch_are_immutable() -> None:
         setattr(branch, "s_end_m", 10)  # noqa: B010
     with pytest.raises(FrozenInstanceError):
         setattr(stations, "branches", ())  # noqa: B010
+
+
+def test_rejects_malformed_query_options() -> None:
+    """Prevent truthy values and malformed branch IDs from changing a query."""
+    stations = StationMap(LINE, FRAME, (StationBranch("a", 0, 5, 0),))
+    with pytest.raises(TypeError, match="back must be a bool"):
+        stations.forward(stations.location(0), back=cast("bool", "false"))
+    with pytest.raises(TypeError, match="Identifiers must be strings"):
+        stations.inverse(1, branch_id=cast("str", 1))
+    with pytest.raises(ValueError, match="trimmed"):
+        stations.inverse_one(1, branch_id=" ")
+
+
+def test_rejects_malformed_station_match() -> None:
+    """Validate direct construction without implying membership in a station map."""
+    location = EngineeringLocation(LINE, FRAME, 1)
+    assert type(StationMatch("a", 1, location).station_m) is float
+    with pytest.raises(ValueError, match="trimmed"):
+        StationMatch(" ", 1, location)
+    with pytest.raises(ValueError, match="finite"):
+        StationMatch("a", nan, location)
+    with pytest.raises(TypeError, match="EngineeringLocation"):
+        StationMatch("a", 1, cast("EngineeringLocation", None))
+    with pytest.raises(TypeError, match="EquationSide"):
+        StationMatch("a", 1, location, cast("EquationSide", "back"))

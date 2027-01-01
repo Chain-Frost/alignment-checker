@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from enum import StrEnum, auto
 from math import isfinite
 
+from alignment_checker._validation import finite_number, validate_identifier
 from alignment_checker.contracts import EngineeringLocation, RevisionRef
 
 
@@ -34,18 +35,6 @@ class StationError(ValueError):
         self.code = code
 
 
-def _metres(value: object, name: str) -> float:
-    if type(value) is not int and type(value) is not float:
-        raise TypeError(f"{name} must be a built-in float or int")
-    try:
-        metres = float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} is outside the finite float range") from exc
-    if not isfinite(metres) or metres != value:
-        raise ValueError(f"{name} must be finite and representable without loss")
-    return metres
-
-
 @dataclass(frozen=True, slots=True)
 class StationBranch:
     """Map one canonical interval to a linearly increasing display station.
@@ -68,14 +57,11 @@ class StationBranch:
 
     def __post_init__(self) -> None:
         """Validate the interval and both display endpoints."""
-        if type(self.branch_id) is not str:
-            raise TypeError("Branch ID must be a string")
-        if not self.branch_id or self.branch_id != self.branch_id.strip():
-            raise ValueError("Branch ID must be nonempty and trimmed")
+        validate_identifier(self.branch_id)
 
-        start = _metres(self.s_start_m, "s_start_m")
-        end = _metres(self.s_end_m, "s_end_m")
-        station = _metres(self.station_start_m, "station_start_m")
+        start = finite_number(self.s_start_m, "s_start_m")
+        end = finite_number(self.s_end_m, "s_end_m")
+        station = finite_number(self.station_start_m, "station_start_m")
         if start < 0 or end <= start:
             raise ValueError("Branch must have a nonnegative start and positive length")
         display_end = station + (end - start)
@@ -112,6 +98,15 @@ class StationMatch:
     station_m: float
     location: EngineeringLocation
     equation_side: EquationSide | None = None
+
+    def __post_init__(self) -> None:
+        """Validate the binding metadata without inferring map membership."""
+        validate_identifier(self.branch_id)
+        if type(self.location) is not EngineeringLocation:
+            raise TypeError("Expected an EngineeringLocation")
+        if self.equation_side is not None and type(self.equation_side) is not EquationSide:
+            raise TypeError("Expected an EquationSide or None")
+        object.__setattr__(self, "station_m", finite_number(self.station_m, "station_m"))
 
 
 @dataclass(frozen=True, slots=True)
@@ -176,7 +171,7 @@ class StationMap:
 
     def location(self, s_m: float) -> EngineeringLocation:
         """Bind a canonical distance in metres within [0, L] to this map."""
-        s_m = _metres(s_m, "s_m")
+        s_m = finite_number(s_m, "s_m")
         if not 0 <= s_m <= self.length_m:
             raise StationError(StationErrorCode.OUTSIDE_DOMAIN, "Canonical station is outside the station map")
         return EngineeringLocation(self.alignment, self.spatial_context, s_m)
@@ -187,6 +182,8 @@ class StationMap:
         An internal boundary defaults to its ahead label. Requesting a
         back label at a location without a station equation raises an error.
         """
+        if type(back) is not bool:
+            raise TypeError("back must be a bool")
         if type(location) is not EngineeringLocation:
             raise TypeError("Expected an EngineeringLocation")
         if location.alignment != self.alignment or location.spatial_context != self.spatial_context:
@@ -218,7 +215,9 @@ class StationMap:
         Both labels at an internal equation are included in the inverse
         domain. Use a branch ID to restrict matches when it is known.
         """
-        station = _metres(station_m, "station_m")
+        station = finite_number(station_m, "station_m")
+        if branch_id is not None:
+            validate_identifier(branch_id)
         matches: list[StationMatch] = []
         for index, branch in enumerate(self.branches):
             if branch_id is not None and branch_id != branch.branch_id:
