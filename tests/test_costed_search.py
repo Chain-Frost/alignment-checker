@@ -289,7 +289,7 @@ def test_zoned_route_reassessment() -> None:
         q = result.quantities
         assert q is not None
         # Constant ground, profile, zone membership and widths throughout this tangent.
-        edges = []
+        edges: list[SweepSection] = []
         for section in result.evaluations:
             assert section.trace is not None
             edges.append(SweepSection(section.sample.query.location.s_m, section.trace.min_u_m, section.trace.max_u_m))
