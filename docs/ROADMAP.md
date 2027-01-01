@@ -69,3 +69,13 @@ dependencies, directed allocation optimisation, representative convergence,
 resource profiling and proof of catalogue completeness separate from the
 finite baselines. Defer all local software qualification to
 [the open checklist](https://github.com/Chain-Frost/alignment-checker/issues/14#issuecomment-8286868652).
+
+## Bounded classical proposals
+
+The finite baselines remain independent controls for the
+[horizontal](ROUTE_OPT.md), [vertical](VERTICAL_OPT.md) and
+[fixed-stage haul](ALLOCATION.md) searches. The [joint example](JOINT.md)
+preserves proposal and assessment limits separately. Automated free-form
+network search, representative convergence, multiple interacting material
+states and stages, and durable [workflow execution](PROFILE_IO.md)
+remain outside these first implementations.

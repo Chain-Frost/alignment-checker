@@ -48,7 +48,8 @@ inside the half-planes of every admissible inner edge, verified against
 box corners. This accounts for world-coordinate rounding. Arithmetic
 failures preserve the last complete enclosure, if available. Element spans
 whose exact binary64 chainage cannot reproduce the authored endpoint
-are reported as a numerical limit.
+are reported as a numerical limit except for the complete constant-width
+case described under Chained primitives below.
 
 Refinement increases panel count up to the supplied maximum. The sum of
 outer-minus-inner polygon areas bounds the unclassified area of the
@@ -95,3 +96,14 @@ bounds and classifications. Comparisons against GEOS area sums use
 absolute 1e-9 m² for binary64 arithmetic in the small synthetic fixture.
 The tests set no project policy. Representative project geometry,
 performance and native 12d footprint comparison remain unqualified.
+
+### Chained primitives
+
+When accumulated binary64 station addition rounds the final label of an
+element, subtracting the two labels can yield a different local length.
+A complete constant-width strip uses the stored primitive length at the
+end, matching one-sided plan evaluation. Interior panel breaks retain
+their canonical positions. Reject a collapsed or inverted local panel.
+A partial strip ending at that ambiguous join or a varying width still
+requires explicit reconciliation. This does not bridge spatial gaps
+between independently authored elements.

@@ -337,8 +337,14 @@ def bound_sweep(
     first, last = Fraction(start.s_m), Fraction(end.s_m)
     origin = Fraction(element.start_s_m)
     length = Fraction(element.length_m)
-    # Exact decimal aliases or tolerated joins must be resolved by the caller.
-    if last - origin > length or (end.s_m == element.end_s_m and last - origin != length):
+    # A complete constant strip follows the physical element, including
+    # its stored local endpoint, just as HorizontalAlignment.evaluate does.
+    local_end = last - origin
+    if end.s_m == element.end_s_m and local_end != length:
+        if first != origin or (start.right_m, start.left_m) != (end.right_m, end.left_m):
+            return result(SweepStop.NUMERICAL_LIMIT)
+        local_end = length
+    elif local_end > length:
         return result(SweepStop.NUMERICAL_LIMIT)
     k = Fraction(element.start_curvature_per_m)
     if (
@@ -360,7 +366,7 @@ def bound_sweep(
         heading = _trig(_scalar(element.heading_rad))
         while True:
             # Split before the circular cap projection approaches a singularity.
-            if abs(k) * (last - first) <= 2 * n:
+            if abs(k) * (local_end - (first - origin)) <= 2 * n:
                 stations = tuple(float(first + (last - first) * i / n) for i in range(n + 1))
                 if any(a >= b for a, b in pairwise(stations)):
                     return previous
@@ -368,13 +374,17 @@ def bound_sweep(
                 gap = Fraction()
                 for a, b in pairwise(stations):
                     a_exact, b_exact = Fraction(a), Fraction(b)
+                    local_a = a_exact - origin
+                    local_b = local_end if b == end.s_m else b_exact - origin
+                    if local_a >= local_b or local_b > length:
+                        return previous
                     panel, panel_gap = _panel(
                         element,
                         heading,
                         a,
                         b,
-                        a_exact - origin,
-                        b_exact - origin,
+                        local_a,
+                        local_b,
                         (*offsets(a_exact), *offsets(b_exact)),
                         source,
                         frame,

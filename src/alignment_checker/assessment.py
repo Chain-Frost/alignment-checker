@@ -199,7 +199,6 @@ def reassess(
         order.sort(key=_revision_key)
         Random(seed).shuffle(order)  # noqa: S311 -- reproducible sampling order
     rows: list[Evidence] = []
-    front: list[Evidence] = []
     stop = Stop.COMPLETE
     for ref in order:
         if len(rows) == budget:
@@ -212,9 +211,7 @@ def reassess(
         if type(row) is not Evidence or row.candidate != ref:
             raise ValueError("Evaluator returned a different candidate")
         rows.append(row)
-        if row.status(scope) is RuleStatus.PASS and not any(_dominates(item, row) for item in front):
-            front = [item for item in front if not _dominates(row, item)]
-            front.append(row)
+        row.status(scope)
     return Scan(
         scope,
         tuple(order),
@@ -222,7 +219,7 @@ def reassess(
         budget,
         stop,
         tuple(rows),
-        tuple(sorted((e.candidate for e in front), key=_revision_key)),
+        frontier(scope, tuple(rows)),
         perf_counter() - start,
     )
 
@@ -230,3 +227,15 @@ def reassess(
 def _revision_key(ref: RevisionRef) -> tuple[str, str]:
     """Order revisions within one project."""
     return ref.entity_id, ref.revision_id
+
+
+def frontier(scope: Scope, rows: tuple[Evidence, ...]) -> tuple[RevisionRef, ...]:
+    """Combine comparable independent evaluations without rerunning solvers."""
+    if rows:
+        _inventory(tuple(row.candidate for row in rows), scope.basis)
+    front: list[Evidence] = []
+    for row in rows:
+        if row.status(scope) is RuleStatus.PASS and not any(_dominates(item, row) for item in front):
+            front = [item for item in front if not _dominates(row, item)]
+            front.append(row)
+    return tuple(sorted((e.candidate for e in front), key=_revision_key))
