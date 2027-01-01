@@ -4,10 +4,9 @@ from dataclasses import replace
 from datetime import date
 
 import pytest
-from alignment_checker.allocation import AllocationStatus, HaulAllocationRates, HaulArcRate, allocate_haul
-from alignment_checker.route_opt import OffsetFamily, RouteProblem, RouteShape, generate_routes
 from shapely import Polygon
 
+from alignment_checker.allocation import AllocationStatus, HaulAllocationRates, HaulArcRate, allocate_haul
 from alignment_checker.assessment import Evidence, Interval, Objective, Scope, Stop, reassess
 from alignment_checker.contracts import RevisionRef, RuleStatus
 from alignment_checker.geometry import ReferenceKind
@@ -30,6 +29,7 @@ from alignment_checker.pricing import FinancialBasis, Rounding, RoundingPolicy
 from alignment_checker.profile_search import ProfileLimits
 from alignment_checker.project import AlignmentDomain, DistanceBasis, ProjectSnapshot, SpatialContext
 from alignment_checker.provider import AlignmentGeometry
+from alignment_checker.route_opt import OffsetFamily, RouteProblem, RouteShape, generate_routes
 from alignment_checker.spatial import ExclusionContact, ExclusionIndex, FramedPolygon
 from alignment_checker.sweep import SweepSection, SweepStop, assess_sweep_exclusions, bound_sweep
 from alignment_checker.vertical import GradeLine, VerticalProfile
