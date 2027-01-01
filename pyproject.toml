@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alignment-checker"
+version = "27.1.1.1"
+description = "Feasibility screening and optimisation for road, rail and conveyor alignments"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+license = "SUL-1.0"
+license-files = ["LICENSE"]
+classifiers = [
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3 :: Only",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+dev = [
+    "build",
+    "pyright>=1.1.414",
+    "pytest",
+    "pytest-cov",
+    "ruff==0.16.6",
+]
+
+[project.urls]
+Repository = "https://github.com/Chain-Frost/alignment-checker"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+alignment_checker = ["py.typed"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["ANN", "B", "D", "E", "F", "I", "INP", "NPY", "PGH003", "PGH004", "PLE", "PT", "PTH", "RUF", "S", "UP", "W"]
+ignore = ["E111", "E114", "E117", "E501"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["INP001", "S101"]
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.14"
+typeCheckingMode = "strict"
+reportUnnecessaryTypeIgnoreComment = "error"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
