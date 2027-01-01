@@ -565,7 +565,7 @@ def _optional_sum(values: Iterable[float | None]) -> float | None:
 
 def _capacity(
     capacity: Capacity | None,
-    amounts_t: Iterable[float | None] | Fraction | None,
+    amounts_t: Iterable[float | None] | Fraction,
     tolerance_t: float,
     *,
     code: str,
@@ -577,16 +577,21 @@ def _capacity(
         return HaulFinding(f"{code}_unknown", RuleStatus.UNVERIFIED, stage, node_id, arc_id=arc_id)
     if capacity.limit_t is None:
         return None
+    incomplete = False
     if isinstance(amounts_t, Fraction):
         excess = amounts_t - Fraction(capacity.limit_t)
-    elif amounts_t is not None:
-        excess = _optional_sum((*amounts_t, -capacity.limit_t))
     else:
-        excess = None
-    if excess is None:
-        return HaulFinding(f"{code}_usage_unknown", RuleStatus.UNVERIFIED, stage, node_id, arc_id=arc_id)
+        known = [-capacity.limit_t]
+        for amount in amounts_t:
+            if amount is None:
+                incomplete = True
+            else:
+                known.append(amount)
+        excess = fsum(known)
     if excess > tolerance_t:
         return HaulFinding(code, RuleStatus.FAIL, stage, node_id, arc_id=arc_id, residual_t=float(excess))
+    if incomplete:
+        return HaulFinding(f"{code}_usage_unknown", RuleStatus.UNVERIFIED, stage, node_id, arc_id=arc_id)
     return None
 
 
@@ -778,28 +783,38 @@ def _inventory(
     results: list[StockpileAudit] = []
     for (stage, node), group in groups.items():
         key = stage, node
-        opening = _stock_mass(account.opening_t for account in group)
-        closing = _stock_mass(account.closing_t for account in group)
-        extrema = _inventory_extrema(key, group, ordered[key], key in unresolved, tolerance, findings)
-        maximum = max((value for value in (opening, closing, extrema[1]) if value is not None), default=None)
+        opening, opening_complete = _stock_mass(account.opening_t for account in group)
+        closing, closing_complete = _stock_mass(account.closing_t for account in group)
+        minimum, peak, known_peak = _inventory_extrema(key, group, ordered[key], key in unresolved, tolerance, findings)
+        maximum = max(opening, closing, known_peak)
         op = operations.get(key)
         capacity = op.capacity if op is not None else None
-        if op is not None and capacity is not None and capacity.limit_t is not None and extrema[1] is None:
+        if op is not None and capacity is not None and capacity.limit_t is not None and peak is None:
             findings.append(HaulFinding("inventory_capacity_unverified", RuleStatus.UNVERIFIED, stage, node))
         if finding := _capacity(capacity, maximum, tolerance, code="stockpile_capacity", stage=stage, node_id=node):
             findings.append(finding)
-        reported = tuple(float(value) if value is not None else None for value in (opening, closing, *extrema))
-        results.append(StockpileAudit(stage, node, reported[0], reported[1], reported[2], reported[3]))
+        results.append(
+            StockpileAudit(
+                stage,
+                node,
+                float(opening) if opening_complete else None,
+                float(closing) if closing_complete else None,
+                float(minimum) if minimum is not None else None,
+                float(peak) if peak is not None else None,
+            )
+        )
     return tuple(results)
 
 
-def _stock_mass(values: Iterable[float | None]) -> Fraction | None:
+def _stock_mass(values: Iterable[float | None]) -> tuple[Fraction, bool]:
     total = Fraction(0)
+    complete = True
     for value in values:
         if value is None:
-            return None
-        total += Fraction(value)
-    return total
+            complete = False
+        else:
+            total += Fraction(value)
+    return total, complete
 
 
 def _inventory_extrema(
@@ -809,24 +824,24 @@ def _inventory_extrema(
     unresolved: bool,
     tolerance: float,
     findings: list[HaulFinding],
-) -> tuple[Fraction | None, Fraction | None]:
+) -> tuple[Fraction | None, Fraction | None, Fraction]:
     stage, node = key
-    masses: dict[_AccountKey, Fraction] = {}
-    for account in accounts:
-        if account.opening_t is None:
-            return None, None
-        masses[_account_key(account)] = Fraction(account.opening_t)
     if unresolved:
         # Ordering also matters to availability within each material/state.
         findings.append(HaulFinding("inventory_order_unknown", RuleStatus.UNVERIFIED, stage, node))
-        return None, None
+        return None, None, Fraction(0)
+    masses = {
+        _account_key(account): Fraction(account.opening_t) for account in accounts if account.opening_t is not None
+    }
+    complete = len(masses) == len(accounts)
     total = sum(masses.values(), Fraction(0))
     minimum = maximum = total
     for changes in events:
-        if not changes.keys() <= masses.keys():
-            return None, None
-        # Exact binary-float inputs retain small transfers next to larger opening stocks.
+        # Only the known inventory is needed to bound a possible exceedance from below.
         for account_key, quantities in changes.items():
+            if account_key not in masses:
+                complete = False
+                continue
             diff = sum(map(Fraction, quantities), Fraction(0))
             mass = masses[account_key] + diff
             masses[account_key] = mass
@@ -845,7 +860,7 @@ def _inventory_extrema(
                 )
         minimum = min(minimum, total)
         maximum = max(maximum, total)
-    return minimum, maximum
+    return (minimum, maximum, maximum) if complete else (None, None, maximum)
 
 
 def audit_haul_plan(graph: HaulGraphRevision, plan: HaulPlan, *, tolerance_t: float) -> HaulAudit:

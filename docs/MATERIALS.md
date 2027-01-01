@@ -40,7 +40,9 @@ use incoming haul throughput. Stockpile bounds apply to combined on-hand mass ac
 also checks each material and state for negative stock. A stockpile can carry mass across consecutive stages
 through explicit matched closing and opening accounts. Inventory order is evidenced separately. Several state
 changes under one transformation event are atomic at that node. Inventory peaks and capacity residuals retain
-small transfers alongside large stocks or total loads. Peak and usage displays round to binary64 tonnes.
+small transfers alongside large stocks or total loads. Peak and usage displays round to binary64 tonnes. If part of a nonnegative contribution is unresolved,
+known usage can still establish a hard breach. A stockpile with evidenced event order can exceed its bound
+from the known inventory subtotal alone. Report incomplete inventory totals and preserve the evidence gaps.
 
 A result preserves both hard failures and evidence gaps. Its overall status gives a known failure precedence
 over unresolved evidence. A failed or unresolved plan can still contain a measured distance or auditable
