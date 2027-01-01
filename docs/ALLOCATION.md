@@ -32,6 +32,13 @@ borrow quantity is the total material dispatched by that source. Where
 applicable, the stage and cumulative capacity both apply. The arc
 incidence and node capacity matrices use sparse storage. HiGHS receives
 absolute primal and dual feasibility tolerances of 1e-10 in its model units.
+Divide nonzero objective coefficients by the largest coefficient before
+solving. Zero-cost arcs retain a zero coefficient. If a positive coefficient
+would fall below the dual tolerance after scaling, return a solver failure
+with the supported-range diagnostic. This can occur even if the most
+expensive arc would otherwise be unused. Close alternatives may still fall
+within solver precision. `audited` records physical feasibility and
+consistent cost replay. It does not certify economic optimality.
 
 Decompose positive arc flows into source-to-sink paths using stable node and
 arc ordering. Cyclic circulation need not appear in the plan. Removing any
@@ -76,10 +83,10 @@ comparison and engineering qualification remain outside these controls.
 A Linux Python 3.14 / SciPy 1.18.1 diagnostic used a one-stage chain of
 100,000 directed 1 m arcs, 100,001 nodes and one 20 dry t movement.
 The complete case recovered 2,000 dry t·km, AUD 4,000 and zero account
-residual, in 10.8 s. Closing one middle arc returned HiGHS model
-infeasibility in 4.3 s. Peak process RSS was 381 MiB including both fixture
+residual, in 9.1 s. Closing one middle arc returned HiGHS model
+infeasibility in 3.3 s. Peak process RSS was 382 MiB including both fixture
 graphs, rates, sparse model and audit. These are single diagnostic runs.
-The solver's own objective accumulation differed from AUD 4,000 by about
-3.1e-9 AUD. The objective recheck uses accurate summation of both the primal
-arc loads and the recovered paths, and preserves the backend's reported
-objective separately for comparison.
+An earlier run before scaling reproduced a 3.1e-9 AUD difference in the
+reported solver objective due to accumulation. The objective recheck uses
+accurate summation of both the primal arc loads and the recovered paths,
+and preserves the backend's reported objective separately for comparison.

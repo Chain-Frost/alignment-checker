@@ -278,8 +278,12 @@ def _run_highs(
                 ub_cols.append(i)
     a_eq = coo_matrix((eq_values, (eq_rows, eq_cols)), shape=(len(equal), len(arcs))).tocsc()
     a_ub = coo_matrix(([1.0] * len(ub_rows), (ub_rows, ub_cols)), shape=(len(upper), len(arcs))).tocsc()
+    cost_scale = max(costs) or 1.0
+    scaled_costs = [cost / cost_scale for cost in costs]
+    if any(cost > 0 and scaled < _HIGHS_TOLERANCE for cost, scaled in zip(costs, scaled_costs, strict=True)):
+        raise ValueError("Nonzero arc costs span more than the supported HiGHS dual-feasibility scale")
     result = linprog(
-        costs,
+        scaled_costs,
         A_eq=a_eq,
         b_eq=equal,
         A_ub=a_ub,
@@ -294,7 +298,7 @@ def _run_highs(
     )
     if result.status != 0 or result.x is None or result.fun is None:
         return int(result.status), str(result.message), None, None
-    return int(result.status), str(result.message), [float(load) for load in result.x], float(result.fun)
+    return int(result.status), str(result.message), [float(load) for load in result.x], float(result.fun) * cost_scale
 
 
 def allocate_haul(

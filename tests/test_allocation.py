@@ -289,3 +289,32 @@ def test_objective_replay_uses_primal_loads(monkeypatch: pytest.MonkeyPatch) -> 
     assert result.status is AllocationStatus.AUDITED
     assert result.cost == 27
     assert result.solver_objective == 27.0 - 3e-9
+
+
+def test_tiny_coefficient_units_do_not_hide_cost_preference() -> None:
+    """Scale per-tonne costs before HiGHS applies its absolute dual tolerance."""
+    graph, template, rates = _fixture(1e-11, 3e-11, fill_t=8e10)
+    graph = replace(
+        graph,
+        nodes=(
+            replace(graph.nodes[0], cumulative_capacity=Capacity(5e10, EVIDENCE)),
+            replace(graph.nodes[1], cumulative_capacity=Capacity(6e10, EVIDENCE)),
+            *graph.nodes[2:],
+        ),
+    )
+    rates = replace(rates, arcs=(*rates.arcs[:2], replace(rates.arcs[2], money_per_dry_t_km=0)))
+    result = _solve(graph, template, rates)
+    assert result.status is AllocationStatus.AUDITED
+    assert result.cost == pytest.approx(1.9, abs=TOLERANCE_AUD, rel=0)
+    assert result.plan is not None
+    assert [flow.dry_mass_t for flow in result.plan.flows] == [5e10, 3e10]
+
+    # An expensive optional direct arc must not hide the distinction between
+    # the two cheaper paths, even though it would carry zero flow at the optimum.
+    expensive = replace(graph.arcs[0], arc_id="expensive", destination="fill")
+    graph = replace(graph, arcs=(*graph.arcs, expensive))
+    rates = replace(rates, arcs=(*rates.arcs, HaulArcRate("expensive", 1e12, EVIDENCE)))
+    unsupported = _solve(graph, template, rates)
+    assert unsupported.status is AllocationStatus.SOLVER_FAILURE
+    assert unsupported.solver_status is None
+    assert "dual-feasibility scale" in unsupported.message
