@@ -28,9 +28,9 @@ Controls declared before implementation:
 | Circular arc | Radius 25 m and length 25π/2 m from the same origin and heading, endpoint (25, 25) heading π/2 for left, and (25, −25) heading −π/2 for right |
 | Linear curvature | For a 50 m element with initial curvature 0 and final curvature 0.02 m⁻¹, the tangent angle is t²/2 in normalised distance t. Independent integrated Maclaurin series for cosine and sine give the endpoint ordinates |
 | General transition | Independently integrate the cosine and sine series of a quadratic heading polynomial with both endpoint curvatures nonzero and opposite signs |
-| Projection | Tangent perpendicular foot and endpoint, exact quarter-circle radial foot, multiple visits on circular geometry, and an independent interior perpendicular foot on a transition |
+| Projection | Tangent perpendicular foot and endpoint, exact quarter-circle radial foot including a near-end foot when the endpoint also qualifies, multiple visits on circular geometry, and an independent interior perpendicular foot on a transition |
 | Station equation | At canonical 50 m, display jumps from 50 m back to 40 m ahead. Display 45 m has separate canonical matches at 45 m and 55 m, preserved by reversal |
-| Coverage | Elements that meet in plan but leave [50, 51) unrepresented give a gap diagnostic. Check overlap, nonzero first start and element degeneracies independently |
+| Coverage | Elements that meet in plan but leave [50, 51) unrepresented give a gap diagnostic. Check overlap, nonzero first start, element degeneracies and a materially underresolved interval independently |
 | Unsupported geometry | A family outside tangent, circular arc and linear curvature gives a typed unsupported diagnostic |
 
 ## Inputs and queries
@@ -39,7 +39,11 @@ Construct a `HorizontalAlignment` with its revisioned `AlignmentDomain`,
 immutable `HorizontalElement` tuple, and explicit position and heading
 continuity tolerances. The defining parameters belong to each element and
 endpoints are derived. The start chainages must partition the domain exactly,
-including at joins where the two endpoint coordinates match. Curvature can
+including at joins where the two endpoint coordinates match. A binary64 end
+chainage must preserve the element's local length within the supplied
+position tolerance or two units in the last place of that length, whichever
+is larger. The same allowance applies to the shortest decimal forms of the
+chainages, which support ordinary authored decimal joins. Curvature can
 jump at a position- and tangent-continuous join. Use `Approach.FROM_LOWER_S`
 and `Approach.FROM_HIGHER_S` to obtain the respective one-sided values. Ordinary
 queries take the higher side except at the final endpoint. Use `evaluate_many`
@@ -74,7 +78,8 @@ centreline. It returns canonical positions in chainage order, with Euclidean
 distance and signed left offset. An endpoint may have a nonzero displacement
 along the tangent. Supply station and distance tolerances explicitly in
 metres. Ties within distance tolerance retain distinct canonical visits, and
-a shared junction gives a single record for its chainage. Equal-distance
+a shared junction gives a single record for its chainage. A qualifying
+endpoint can appear alongside a nearby, distinct interior minimum. Equal-distance
 junction representatives use the higher side when both are candidates. An arc
 centre tied for closest raises `AMBIGUOUS_PROJECTION` for a continuum of
 matches.

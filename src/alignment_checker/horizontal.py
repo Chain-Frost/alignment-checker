@@ -4,7 +4,8 @@ from bisect import bisect_right
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from enum import StrEnum, auto
-from math import atan2, ceil, cos, floor, hypot, isfinite, pi, remainder, sin, tau
+from fractions import Fraction
+from math import atan2, ceil, cos, floor, hypot, isfinite, pi, remainder, sin, tau, ulp
 
 from alignment_checker._validation import finite_number, validate_identifier
 from alignment_checker.contracts import EngineeringLocation, RevisionRef
@@ -126,6 +127,20 @@ class HorizontalElement:
         return self.start_s_m + self.length_m
 
 
+def _validate_span(element: HorizontalElement, position_tolerance_m: float) -> None:
+    start, end, length = element.start_s_m, element.end_s_m, element.length_m
+    allowance = max(2 * ulp(length), position_tolerance_m)
+    if abs((end - start) - length) <= allowance:
+        return
+    # Authored decimal boundaries can also establish an exact local span.
+    decimal_span = Fraction(str(end)) - Fraction(str(start))
+    if abs(decimal_span - Fraction(str(length))) > allowance:
+        raise HorizontalError(
+            HorizontalErrorCode.NUMERICAL_FAILURE,
+            f"Element {element.element_id} length is underresolved on the canonical axis",
+        )
+
+
 def _curvature(element: HorizontalElement, u: float) -> float:
     t = u / element.length_m
     return (1 - t) * element.start_curvature_per_m + t * element.end_curvature_per_m
@@ -222,7 +237,9 @@ class HorizontalAlignment:
         Immutable sequence partitioning the complete canonical domain.
     position_tolerance_m, heading_tolerance_rad : float
         Explicit absolute tolerances for adjacent end/start comparisons in m
-        and wrapped rad. Canonical partition boundaries must match exactly.
+        and wrapped rad. Position tolerance also bounds local length lost to
+        absolute chainage representation. Canonical partition boundaries must
+        match exactly.
     """
 
     domain: AlignmentDomain
@@ -247,6 +264,7 @@ class HorizontalAlignment:
             if element.element_id in ids:
                 raise HorizontalError(HorizontalErrorCode.INVALID_ELEMENT, f"Duplicate element {element.element_id}")
             ids.add(element.element_id)
+            _validate_span(element, p_tol)
             _check_boundary(end_s, element.start_s_m)
             end_s = element.end_s_m
         _check_boundary(end_s, self.domain.length_m)
@@ -390,16 +408,16 @@ class HorizontalAlignment:
                 continue
             for local in candidates:
                 canonical = element.start_s_m + local
-                if 0 < local < element.length_m and (
-                    canonical in (element.start_s_m, element.end_s_m)
-                    or abs(canonical - element.start_s_m - local) > station_tol
+                assigned_local = element.length_m if canonical == element.end_s_m else canonical - element.start_s_m
+                if not element.start_s_m <= canonical <= element.end_s_m or abs(assigned_local - local) > min(
+                    station_tol, distance_tol
                 ):
                     raise HorizontalError(
                         HorizontalErrorCode.NUMERICAL_FAILURE, "Cannot represent projected canonical chainage"
                     )
                 approach = Approach.FROM_HIGHER_S
                 lookup_index = index
-                if local == element.length_m:
+                if canonical == element.end_s_m:
                     lookup_index = min(index + 1, len(self.elements) - 1)
                     approach = Approach.FROM_LOWER_S
                 sample = self._sample(lookup_index, self._location(canonical), approach)
@@ -442,7 +460,7 @@ def _project_element(element: HorizontalElement, x: float, y: float, tol: float)
         if last - first >= 100_000:
             raise HorizontalError(HorizontalErrorCode.NUMERICAL_FAILURE, "Too many arc projection candidates")
         roots = tuple((phase + n * tau) / k for n in range(first, last + 1))
-        return (0.0, *(u for u in roots if 0 < u < length and min(u, length - u) > tol), length)
+        return (0.0, *(u for u in roots if 0 < u < length), length)
     return _project_clothoid(element, x, y, tol)
 
 

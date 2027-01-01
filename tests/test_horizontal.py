@@ -317,3 +317,58 @@ def test_arc_inverse_keeps_inner_foot_when_station_tolerance_is_larger_than_dist
     )
     assert projected.sample.location.s_m == pytest.approx(0.05, abs=_POS, rel=0)
     assert projected.distance_m == pytest.approx(0, abs=_POS, rel=0)
+
+
+def test_arc_inverse_preserves_closest_inner_foot_with_loose_tolerances() -> None:
+    """Report the actual radial foot even when the start also qualifies."""
+    phase = 0.05 / 25
+    plan = _plan(_arc(1))
+    projections = plan.inverse(
+        25 * sin(phase),
+        25 * (1 - cos(phase)),
+        spatial_context=_FRAME,
+        station_tolerance_m=0.1,
+        distance_tolerance_m=0.1,
+    )
+    assert len(projections) == 2
+    start, foot = projections
+    assert start.sample.location == _loc(0)
+    assert start.distance_m > 0.049
+    assert foot.sample.location.s_m == pytest.approx(0.05, abs=_POS, rel=0)
+    assert foot.distance_m == pytest.approx(0, abs=_POS, rel=0)
+
+
+def test_element_rejects_material_canonical_span_distortion() -> None:
+    """A represented interval must preserve the local length even at high chainage."""
+    first = _tangent(length=1e16, east=-1e16)
+    second = _tangent(start=1e16, length=3, name="T2")
+    assert second.end_s_m - second.start_s_m == 4
+    with pytest.raises(HorizontalError) as e:
+        _plan(first, second)
+    assert e.value.code is HorizontalErrorCode.NUMERICAL_FAILURE
+
+
+def test_decimal_length_retains_ordinary_canonical_join() -> None:
+    """Accept local decimal lengths whose direct subtraction suffers rounding."""
+    first = _tangent(length=100)
+    length = 0.1
+    outgoing = _tangent(start=100, length=length, east=100, name="T2")
+    assert outgoing.end_s_m - outgoing.start_s_m != length
+    domain = AlignmentDomain(_ALIGNMENT, _FRAME, outgoing.end_s_m)
+    plan = HorizontalAlignment(domain, (first, outgoing), 0, 0)
+    end = plan.evaluate(_loc(100.1), approach=Approach.FROM_LOWER_S)
+    assert end.east_m == pytest.approx(100.1, abs=_POS, rel=0)
+    assert end.element_id == "T2"
+    hits = plan.inverse(100.1, 0, spatial_context=_FRAME, station_tolerance_m=_POS, distance_tolerance_m=_POS)
+    assert any(hit.sample.location.s_m == 100.1 for hit in hits)
+
+
+def test_computed_chainage_span_uses_declared_position_tolerance() -> None:
+    """Support computed element lengths with proper local-scale accuracy."""
+    start = 27340.271858007683
+    length = 117.77562054801669
+    first = _tangent(length=start, east=-start)
+    second = _tangent(start=start, length=length, name="T2")
+    assert second.end_s_m - start != length
+    plan = _plan(first, second)
+    assert plan.evaluate(_loc(second.end_s_m)).east_m == pytest.approx(length, abs=_POS, rel=0)
