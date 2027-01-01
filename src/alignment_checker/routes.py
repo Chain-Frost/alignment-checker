@@ -83,6 +83,7 @@ def screen_routes(
     waypoints: tuple[Waypoint, ...],
     max_abs_curvature_per_m: float,
     budget: int,
+    cancelled: Callable[[], bool] | None = None,
 ) -> Scan:
     """Interleave route families, then assess actual geometry and footprint.
 
@@ -102,6 +103,8 @@ def screen_routes(
         Mandatory positional and tangent constraints.
     max_abs_curvature_per_m : float
         Uniform magnitude limit over each plan element.
+    cancelled : callable, optional
+        Stop between complete candidate assessments.
     budget : int
         Maximum actual candidates to consider, including hard failures.
 
@@ -148,4 +151,4 @@ def screen_routes(
             raise TypeError("Expected immutable assessment evidence")
         return replace(fresh, checks=((geometry_rule, RuleStatus.PASS), *fresh.checks))
 
-    return reassess(scope, order, check, budget=budget)
+    return reassess(scope, order, check, budget=budget, cancelled=cancelled)
