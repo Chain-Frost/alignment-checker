@@ -8,7 +8,8 @@ Use a src-layout package (proposed import alignment_checker). Final contracts ar
 | project | Typed project configuration, units, CRS/datum and criteria |
 | terrain | Raster/TIN access, interpolation and coverage |
 | constraints | Exclusions, tie-ins, full construction footprint |
-| earthworks | Templates, cross sections, daylighting, quantities |
+| formation | Declarative reusable components, conditional templates, zoned treatment selection, transitions and section evaluation |
+| earthworks | Integrate evaluated sections, surfaces, material quantities and footprints |
 | waterways | Stream network, catchments, crossing inventory |
 | costing | Rates, quantities, uncertainty and objectives |
 | optimisation | Candidate generation, vertical solve, horizontal refinement, Pareto selection |
@@ -20,3 +21,5 @@ Dependency direction: pure geometry and project contracts → assessment kernels
 Precompute terrain derivatives, spatial indexes and hydrological accumulation. Coarse corridor search precedes exact geometry and footprint evaluation. Keep search approximation separate from final assessment. Use cached immutable inputs, explicit seeds and deterministic tie-breaking. Benchmark before compiled acceleration.
 
 Road, rail and conveyor share geometry and spatial kernels but have separate approved engineering policies. Native 12d export must retain editable elements, not merely sampled polylines. TUFLOW and other hydraulic engines are optional external assessment stages.
+
+Formation is a separate deterministic kernel; see [formation contracts](FORMATION.md). Optimisation consumes evaluated sections and their actual footprints, not fixed buffers. Native 12d snippet import is an optional adapter, not the internal data model.

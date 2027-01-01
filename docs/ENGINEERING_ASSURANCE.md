@@ -9,3 +9,5 @@ Validate geometry analytically (continuity, tangency, curvature, grade, stationi
 Catchment area is a screening proxy, not discharge or structure sizing. Record incomplete upstream coverage, crossing skew, channel/floodplain width, formation and bed levels, uncertainty and structure cost ranges. Avoid double counting floodplain and crossing allowances. Detailed hydrology/hydraulics and engineer review remain necessary.
 
 Qualification levels: analytic/synthetic, independent numerical comparison, representative project comparison, native 12d/TUFLOW acceptance. Never imply a later level from earlier evidence. Maintain discrepancy register (#14).
+
+Formation validation must include independent side-specific cut/fill, height-band and spatial-zone selection, transition boundaries, daylight failures and material conservation. See [formation contracts](FORMATION.md).
