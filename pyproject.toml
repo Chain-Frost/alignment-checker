@@ -19,7 +19,11 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+gis = ["numpy>=2.4", "shapely>=2.1"]
 dev = [
+    "numpy>=2.4",
+    "shapely>=2.1",
+    "types-shapely>=2.1",
     "build",
     "pyright>=1.1.414",
     "pytest",
