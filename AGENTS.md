@@ -2,7 +2,7 @@
 
 Read README and all linked engineering and development policies before work. Claim a numbered issue by commenting with scope, branch, dependencies and planned files. Inspect current main and open PRs; avoid overlapping edits. Shared contracts require architecture coordination (#2). Never implement an unapproved engineering limit.
 
-- Work on a dedicated branch; no direct main commits, force pushes or unauthorised merges. Squash only. Batch related changes into one push; use integration PRs where useful.
+- Work on a dedicated branch; no direct main commits, force pushes or unauthorised merges. Squash only. Require a PR with 0 required GitHub approvals, matching Ryan Tools. Document independent review in the PR. Batch related changes into one push; use integration PRs where useful.
 - Python 3.14 only; defer 3.15 until separately qualified; modern built-in generics, explicit public typing, strict Pyright, Ruff format (120 columns), NumPy-style scientific docstrings. Follow docs/DEVELOPMENT.md.
 - Prefer NumPy/SciPy and established geospatial libraries; no unnecessary dependencies or duplicated Ryan specialist functionality. No pinned Ryan package versions.
 - Keep deterministic numerical kernels separate from I/O, CLI, AI and optimisation. Validate finite values, units, CRS, vertical datum, chainage, geometry and coverage. Never silently fill missing evidence.

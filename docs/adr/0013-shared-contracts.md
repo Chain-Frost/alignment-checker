@@ -1,8 +1,8 @@
 # ADR 0013 — Portable assessment boundary
 
-Proposed · 2027-01-01 · #2 · ARC-01, 05, 07, 15, 19, 20 · independent review pending
+Accepted for internal foundation use · 2027-01-01 · #2 · ARC-01, 05, 07, 15, 19, 20
 
-## Decision for review
+## Decision
 
 The smallest useful join between #4, #5, #7, #3 and downstream consumers is a
 revision-bound engineering location and a common vocabulary for rule outcomes.
@@ -59,3 +59,12 @@ alignment and must fail at resolution. Test exact token round trips and reject
 'optimal'. These are discrete validation and identity checks with no tolerance.
 No calculation, terrain qualification, policy approval or native claim follows.
 #29 reviews controls. Maintainer acceptance is separate from prototype testing.
+
+## Review and scope
+
+Under #2 the coordinator accepts the three reversible Python types above for
+internal development. [Independent review](https://github.com/Chain-Frost/alignment-checker/pull/31#issuecomment-8284070021)
+confirmed project scoping after correction. [Assurance review](https://github.com/Chain-Frost/alignment-checker/pull/31#pullrequestreview-6584221745)
+confirmed the separation of rule outcomes from operational status.
+This decision establishes no external compatibility promise, project limits,
+qualified transform or approved design criterion.
