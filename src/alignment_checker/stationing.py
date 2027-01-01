@@ -4,7 +4,6 @@ from bisect import bisect_right
 from dataclasses import dataclass, field
 from enum import StrEnum, auto
 from fractions import Fraction
-from math import isfinite, ulp
 
 from alignment_checker._validation import finite_number, validate_identifier
 from alignment_checker.contracts import EngineeringLocation, RevisionRef
@@ -37,13 +36,11 @@ class StationError(ValueError):
 
 
 def _translate(value: float, source_origin: float, target_origin: float) -> float:
-    candidate = target_origin + (value - source_origin)
-    if isfinite(candidate) and ulp(value) == ulp(candidate) and source_origin + (candidate - target_origin) == value:
-        return candidate
+    if source_origin == target_origin:
+        return value
 
-    # At differing float resolutions, a binary round trip can keep one of
-    # several possible inputs. Preserve authored decimals only when their
-    # exact translated decimal value itself has a round-trip float spelling.
+    # Even a reversible binary addition can choose a different decimal label
+    # from its inverse. Apply the same authored-decimal convention both ways.
     exact = Fraction(str(target_origin)) + Fraction(str(value)) - Fraction(str(source_origin))
     try:
         candidate = float(exact)
@@ -162,10 +159,8 @@ class StationMap:
     Notes
     -----
     Boundary comparisons are exact on stored binary64 values. Branch end
-    labels and interior coordinates use the same translation policy, which
-    uses binary64 at equal float spacing when it round trips.
-    Otherwise it tries exact translation of the shortest round-trip decimal
-    spellings, preserving ordinary decimal inputs such as 0.1 and 100.1.
+    labels and interior coordinates use exact translation of shortest
+    round-trip decimal spellings, preserving ordinary decimal inputs such as 0.1 and 100.1.
     A binding must round trip under the same translation policy and remain
     interior in both domains. Inputs that would alias another coordinate
     or cross an endpoint raise a station error. No distance tolerance is used.

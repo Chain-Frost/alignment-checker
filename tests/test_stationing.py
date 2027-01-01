@@ -241,3 +241,16 @@ def test_rejects_unrepresentable_branch_end() -> None:
     """Do not construct an equation label that aliases another endpoint."""
     with pytest.raises(ValueError, match="Display interval end must be representable"):
         StationBranch("a", 0, 3, 2**53)
+
+
+@pytest.mark.parametrize(
+    ("origin", "s_m", "display"),
+    [(0.1, 0.3, 0.4), (0.01, 0.05, 0.06), (-0.1, 0.4, 0.3), (0.1, 0.2, 0.3)],
+)
+def test_decimal_translation_is_direction_independent(origin: float, s_m: float, display: float) -> None:
+    """Equal binary spacing does not imply decimal addition is reversible."""
+    stations = StationMap(LINE, FRAME, (StationBranch("A", 0, 1, origin),))
+    location = stations.location(s_m)
+    forward = stations.forward(location)
+    assert forward.station_m == display
+    assert stations.inverse_one(display) == forward
