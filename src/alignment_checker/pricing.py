@@ -393,7 +393,7 @@ class FixedPlan:
         _check_ownership([(charge.key, (charge.key.scope,)) for charge in self.charges])
         for rule in self.required_rules:
             _revision(rule, project)
-        if len(set(self.required_rules)) != len(self.required_rules):
+        if len({rule.entity_id for rule in self.required_rules}) != len(self.required_rules):
             raise ValueError("Duplicate required hard rule")
         for check in self.hard_checks:
             if type(check) is not HardCheck:
@@ -406,11 +406,17 @@ class FixedPlan:
 
 def _check_ownership(entries: list[tuple[ChargeKey, tuple[str, ...]]]) -> None:
     groups: dict[tuple[RevisionRef, RevisionRef | None, bool, str], list[ChargeSupport | None]] = {}
-    events: dict[RevisionRef, tuple[RevisionRef, RevisionRef]] = {}
+    events: dict[str, tuple[RevisionRef, RevisionRef, RevisionRef]] = {}
+    stages: dict[str, RevisionRef] = {}
+    materials: dict[str, RevisionRef] = {}
     for key, components in entries:
-        binding = key.owner, key.stage
-        if events.setdefault(key.event, binding) != binding:
-            raise ValueError("One lifecycle event must have a single physical owner and stage")
+        binding = key.event, key.owner, key.stage
+        if events.setdefault(key.event.entity_id, binding) != binding:
+            raise ValueError("One lifecycle event must have a single physical owner and stage, at one revision")
+        if stages.setdefault(key.stage.entity_id, key.stage) != key.stage:
+            raise ValueError("A fixed plan must use one revision for each stage")
+        if key.material is not None and materials.setdefault(key.material.entity_id, key.material) != key.material:
+            raise ValueError("A fixed plan must use one revision for each material")
         for component in components:
             groups.setdefault((key.event, key.material, key.ledger is Ledger.CARBON, component), []).append(key.support)
     for supports in groups.values():
@@ -579,6 +585,8 @@ def fixed_plan_delta(baseline: PricingResult, revised: PricingResult, ledger: Le
         raise TypeError("Expected a ledger")
     if baseline.plan != revised.plan:
         raise ValueError("Rate sensitivity requires the same fixed plan")
+    if baseline.book.revision == revised.book.revision and baseline.book != revised.book:
+        raise ValueError("Conflicting rate books share an immutable revision")
     if ledger is Ledger.CARBON:
         same_basis = baseline.book.carbon == revised.book.carbon
     else:

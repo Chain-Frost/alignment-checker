@@ -126,6 +126,9 @@ def test_adr_fixed_plan_repricing_and_separate_ledgers() -> None:
     assert fixed_plan_delta(baseline, revised, Ledger.CAPEX) == Decimal("250.00")
     assert fixed_plan_delta(baseline, revised, Ledger.OPEX) == Decimal("0.00")
     assert fixed_plan_delta(revised, baseline, Ledger.CAPEX) == Decimal("-250.00")
+    reused_revision = price_plan(plan, replace(revised_book, revision=book.revision))
+    with pytest.raises(ValueError, match="share an immutable revision"):
+        fixed_plan_delta(baseline, reused_revision, Ledger.CAPEX)
     changed_basis = replace(revised_book, financial=replace(book.financial, base_date=date(2027, 2, 1)))
     with pytest.raises(ValueError, match="matching valuation bases"):
         fixed_plan_delta(baseline, price_plan(plan, changed_basis), Ledger.CAPEX)
@@ -249,6 +252,12 @@ def test_duplicate_ownership_and_inclusions() -> None:
     staged = replace(haul, key=replace(haul.key, stage=_ref("second-stage")))
     with pytest.raises(ValueError, match="single physical owner and stage"):
         _plan(haul, staged)
+    new_revision = replace(haul, key=replace(haul.key, event=_ref("haul", "2")))
+    with pytest.raises(ValueError, match="at one revision"):
+        _plan(haul, new_revision)
+    material_revision = replace(haul, key=replace(haul.key, material=_ref("suitable-A", "2")))
+    with pytest.raises(ValueError, match="one revision for each material"):
+        _plan(haul, material_revision)
     another_owner = replace(haul, key=replace(haul.key, owner=_ref("another-owner")))
     with pytest.raises(ValueError, match="single physical owner and stage"):
         _plan(haul, another_owner)

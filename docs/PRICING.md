@@ -19,6 +19,7 @@ expenditure, operating expenditure and carbon ledgers.
 | `HardCheck` | Required rule revision, assessed plan revision, evidence and status. The inclusive upper-limit helper accepts compatible units and returns an excess in the supplied unit. |
 
 Use the single authoritative owner and lifecycle event agreed upstream.
+Pin one revision per event, stage and material in each fixed plan.
 Reports for multiple tracks can reference the same charge. A permanent
 placement visible in several installed snapshots enters the input once at
 its construction event. For the [corridor control](../tests/test_corridor.py),
