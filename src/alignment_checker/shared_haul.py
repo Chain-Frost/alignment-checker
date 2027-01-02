@@ -136,8 +136,10 @@ def _build_networks(
             limit = _known_limit(*capacities)
             if operation is not None and operation.access is RuleStatus.FAIL:
                 limit = 0.0
-            elif operation is None or operation.access is RuleStatus.UNVERIFIED or any(
-                cap is None or cap.evidence is None for cap in capacities
+            elif (
+                operation is None
+                or operation.access is RuleStatus.UNVERIFIED
+                or any(cap is None or cap.evidence is None for cap in capacities)
             ):
                 unknown.add(node_id)
             account = accounts.get(node_id)
