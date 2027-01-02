@@ -2,7 +2,7 @@
 
 Build two `DrainageInputs` records with the exact piecewise-linear ground trace, [reviewed raster directions](BASINS.md), stream catalogue and ordered control-to-cell assignments. Call `rescreen_drainage(previous, current)`. The input trace must resolve the road geometry for the required contact fidelity. A chord approximation can miss a stream. The drainage inventory covers the supplied trace only. Check embankments and floodplain exposure separately.
 
-Use a new trace revision for edits. A direction or reviewed inflow change requires a fresh routing revision, approval and derived graph revision. A changed stream geometry requires a new reach revision. Resolve any new divide, outlet or conditioning upstream. This calculation cannot infer a conditioned raster from a revised road.
+Use a new trace revision for edits. A drainage basis, direction or reviewed inflow change requires a fresh routing revision, approval and derived graph revision. A changed stream geometry requires a new reach revision. Resolve any new divide, outlet or conditioning upstream. This calculation cannot infer a conditioned raster from a revised road.
 
 The algorithm reconstructs the previous basin graph and only shares it within the call if graph inputs are unchanged. It screens both full traces and reroutes the complete raster for a revised basis, including upstream changes far outside the edit interval. Every old case key on a changed basis is retired. Regenerate [flows](DESIGN_FLOWS.md) and [hydraulic cases](CROSSING_CASES.md) for all current keys. Grouped changes retain every old and new occurrence by reach entity. Do not join ordinal positions across edits. A partial catalogue cannot prove absence of other crossings.
 

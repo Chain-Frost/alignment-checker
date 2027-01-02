@@ -77,3 +77,18 @@ def test_repeated() -> None:
     assert len(update.changes[0].after) == 2
     assert len(update.reassess) == 2
     assert len(update.unresolved) == 1
+
+
+def test_changed_basis() -> None:
+    """Identical flow directions cannot carry old approval to a new terrain."""
+    old = BASE.routing
+    basis = replace(old.basis, ref=ref("new graph"), terrain=ref("survey"), conditioning=ref("reconditioned"))
+    routing = replace(old, basis=basis)
+    with pytest.raises(ValueError, match="raster"):
+        rescreen_drainage(BASE, replace(BASE, routing=routing))
+    routing = replace(routing, ref=ref("reissued"))
+    with pytest.raises(ValueError, match="approval"):
+        rescreen_drainage(BASE, replace(BASE, routing=routing))
+    revised = rescreen_drainage(BASE, replace(BASE, routing=replace(routing, approval=ref("review"))))
+    assert revised.areas_complete
+    assert len(revised.reassess) == 1

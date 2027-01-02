@@ -88,7 +88,8 @@ def rescreen_drainage(previous: DrainageInputs, current: DrainageInputs) -> Drai
     if a.ref == b.ref and a != b:
         raise ValueError("A changed trace requires a new revision")
     old, new = previous.routing, current.routing
-    if old.ref == new.ref and (old.grid, old.directions, old.closed_inflow) != (
+    if old.ref == new.ref and (old.basis, old.grid, old.directions, old.closed_inflow) != (
+        new.basis,
         new.grid,
         new.directions,
         new.closed_inflow,
