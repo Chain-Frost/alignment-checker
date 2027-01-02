@@ -29,3 +29,10 @@ The [crossing and footprint benchmark](CATCHMENT_CORRIDOR.md) links #8, #9, #11 
 The [6 km joint control](JOINT_CORRIDOR.md) verifies a finite 108-pair search under #13 and #14, including land, water and supply constraints.
 
 The [long corridor control](SCALE_CORRIDOR.md) under #14 measures end-area bias and finite search completeness. Representative terrain and native comparisons remain open.
+
+For a complete synthetic routed-area to grade comparison, start with
+[the crossing search](CROSSING_SEARCH.md). Keep the independently
+resolved crossing inventory, required event matrix and approved flow
+evidence with the project. Missing model review, quantity or rate
+coverage cannot establish a complete optimum. [Curved earthworks](CURVED_QUANTITIES.md)
+uses a station-offset survey model and separate treatment seams.
