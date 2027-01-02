@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
+from math import cos, sin
 
 from alignment_checker._validation import finite_number
 from alignment_checker.contracts import EngineeringLocation, RevisionRef, RuleStatus
@@ -78,13 +79,18 @@ class HydraulicScreen:
     criterion: Criterion
     events: tuple[RevisionRef, ...]
     checks: tuple[Clearance, ...]
+    trace_exact: bool
 
     @property
     def status(self) -> RuleStatus:
         """A definite failure survives incomplete network support."""
         if any(c.status is RuleStatus.FAIL for c in self.checks):
             return RuleStatus.FAIL
-        if self.inventory.coverage is not Coverage.COMPLETE or self.criterion.source.approval is None:
+        if (
+            not self.trace_exact
+            or self.inventory.coverage is not Coverage.COMPLETE
+            or self.criterion.source.approval is None
+        ):
             return RuleStatus.UNVERIFIED
         return RuleStatus.PASS if all(c.status is RuleStatus.PASS for c in self.checks) else RuleStatus.UNVERIFIED
 
@@ -151,6 +157,15 @@ def screen_peak_levels(
     frame = geometry.project.resolve(start)[1]
     a, b = plan.evaluate(start), plan.evaluate(EngineeringLocation(domain.ref, frame.ref, domain.length_m))
     trace = AlignmentTrace(domain.ref, frame, ((a.east_m, a.north_m), (b.east_m, b.north_m)), (0.0, domain.length_m))
+    # Endpoint translation can erase part of a tangent even at ordinary
+    # projected coordinates. Do not scale a rounded chord into chainage.
+    trace_exact = all(
+        Fraction(target) - Fraction(origin) == Fraction(domain.length_m) * Fraction(direction)
+        for origin, target, direction in (
+            (a.east_m, b.east_m, cos(a.heading_rad)),
+            (a.north_m, b.north_m, sin(a.heading_rad)),
+        )
+    )
     inventory = network.screen(trace)
     index: dict[tuple[CrossingKey, RevisionRef], PeakLevel] = {}
     keys = {occ.key for occ in inventory.occurrences}
@@ -174,7 +189,18 @@ def screen_peak_levels(
     checks: list[Clearance] = []
     for occ in inventory.occurrences:
         levels = None
-        if occ.contact is ContactType.TRANSVERSE and 0 < occ.start.s_m < domain.length_m:
+        if (
+            trace_exact
+            and occ.contact is ContactType.TRANSVERSE
+            and 0 < occ.start.s_m < domain.length_m
+            and all(
+                Fraction(x) - Fraction(origin) == Fraction(occ.start.s_m) * Fraction(direction)
+                for x, origin, direction in (
+                    (occ.start_xy_m[0], a.east_m, cos(a.heading_rad)),
+                    (occ.start_xy_m[1], a.north_m, sin(a.heading_rad)),
+                )
+            )
+        ):
             levels = (
                 profile.evaluate(occ.start.s_m, Approach.FROM_LOWER_S).elevation_m,
                 profile.evaluate(occ.start.s_m, Approach.FROM_HIGHER_S).elevation_m,
@@ -195,4 +221,4 @@ def screen_peak_levels(
                 elif minimum < Fraction(peak.low_m):
                     status = RuleStatus.FAIL
             checks.append(Clearance(occ.key, event, peak, levels, status))
-    return HydraulicScreen(inventory, profile.level_model, formation, criterion, events, tuple(checks))
+    return HydraulicScreen(inventory, profile.level_model, formation, criterion, events, tuple(checks), trace_exact)

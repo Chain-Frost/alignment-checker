@@ -32,3 +32,10 @@ ranked using this result. Check floodplain interactions with the full
 selected footprint separately. Record the graph, case, model, QA and
 criterion references alongside the candidate and its cost. No hydraulic
 solver is executed. Curved plans need a separately qualified trace.
+
+For this bounded implementation the world-coordinate chord must exactly
+represent the declared tangent displacement using its binary64 direction.
+A translated endpoint that loses distance leaves the entire trace unverified,
+even when no mapped contact appears. The mapped station must reproduce
+the contact point on that tangent. This conservative condition excludes
+many oblique geometries until independently bounded trace errors are available.

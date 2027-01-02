@@ -11,6 +11,7 @@ from alignment_checker.contracts import RuleStatus
 from alignment_checker.criteria import Bound, Criterion, Severity, Source
 from alignment_checker.hydraulic_screen import HydraulicScreen, PeakLevel, screen_peak_levels
 from alignment_checker.spatial import FramedPolygon
+from alignment_checker.vertical import GradeLine
 from alignment_checker.waterways import CrossingKey, DrainageBasis, DrainageNetwork, DrainageNode, DrainageReach
 
 RULE = Criterion(
@@ -89,3 +90,38 @@ def test_coverage() -> None:
             _run(stale)
     with pytest.raises(ValueError, match="criterion"):
         _run(PEAK, rule=replace(RULE, unit="mm"))
+
+
+@pytest.mark.parametrize(("east", "length"), [(6_000_000.0, 10.0 + 2**-32), (float(2**54), 10.0)])
+def test_rounded_chord(east: float, length: float) -> None:
+    """Translation must not stretch a four-metre crossing into a false pass."""
+    source = round_trip().geometry
+    domain = replace(source.plan.domain, length_m=length)
+    plan = replace(
+        source.plan, domain=domain, elements=(replace(source.plan.elements[0], east_m=east, length_m=length),)
+    )
+    geometry = replace(
+        source,
+        project=replace(source.project, alignments=(domain,)),
+        plan=plan,
+        profile=replace(source.profile, plan_length_m=length, elements=(GradeLine("line", 0, length, 10, 0.25),)),
+    )
+    mask = replace(MASK, geometry=Polygon([(east - 16, -10), (east + 32, -10), (east + 32, 10), (east - 16, 10)]))
+    vertices = ((east + 4, 5.0), (east + 4, -5.0))
+    net = DrainageNetwork(
+        replace(BASIS, stream_coverage=mask),
+        (DrainageNode("a", vertices[0], (), ()), DrainageNode("b", vertices[1], (), ())),
+        (DrainageReach(ref("river"), vertices, ((0, "a"), (1, "b"))),),
+    )
+    level = 10.0 + 2**-36
+    outcome = screen_peak_levels(
+        geometry,
+        net,
+        asset=ASSET,
+        formation=PEAK.formation,
+        criterion=RULE,
+        events=EVENTS,
+        evidence=tuple(replace(p, low_m=level, high_m=level) for p in (PEAK, SECOND)),
+    )
+    assert not outcome.trace_exact
+    assert outcome.status is RuleStatus.UNVERIFIED
