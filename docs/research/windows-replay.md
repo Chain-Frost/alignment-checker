@@ -11,11 +11,21 @@ the description by itself does not start a job. Remove the marker after
 collecting evidence to avoid repeating full studies on unrelated pushes.
 
 The job stores a checkout record, console receipts, full historical study
-output and diagnostics as a run artefact for 30 days. Use the PR head,
-base and actual tested commit from the checkout record. Retain verified
+output and diagnostics as a run artefact for 30 days. In `checkout.json`,
+`commit` and `tree` identify the checkout. Its first and second parents
+identify the tested `base` and `head`. The `event_*` fields preserve the
+trigger metadata separately because the reported base can lag the tested
+merge. Earlier records used the event base and head, so verify their
+parents from the recorded merge commit. Retain verified
 results and discrepancies under [#14](https://github.com/Chain-Frost/alignment-checker/issues/14)
 before the artefact expires. A passing standard CI job alone cannot establish
 the results of these full runs.
+
+After checkout verification, a failed study leaves the job failed while the
+other independent checks continue to collect evidence. The [Windows record
+for research `157c21c` and foundation `eecbc82`](https://github.com/Chain-Frost/alignment-checker/issues/14#issuecomment-8299189148)
+includes the original XML bytes and offline checks. All eight schema outcomes
+matched expectations. The arc export failed strict historical byte identity.
 
 ## Direct reproduction
 
@@ -52,9 +62,10 @@ and the PowerShell command in the browser guide. Keep both full receipts
 and the browser case digest. Seven commercial reference cases and the
 archive slider grid are fast enough for routine tests.
 
-The workflow collects all eight synthetic Windows XML documents and their
-digests for offline comparison. The capture does not validate or certify
-XML. Validate them against the exact external [LandXML schema](landxml-xsd.md).
+The workflow collects all eight synthetic Windows XML documents in the
+`landxml` directory of the artefact. Preserve the associated `checkout.json`.
+Use [the capture command](landxml-xsd.md#verify-a-captured-run) with the exact
+external schema. Omitting `--controls-dir` would regenerate local examples.
 For a Windows-only difference compare the actual bytes with the archived
 control and preserve the observed diagnostic even if the document is
 schema-valid. A successful capture cannot override a historical mismatch.

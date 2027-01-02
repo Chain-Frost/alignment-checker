@@ -7,7 +7,9 @@ These four experiments recover calculations previously scattered across
 The published recipes and repository fixtures survive. The test harness
 is newly written. No licensed application or representative input is used.
 
-Run the following from a Python 3.14 development checkout.
+The Linux receipt's `research_base` is the parent of the change that added
+the harness. Use [the recorded harness and fixtures at 157c21c](https://github.com/Chain-Frost/alignment-checker/tree/157c21c2a35a687e3eb83ed127f7fb59f5eac55d/tests)
+to reproduce those observations with Python 3.14.
 
 ```sh
 python -m pytest -qs tests/research_replay.py

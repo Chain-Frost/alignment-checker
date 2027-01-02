@@ -60,8 +60,8 @@ metadata spellings. Hydrology Datapack also has resource notices. Review rights
 for the actual dataset used. No third-party implementation is copied by this
 consolidation.
 
-- #9/#13: agree the first crossing-evidence adapter with its upstream owner;
-  map immutable geometry/event/frame references and preserve failed/unverified cases.
+- #9/#13: build on the [optional crossing adapter exercise](authority-crosswalk.md#worked-check-of-the-existing-optional-ryan-adapter).
+  Retain immutable geometry, event and frame references and preserve failed or unverified cases.
 - #7: qualify the terrain provider and native dependencies in Python 3.14,
   including NoData, grid convention and horizontal/vertical metadata.
 - #3/#15: reuse Core only where it removes duplication while retaining accepted

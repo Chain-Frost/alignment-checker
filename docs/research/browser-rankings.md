@@ -39,8 +39,10 @@ curves. Each corresponding browser and Python row must match exactly in route
 name, position, eligibility and displayed price or exclusion. Eligible prices
 are compared at the report's display precision of AUD 0.001 million. The
 break-even summary is compared at its display precision of AUD 1/m. The replay
-exercises the report's ranking and presentation on synthetic inputs. Native
-commercial acceptance and Windows browser execution remain separate observations.
+exercises the report's ranking and presentation on synthetic inputs.
+[Windows Chrome](https://github.com/Chain-Frost/alignment-checker/issues/14#issuecomment-8299189148)
+matched all 75 rows, five summaries and the Linux case digest.
+Native commercial acceptance remains separate.
 
 ## Repeat the browser check
 

@@ -25,6 +25,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-python@v6
         with:
           python-version: '3.14'
@@ -32,25 +33,45 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Install research environment
         run: python -m pip install -e ".[dev]"
-      - name: Replay the complete studies and retain diagnostics
+      - name: Record the tested merge and its parents
+        id: prepare
         shell: python
         run: |
           import json
           import os
           from pathlib import Path
           import subprocess
-          import sys
 
           output = Path(os.environ["RUNNER_TEMP"]) / "research-results"
           output.mkdir()
+          commit, tree, parents = subprocess.check_output(
+              ["git", "show", "-s", "--format=%H%n%T%n%P", "HEAD"], text=True
+          ).splitlines()
+          base, head = parents.split()
           checkout = {
               "run": os.environ["GITHUB_RUN_ID"],
-              "commit": os.environ["GITHUB_SHA"],
-              "head": "${{ github.event.pull_request.head.sha }}",
-              "base": "${{ github.event.pull_request.base.sha }}",
+              "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "commit": commit,
+              "tree": tree,
+              "base": base,
+              "head": head,
+              "event_commit": os.environ["GITHUB_SHA"],
+              "event_head": "${{ github.event.pull_request.head.sha }}",
+              "event_base": "${{ github.event.pull_request.base.sha }}",
           }
           print(json.dumps(checkout))
           (output / "checkout.json").write_text(json.dumps(checkout, indent=2), encoding="utf-8")
+          if commit != checkout["event_commit"] or head != checkout["event_head"]:
+              raise SystemExit("Checkout does not match the requested PR revision")
+      - name: Replay the complete studies and retain diagnostics
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          output = Path(os.environ["RUNNER_TEMP"]) / "research-results"
           failures = []
           for label, module, arguments in [
               ("study", "replay_historical_8km", ["--full", "--output", str(output / "historical")]),
@@ -72,6 +93,7 @@ jobs:
           if failures:
               raise SystemExit("Failed studies " + ", ".join(failures))
       - name: Replay route budgets, staged allocations and signed tie-ins
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         shell: pwsh
         run: |
           $results = Join-Path $env:RUNNER_TEMP 'research-results'
@@ -79,6 +101,7 @@ jobs:
             Tee-Object -FilePath "$results/additional.txt"
           exit $LASTEXITCODE
       - name: Collect synthetic Windows LandXML bytes for offline validation
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         shell: python
         run: |
           import base64
@@ -91,7 +114,8 @@ jobs:
           sys.path.insert(0, str(Path.cwd()))
           from examples.replay_landxml_xsd import controls, HISTORICAL_CONTROL_SHA256
 
-          output = Path(os.environ["RUNNER_TEMP"]) / "research-results"
+          output = Path(os.environ["RUNNER_TEMP"]) / "research-results" / "landxml"
+          output.mkdir()
           for case in controls():
               row = {
                   "name": case.name,
@@ -102,6 +126,7 @@ jobs:
               print("SYNTHETIC_XML " + json.dumps(row))
               (output / (case.name + ".xml")).write_bytes(case.data)
       - name: Compare the archived ranking page in Windows Chrome
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         shell: pwsh
         run: |
           $chrome = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'

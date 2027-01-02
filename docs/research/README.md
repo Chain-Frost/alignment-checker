@@ -1,7 +1,7 @@
 # Research evidence index
 
 Research consolidation is tracked in [#84](https://github.com/Chain-Frost/alignment-checker/issues/84)
-and draft [PR #85](https://github.com/Chain-Frost/alignment-checker/pull/85), targeting
+and [PR #85](https://github.com/Chain-Frost/alignment-checker/pull/85), targeting
 `foundation/governance`. This snapshot was prepared on 2027-01-02 against foundation
 commit `1e3aa42132b6e50e368fc6de22bbe5e60ac0f2b6`. Consult the live PR for integration
 and CI status. Foundation [PR #17](https://github.com/Chain-Frost/alignment-checker/pull/17)
@@ -25,7 +25,7 @@ advice from approved project constraints.
 | What can be compared before vendor trials? | [Seven portable controls](comparison-controls.md) exercise the proposed commercial cases and identify what each licensed trial must establish. |
 | Which road and drainage documents are relevant? | [Authority cross-check](authority-crosswalk.md) reconciles subject identities and records the remaining adoption decision. Includes a worked Ryan Culverts sensitivity with the foundation adapter. |
 | Can the original budget, stock and tie-in studies be repeated? | [Additional experiments](additional-replays.md) cover all original route budgets, the changed incumbent, 160 price inventories, a four-stage 100,000-arc chain and 512 signed tie-ins. |
-| What does a Windows XML difference mean? | [LandXML v3 procedure](landxml-xsd.md) separates historical identity from validation. [Replay evidence](https://github.com/Chain-Frost/alignment-checker/issues/14) retains platform results. |
+| What does a Windows XML difference mean? | [LandXML capture procedure](landxml-xsd.md) separates historical identity from validation. [Replay evidence](https://github.com/Chain-Frost/alignment-checker/issues/14) retains platform results. |
 
 ## Start here
 
@@ -53,7 +53,7 @@ is a separate synthetic production-kernel example; it does not replace the origi
 |---|---|---|
 | [Browser rankings](browser-rankings.md) | [Linux browser and Python matrix](browser-rankings-linux.json) | All 75 rows and five summaries agreed. The new matrix uses the four archived presets and one additional case. The original harness and its exact matrix were unavailable. |
 | [Sparse haul](sparse-haul.md) | [Linux open and blocked cases](sparse-haul-linux.json) | A separately reconstructed 100,000-arc path achieved the expected AUD 4,000 and zero terminal residuals. Closing the middle arc gave the expected infeasible outcome. |
-| [LandXML 1.2](landxml-xsd.md) | [Linux schema receipt](landxml-xsd-linux.json) | The publisher's exact historical schema was hash-verified outside the repository. All five positive controls matched the archived test outputs. Three deliberate violations were rejected. Editable 12d behaviour remains unverified. |
+| [LandXML 1.2](landxml-xsd.md) | [Linux generation](landxml-xsd-v4-linux.json) and [Windows capture](landxml-xsd-v4-windows-capture.json) | The publisher's exact historical schema was hash-verified outside the repository. All five positive controls matched the archived Linux outputs. Three deliberate violations were rejected. Editable 12d behaviour remains unverified. |
 
 ## Reproduce the saved numerical evidence
 
@@ -83,11 +83,11 @@ acceptance limits. Never overwrite the archived expected records to make a repla
 | Remaining item | Existing owner and acceptance |
 |---|---|
 | Earlier working notes and harnesses | #84 has preserved the recoverable outputs and documented the missing originals. Add new discoveries with provenance. Keep the separate reconstructed procedures identified as such. |
-| Platform qualification | [Full Windows numerical evidence](https://github.com/Chain-Frost/alignment-checker/issues/14#issuecomment-8296981789) is recorded. Keep the separate browser comparison and actual XML byte observations with the tested checkout. The earlier browser matrix remains unknown. |
+| Platform qualification | [Windows results for research `157c21c` on foundation `eecbc82`](https://github.com/Chain-Frost/alignment-checker/issues/14#issuecomment-8299189148) cover the numerical and browser replays. All eight XML schema outcomes matched expectations. Only four of five positive digests matched the archive. The arc discrepancy remains open. |
 | Native editable 12d/snippet and other commercial comparisons | #14 with #6/#16: use authorised installations and named versions; preserve loss reports and reviewer evidence. No access is currently assumed. |
 | Project criteria adoption | [Public-source comparison](authority-crosswalk.md) completed. #3 is the implemented criteria contract. Project approval must identify the applicable editions, clauses, limits and departures. |
 | Ryan integration | [Optional crossing adapter exercise](authority-crosswalk.md#worked-check-of-the-existing-optional-ryan-adapter) completed on a pinned foundation checkout. Retain the [source inventory](reuse.md) for other cases. Any new adapter requires a consumer-specific decision. |
-| Foundation integration | Coordinator under #84/#2: review final-head CI and resolve conflicts with concurrent work. Keep #17 draft and do not merge to main. |
+| Foundation integration | See [#85](https://github.com/Chain-Frost/alignment-checker/pull/85) for the reviewed revisions and checks. Integration into the draft foundation is separate from approval for main. |
 
 ## Evidence handling rules
 

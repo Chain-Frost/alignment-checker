@@ -1,4 +1,4 @@
-"""Replay five synthetic LandXML controls against the recorded LandXML 1.2 XSD."""
+"""Verify generated or captured LandXML controls against the recorded LandXML 1.2 XSD."""
 
 import argparse
 import json
@@ -33,6 +33,13 @@ HISTORICAL_CONTROL_SHA256 = {
     "arc-parabola-export": "0aaa3a02d550a5cd30cbfc29daf57e8f95c7ad6bb52945a847d1ae2980dced4f",
     "clothoid-export": "d11deddb149ed85f859d4424f5fe72f4578a44ceb731e3164a2653aa90108e40",
     "level-native-control-export": "4837518c771524c238c1946a216a85f71a3540e992d10b0f134720021135bb5d",
+}
+
+# The negative fixtures are later mutations, distinct from the five historical exports.
+_NEGATIVE_SHA256 = {
+    "missing-required-date": "685f7ef2538c41230d34975282a86d9a68d0d2ad6c9261f39e7db9a19d62e6b2",
+    "invalid-linear-unit": "9e17a36d1443bcb3ef5cf71091ff7323c1d61bded92242923465f0272868b42b",
+    "undeclared-coordinate-geometry": "86f978557bdff140e93a66736d9b57445c366201a1c6462e23627e8165e541ae",
 }
 
 _SOURCE = Path(__file__).resolve().parents[1] / "tests" / "data" / "interchange" / "branch-collision.xml"
@@ -196,13 +203,25 @@ def controls() -> tuple[Control, ...]:
     )
 
 
-def _replay(schema_path: Path) -> tuple[dict[str, object], bool]:
+def _captured_controls(directory: Path) -> tuple[Control, ...]:
+    expected = {f"{name}.xml" for name in _EXPECTED_ERRORS}
+    observed = {p.name for p in directory.iterdir() if p.suffix.lower() == ".xml"}
+    if observed != expected:
+        raise ValueError(
+            f"Capture file mismatch. Missing {sorted(expected - observed)}, extra {sorted(observed - expected)}."
+        )
+    return tuple(
+        Control(name, (directory / f"{name}.xml").read_bytes(), not errors) for name, errors in _EXPECTED_ERRORS.items()
+    )
+
+
+def _replay(schema_path: Path, controls_dir: Path | None = None) -> tuple[dict[str, object], bool]:
     schema_bytes = schema_path.read_bytes()
     digest = sha256(schema_bytes).hexdigest()
     if digest != SCHEMA_SHA256:
         raise ValueError(f"LandXML 1.2 XSD SHA-256 mismatch. Expected {SCHEMA_SHA256}, got {digest}.")
 
-    cases = controls()
+    cases = controls() if controls_dir is None else _captured_controls(controls_dir)
     expected_cases = tuple((name, not errors) for name, errors in _EXPECTED_ERRORS.items())
     observed_cases = tuple((case.name, case.expected_valid) for case in cases)
     if observed_cases != expected_cases:
@@ -229,16 +248,21 @@ def _replay(schema_path: Path) -> tuple[dict[str, object], bool]:
                 observed_valid,
                 _EXPECTED_ERRORS[case.name],
                 tuple(error.type_name for error in schema.error_log),
-                HISTORICAL_CONTROL_SHA256.get(case.name),
+                (HISTORICAL_CONTROL_SHA256 if case.expected_valid else _NEGATIVE_SHA256)[case.name],
             )
         )
     schema_checks_match = all(result.schema_matches_expectation for result in observations)
     historical_hashes_match = all(
         result.sha256 == result.expected_sha256 for result in observations if result.expected_valid
     )
-    passed = schema_checks_match and historical_hashes_match
+    negative_hashes_match = all(
+        result.sha256 == result.expected_sha256 for result in observations if not result.expected_valid
+    )
+    passed = schema_checks_match and historical_hashes_match and negative_hashes_match
     receipt: dict[str, object] = {
-        "receipt_version": 3,
+        "receipt_version": 4,
+        "input_mode": "generated" if controls_dir is None else "captured",
+        "negative_hashes_match": negative_hashes_match,
         "schema_url": SCHEMA_URL,
         "schema_sha256": digest,
         "schema_bytes": len(schema_bytes),
@@ -266,11 +290,14 @@ def main(argv: list[str] | None = None) -> int:
     """Print a JSON receipt and return nonzero on missing or mismatched evidence."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--schema", type=Path, required=True, help="Local copy of the recorded LandXML 1.2 XSD")
+    parser.add_argument(
+        "--controls-dir", type=Path, help="Validate the eight captured XML files instead of generating them"
+    )
     args = parser.parse_args(argv)
     schema_path = cast("Path", args.schema)
     try:
-        receipt, passed = _replay(schema_path)
-    except (OSError, RuntimeError, ValueError) as exc:
+        receipt, passed = _replay(schema_path, cast("Path | None", args.controls_dir))
+    except (OSError, RuntimeError, SyntaxError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(receipt, indent=2))
     return 0 if passed else 1

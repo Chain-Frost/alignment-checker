@@ -52,7 +52,31 @@ matched. The version 2 receipt above remains a historical record. The
 [Windows procedure](windows-replay.md) retains exact synthetic bytes for
 independent checking with the same external schema.
 
-## Offline reproduction
+## Verify a captured run
+
+With the validator environment described below, use the extracted `landxml`
+directory. For older artefacts, copy only the eight named XML controls into
+a separate directory. The test report `additional.xml` is unrelated.
+Keep the captured bytes unchanged, including line endings.
+
+```sh
+python -m examples.replay_landxml_xsd --schema /path/to/LandXML-1.2.xsd --controls-dir /path/to/landxml
+```
+
+The validator reads exactly the eight named XML files and rejects missing
+or unexpected XML files. It never substitutes local exports. Version 4
+records `input_mode` and checks the three negative mutations against their
+[version 3 digests](landxml-xsd-v3-linux.json). A different mutation can
+trigger the same diagnostic. Both the diagnostic and the bytes must match.
+
+The [Windows capture](https://github.com/Chain-Frost/alignment-checker/issues/14#issuecomment-8299189148)
+from run 53250088105 produced this [v4 receipt on Linux](landxml-xsd-v4-windows-capture.json).
+All eight schema outcomes and the three negative hashes matched. The arc
+failed historical identity, so the command returned 1. The environment
+in this receipt describes the validator. The linked capture identifies
+the system that generated the files.
+
+## Regenerate local controls
 
 Keep a permitted local copy of the exact schema. From the repository root, use
 a dedicated Python 3.14 environment with the plan extra and lxml. Dependency
@@ -67,10 +91,10 @@ python -m examples.replay_landxml_xsd --schema /path/to/LandXML-1.2.xsd
 The replay verifies the schema hash and the ordered manifest of all eight
 control identities and expected validity flags before loading lxml. It returns
 success only when all eight XSD outcomes and diagnostic types meet expectations
-and each of the five accepted documents matches the archived SHA-256 for its
-control name. A schema-valid substitution leaves a failed receipt with the
+and the five historical exports and three negative mutations match their
+respective SHA-256 digests. See the [generated v4 Linux receipt](landxml-xsd-v4-linux.json). A schema-valid substitution leaves a failed receipt with the
 expected and observed hashes. An unverifiable schema or a changed manifest
-exits before producing a receipt. Version 3 receipts identify the archived
+exits before producing a receipt. Versions 3 and 4 identify the archived
 revision, expected and observed libxml2 diagnostic types, and separate
 `historical_hashes_match` and `schema_checks_match` flags.
 

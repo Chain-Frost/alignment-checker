@@ -131,22 +131,7 @@ def test_rejection_must_report_the_expected_violation() -> None:
     assert replace(observation, error_types=("SCHEMAV_CVC_COMPLEX_TYPE_4",)).schema_matches_expectation
 
 
-@pytest.mark.parametrize("position", range(5))
-def test_cli_rejects_schema_valid_control_substitution(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, position: int
-) -> None:
-    """Reject unrelated valid bytes under a historical label and preserve both digests."""
-    schema = tmp_path / "local.xsd"
-    schema.write_bytes(b"<schema />")
-    cases = replay.controls()
-    # Establish an exact historical baseline for the substitution test on both
-    # platforms, including Windows runtimes with the known arc discrepancy.
-    arc = replace(cases[2], data=cases[2].data.replace(_WINDOWS_ARC_END, _ARCHIVED_ARC_END))
-    cases = (*cases[:2], arc, *cases[3:])
-    original = cases[position]
-    wrong_data = cases[(position + 1) % 5].data
-    substituted = (*cases[:position], replace(original, data=wrong_data), *cases[position + 1 :])
-
+def _mock_validator(schema: Path, cases: tuple[replay.Control, ...], monkeypatch: pytest.MonkeyPatch) -> None:
     # The repository's regular test dependencies omit lxml. Simulate its
     # validation outcomes independently of the document identity gate.
     validator = Mock()
@@ -176,6 +161,25 @@ def test_cli_rejects_schema_valid_control_substitution(
     monkeypatch.setattr(replay, "SCHEMA_SHA256", sha256(schema.read_bytes()).hexdigest())
     monkeypatch.setattr(replay, "import_module", Mock(return_value=etree))
     monkeypatch.setattr(replay, "version", Mock(return_value="fixture"))
+
+
+@pytest.mark.parametrize("position", range(5))
+def test_cli_rejects_schema_valid_control_substitution(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, position: int
+) -> None:
+    """Reject unrelated valid bytes under a historical label and preserve both digests."""
+    schema = tmp_path / "local.xsd"
+    schema.write_bytes(b"<schema />")
+    cases = replay.controls()
+    # Establish an exact historical baseline for the substitution test on both
+    # platforms, including Windows runtimes with the known arc discrepancy.
+    arc = replace(cases[2], data=cases[2].data.replace(_WINDOWS_ARC_END, _ARCHIVED_ARC_END))
+    cases = (*cases[:2], arc, *cases[3:])
+    original = cases[position]
+    wrong_data = cases[(position + 1) % 5].data
+    substituted = (*cases[:position], replace(original, data=wrong_data), *cases[position + 1 :])
+
+    _mock_validator(schema, cases, monkeypatch)
     monkeypatch.setattr(replay, "controls", lambda: cases)
     assert replay.main(["--schema", str(schema)]) == 0
     assert json.loads(capsys.readouterr().out)["historical_hashes_match"] is True
@@ -191,3 +195,55 @@ def test_cli_rejects_schema_valid_control_substitution(
     assert record["error_types"] == []
     assert record["expected_sha256"] == sha256(original.data).hexdigest()
     assert record["sha256"] == sha256(wrong_data).hexdigest()
+
+
+@pytest.mark.parametrize("variant", ["exact", "windows-arc", "wrong-unit"])
+def test_captured_control_identity(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, variant: str
+) -> None:
+    """Read captured bytes directly and reject substitution even with the same XSD outcome."""
+    schema = tmp_path / "local.xsd"
+    schema.write_bytes(b"<schema />")
+    cases = list(replay.controls())
+    end = _WINDOWS_ARC_END if variant == "windows-arc" else _ARCHIVED_ARC_END
+    arc = cases[2].data.replace(_WINDOWS_ARC_END, _ARCHIVED_ARC_END).replace(_ARCHIVED_ARC_END, end)
+    cases[2] = replace(cases[2], data=arc)
+    if variant == "wrong-unit":
+        wrong = cases[0].data.replace(b'areaUnit="squareMeter"', b'areaUnit="unknown"')
+        cases[6] = replace(cases[6], data=wrong)
+    for case in cases:
+        (tmp_path / f"{case.name}.xml").write_bytes(case.data)
+    _mock_validator(schema, tuple(cases), monkeypatch)
+    monkeypatch.setattr(replay, "controls", Mock(side_effect=AssertionError("Regenerated a capture")))
+    result = replay.main(["--schema", str(schema), "--controls-dir", str(tmp_path)])
+    assert result == (0 if variant == "exact" else 1)
+    receipt = json.loads(capsys.readouterr().out)
+    assert receipt["input_mode"] == "captured"
+    assert receipt["receipt_version"] == 4
+    assert receipt["passed"] == (variant == "exact")
+    assert receipt["schema_checks_match"] is True
+    assert receipt["historical_hashes_match"] == (variant != "windows-arc")
+    assert receipt["negative_hashes_match"] == (variant != "wrong-unit")
+    assert [row["sha256"] for row in receipt["controls"]] == [sha256(case.data).hexdigest() for case in cases]
+
+
+@pytest.mark.parametrize("defect", ["missing", "extra"])
+def test_capture_requires_exact_xml_file_set(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, defect: str
+) -> None:
+    """Reject incomplete or ambiguous captures before invoking the validator."""
+    schema = tmp_path / "local.xsd"
+    schema.write_bytes(b"<schema />")
+    monkeypatch.setattr(replay, "SCHEMA_SHA256", sha256(schema.read_bytes()).hexdigest())
+    for case in replay.controls():
+        (tmp_path / f"{case.name}.xml").write_bytes(case.data)
+    if defect == "missing":
+        (tmp_path / "missing-required-date.xml").unlink()
+    else:
+        (tmp_path / "unknown.xml").write_bytes(b"<other />")
+    with pytest.raises(SystemExit) as failure:
+        replay.main(["--schema", str(schema), "--controls-dir", str(tmp_path)])
+    assert failure.value.code == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "Capture file mismatch" in captured.err

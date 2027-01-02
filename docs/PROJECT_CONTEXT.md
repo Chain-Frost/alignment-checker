@@ -18,7 +18,7 @@ and [shared contract decision](adr/0013-shared-contracts.md). All investigation
 PRs target foundation/governance. Consult [decision control](ARCHITECTURE_REGISTER.md#decision-control) before extending contracts.
 Check #1 for enforcement evidence before integrating implementation.
 
-Research consolidation is owned by #84 and draft PR #85. Begin with the
+Research consolidation is recorded in #84 and PR #85. Begin with the
 [research index](research/README.md), [feature/ARC traceability](research/traceability.md),
 [detailed commercial findings](research/commercial.md), [standards](research/standards.md)
 and [Ryan reuse assessment](research/reuse.md). The original 8 km study is recovered

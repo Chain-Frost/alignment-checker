@@ -63,8 +63,10 @@ reported 75 JavaScript/Python comparisons. The original report contains the
 ranking logic but no complete historical test matrix. The new [browser replay](browser-rankings.md)
 exercised that logic in Chromium for the four original presets and one new
 boundary case. All 75 ranked rows and five summaries matched independent Python
-calculations. This reconstructs the test procedure. Full Windows study replay is
-a separate observation from routine CI. See [the original decision analysis](original-findings.md).
+calculations. This reconstructs the test procedure. The separate [Windows
+replay](https://github.com/Chain-Frost/alignment-checker/issues/14#issuecomment-8299189148)
+matched all 15 study records and passed both scripts.
+See [the original decision analysis](original-findings.md).
 
 ## Exact study assumptions
 
