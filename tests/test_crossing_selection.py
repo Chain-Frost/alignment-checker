@@ -199,9 +199,12 @@ def test_review_requires_current_formation_crossfall_and_stage_revision() -> Non
     candidate = _candidate()
     model = replace(study.scope.model, rule_set=ref("updated-formation-rules"))
     stage = replace(STAGE, revision_id="2")
+    stage_model = replace(
+        study.scope.model, stage=stage, rules=tuple(replace(rule, stage=stage) for rule in study.scope.model.rules)
+    )
     updated_stage = replace(
         study,
-        scope=replace(study.scope, model=replace(study.scope.model, stage=stage)),
+        scope=replace(study.scope, model=stage_model),
         inventory=replace(study.inventory, basis=replace(study.inventory.basis, stage=stage)),
         book=replace(study.book, rates=tuple(replace(rate, stage=stage) for rate in study.book.rates)),
     )
