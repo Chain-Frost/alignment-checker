@@ -67,8 +67,11 @@ def _seams(a: TerrainAssignment, b: TerrainAssignment, spacing: float, own: _Net
             for xy in _coordinates(part.segmentize(spacing)):  # pyright: ignore[reportUnknownMemberType]
                 own.setdefault(xy, set()).update((left.surface.source.ref, right.surface.source.ref))
                 other.setdefault(xy, set()).add(area.surface.source.ref)
-        if not b.covered:
-            for xy in _coordinates(common.segmentize(spacing)):  # pyright: ignore[reportUnknownMemberType]
+        for gap in b.missing:
+            uncovered = common.intersection(gap)  # pyright: ignore[reportUnknownMemberType]
+            if uncovered.is_empty:
+                continue
+            for xy in _coordinates(uncovered.segmentize(spacing)):  # pyright: ignore[reportUnknownMemberType]
                 own.setdefault(xy, set()).update((left.surface.source.ref, right.surface.source.ref))
 
 
@@ -117,6 +120,7 @@ def compare_surveys(
         previous.ref == current.ref
         or previous.footprint != current.footprint
         or previous.scenario != current.scenario
+        or previous.layers[0].surface.source.role != current.layers[0].surface.source.role
         or previous.stage != current.stage
     ):
         raise ValueError("Require distinct revisions in one survey context")

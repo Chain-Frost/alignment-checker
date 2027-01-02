@@ -94,3 +94,27 @@ def test_known_seam_spread_with_nodata_at_three_source_contact(limit: float, sta
     assert junction.seam_m == 14
     assert [sample.elevation_m for sample in junction.current] == [26, 40, None]
     assert junction.current[-1].reason is SurfaceReason.NODATA_SUPPORT
+
+
+def test_oblique_with_unrelated_gap() -> None:
+    """NoData elsewhere cannot change which sources are incident on a covered seam."""
+    first = replace(FINE, mask=replace(FINE.mask, geometry=Polygon(((1, 3), (3, 3), (3, 4.25)))))
+    shorter = replace(
+        FINE, mask=replace(FINE.mask, ref=ref("short"), geometry=Polygon(((1, 3), (2.5, 3), (2.5, 3.9375))))
+    )
+    tile = RasterTile(ref("gap"), 0, 0, np.full((3, 3), 40.0), np.zeros((3, 3), dtype=bool))
+    missing = replace(
+        FINE,
+        surface=replace(FINE.surface, source=replace(FINE.surface.source, ref=ref("other")), tiles=(tile,)),
+        mask=replace(
+            FINE.mask, ref=ref("hole"), geometry=Polygon(((1.25, 4.5), (1.5, 4.5), (1.5, 4.75), (1.25, 4.75)))
+        ),
+    )
+    prior = replace(run(first, COARSE), ref=ref("prior"))
+    result = compare_surveys(
+        prior, run(shorter, missing, COARSE), POINTS, spacing_m=0.4, seam_limit_m=19, change_limit_m=19
+    )
+    assert result.status is RuleStatus.UNVERIFIED
+    shared = [r for r in result.differences if r.xy_m[0] < 2.5 and r.xy_m[1] < 4]
+    assert shared
+    assert all(len(r.previous) == len(r.current) == 2 for r in shared)
