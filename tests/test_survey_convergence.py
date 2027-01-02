@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import numpy as np
 import pytest
-from shapely import Polygon, box
+from shapely import Polygon
 from test_terrain_hierarchy import COARSE, FINE, ref, run
 
 from alignment_checker.contracts import RuleStatus
@@ -74,8 +74,12 @@ def test_shared_oblique() -> None:
 @pytest.mark.parametrize(("limit", "status"), [(5, RuleStatus.FAIL), (14, RuleStatus.UNVERIFIED)])
 def test_known_seam_spread_with_nodata_at_three_source_contact(limit: float, status: RuleStatus) -> None:
     """A known 14 m spread can fail an inclusive limit despite a third missing level."""
-    southwest = replace(COARSE, mask=replace(COARSE.mask, ref=ref("southwest"), geometry=box(1, 3, 2, 4)))
-    northeast = replace(FINE, mask=replace(FINE.mask, ref=ref("northeast"), geometry=box(2, 4, 3, 5)))
+    southwest = replace(
+        COARSE, mask=replace(COARSE.mask, ref=ref("southwest"), geometry=Polygon(((1, 3), (2, 3), (2, 4), (1, 4))))
+    )
+    northeast = replace(
+        FINE, mask=replace(FINE.mask, ref=ref("northeast"), geometry=Polygon(((2, 4), (3, 4), (3, 5), (2, 5))))
+    )
     tile = RasterTile(ref("nodata tile"), 0, 0, np.full((3, 3), 40.0), np.zeros((3, 3), dtype=bool))
     remainder = replace(
         FINE,
