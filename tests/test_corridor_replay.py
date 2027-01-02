@@ -79,6 +79,8 @@ def _evaluate(key: RevisionRef) -> Evidence:
         assert g.profile.grade_bounds()[0] >= 0
         assert 2 + 2 * rise <= 8
         sites = tuple(_site(witness, c) for c in INVENTORY.occurrences)
+        assert len({site.flows[0].source for site in sites}) == 2
+        assert len({site.flows[0].tailwater_source for site in sites}) == 2
         rows = reassess_profile_culverts(BASE, witness, INVENTORY, sites)
         assert len(rows) == 2
         cost = _cell(g, key)

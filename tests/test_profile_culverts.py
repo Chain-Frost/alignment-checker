@@ -5,15 +5,16 @@ from fractions import Fraction
 
 import pytest
 from corridor_control import FRAME, ROAD, ref
-from test_crossing_search import FLOW, RATES
+from test_crossing_search import RATES
 from test_culvert_catalogue import BOX, PIPE
 from test_culvert_geometry import LEVEL, POLICY, ROAD_LEVEL
+from test_culvert_screen import HIGH, SUB
 from test_hydraulic_screen import BASIS
 from test_survey_daylight import MESH, SCOPE, survey_quad, survey_strip
 
 from alignment_checker.contracts import RuleStatus
 from alignment_checker.crossing_cases import ModelCase, ModelObservation, RequiredCase
-from alignment_checker.culvert_screen import FlowResult
+from alignment_checker.culvert_screen import DesignFlow, FlowResult
 from alignment_checker.events import WitnessScope
 from alignment_checker.formation import Coverage
 from alignment_checker.horizontal import HorizontalElement, HorizontalKind
@@ -79,7 +80,17 @@ def _scope(label: str, elevation: float, end_grade: float = 1 / 64) -> WitnessSc
 def _site(scope: WitnessScope, crossing: CrossingOccurrence) -> ProfileCulvertSite:
     profile = scope.geometry.profile
     geometry_ref = ref(f"layout-{crossing.start.s_m}")
-    flow = replace(FLOW, crossing=crossing.key)
+    flow = DesignFlow(
+        crossing.key,
+        HIGH.case,
+        HIGH.event,
+        ref(f"stipulated-flow-{crossing.start.s_m}"),
+        1.25,
+        ref(f"stipulated-tailwater-{crossing.start.s_m}"),
+        9.9,
+        FRAME.vertical_datum,
+        (SUB,),
+    )
     return ProfileCulvertSite(
         crossing=crossing,
         profile=profile.level_model,
