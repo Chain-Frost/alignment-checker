@@ -5,17 +5,21 @@ from math import pi
 
 import numpy as np
 import pytest
-from shapely import box
+from shapely import Polygon
 
 from alignment_checker.contracts import EngineeringLocation, RevisionRef, RuleStatus
 from alignment_checker.geometry import ReferenceKind
 from alignment_checker.horizontal import HorizontalAlignment, HorizontalElement, HorizontalKind
-from alignment_checker.project import AlignmentDomain, ProjectSnapshot, SpatialContext
+from alignment_checker.project import AlignmentDomain, DistanceBasis, ProjectSnapshot, SpatialContext
 from alignment_checker.provider import AlignmentGeometry
 from alignment_checker.vertical import GradeLine, VerticalProfile
 from examples import refine_8km_sections as refinement
 from examples.benchmark_earthworks import Array, measure
-from examples.benchmark_geometry import _FRAME, Route, build_route
+from examples.benchmark_geometry import Route, build_route
+
+_FRAME = SpatialContext(
+    RevisionRef("synthetic 8 km benchmark", "local EN", "1"), "local EN", "local Z", "m", "m", DistanceBasis.GROUND
+)
 
 # Arithmetic comparisons for analytic solids and coordinates near the datum.
 _LENGTH_ATOL = 1e-9
@@ -83,7 +87,7 @@ def test_asymmetric_rotated_formation(monkeypatch: pytest.MonkeyPatch) -> None:
     np.testing.assert_allclose(sweep.panel_fill_m3, [24.0, 24.0], rtol=0, atol=_VOLUME_ATOL)
     assert sweep.cut_m3 == pytest.approx(144.0, rel=0, abs=_VOLUME_ATOL)
     assert sweep.fill_m3 == pytest.approx(48.0, rel=0, abs=_VOLUME_ATOL)
-    assert sweep.footprint.hausdorff_distance(box(88, 0, 108, 20)) <= _LENGTH_ATOL
+    assert sweep.footprint.hausdorff_distance(Polygon(((88, 0), (108, 0), (108, 20), (88, 20)))) <= _LENGTH_ATOL
     assert sweep.footprint.area == pytest.approx(400.0, rel=0, abs=_VOLUME_ATOL)
 
 
@@ -217,10 +221,17 @@ def test_invalid_trace_and_terrain(monkeypatch: pytest.MonkeyPatch) -> None:
     ):
         with pytest.raises(ValueError, match=error):
             refinement.evaluate(invalid, 0.5)
-    monkeypatch.setattr(refinement, "ground", lambda x, _y: np.full_like(x, np.nan))
+
+    def missing(x: Array, _y: Array) -> Array:
+        return np.full_like(x, np.nan)
+
+    def low(x: Array, _y: Array) -> Array:
+        return np.zeros_like(x)
+
+    monkeypatch.setattr(refinement, "ground", missing)
     with pytest.raises(ValueError, match="Terrain requires finite"):
         refinement.evaluate(route, 0.5)
-    monkeypatch.setattr(refinement, "ground", lambda x, _y: np.zeros_like(x))
+    monkeypatch.setattr(refinement, "ground", low)
     with pytest.raises(ValueError, match="No first daylight"):
         refinement.evaluate(route, 0.5)
 
