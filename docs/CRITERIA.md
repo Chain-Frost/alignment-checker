@@ -107,8 +107,12 @@ candidates. Exhausting a catalogue proves only that no listed option passed.
 For a mixed register, pass `additional_observations` to the grade search.
 This callback receives candidate geometry after the grade screen. Bind each
 fresh measurement to that geometry, including the applicable template and
-criteria revision. For example, return the resolved batter measurements'
-`observations(register.scope, evidence)` for a designated control section.
+criteria revision. For example, return
+`batter_register.profile_batter_observations(register, section, template, evidence=evidence)`
+for a designated control section. This binds the batch to the section's own
+reference level. For other metrics construct `ProfileObservations` with the
+level and design basis revisions used to compute the measurements. Never relabel cached data
+with the requested revision. A stale batch supplies no evidence.
 The callback cannot replace grade measurements. It must supply at most one
 observation per metric. Evaluate multiple independent domains separately
 and require all mandatory assessments in the downstream comparison.

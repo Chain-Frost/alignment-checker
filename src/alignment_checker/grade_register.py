@@ -8,7 +8,7 @@ from alignment_checker.contracts import RevisionRef, RuleStatus
 from alignment_checker.criteria import Observation, Severity
 from alignment_checker.profile_search import ProfileLimits, search_profiles
 from alignment_checker.provider import AlignmentGeometry
-from alignment_checker.register import ProjectRegister, RegisterResult
+from alignment_checker.register import ProfileObservations, ProjectRegister, RegisterResult
 from alignment_checker.vertical import VerticalProfile
 
 MINIMUM_GRADE = "profile.grade.minimum"
@@ -28,7 +28,7 @@ def assess_profile_grade(
     profile: VerticalProfile,
     register: ProjectRegister,
     *,
-    additional_observations: tuple[Observation, ...] = (),
+    additional_observations: ProfileObservations | None = None,
 ) -> RegisterResult:
     """Assess both exact extrema of the full signed source-plane grade.
 
@@ -42,16 +42,23 @@ def assess_profile_grade(
     """
     if profile.alignment != register.scope.subject:
         raise ValueError("Grade register subject must match the profile alignment revision")
-    if type(additional_observations) is not tuple or any(type(o) is not Observation for o in additional_observations):
-        raise TypeError("Expected immutable additional observations")
-    if any(o.scope != register.scope or o.metric in (MINIMUM_GRADE, MAXIMUM_GRADE) for o in additional_observations):
+    extra: tuple[Observation, ...] = ()
+    if additional_observations is not None:
+        if type(additional_observations) is not ProfileObservations:
+            raise TypeError("Expected revision-bound profile observations")
+        if (
+            additional_observations.level_model == profile.level_model
+            and additional_observations.basis == register.basis.ref
+        ):
+            extra = additional_observations.observations
+    if any(o.scope != register.scope or o.metric in (MINIMUM_GRADE, MAXIMUM_GRADE) for o in extra):
         raise ValueError("Additional observations must share the register scope and cannot replace grade")
     low, high = profile.grade_bounds()
     return register.assess(
         (
             Observation(profile.level_model, register.scope, MINIMUM_GRADE, GRADE_UNIT, low, low),
             Observation(profile.level_model, register.scope, MAXIMUM_GRADE, GRADE_UNIT, high, high),
-            *additional_observations,
+            *extra,
         )
     )
 
@@ -66,7 +73,7 @@ def search_registered_profiles(
     *,
     budget: int,
     penalty_objective: Objective | None = None,
-    additional_observations: Callable[[AlignmentGeometry], tuple[Observation, ...]] | None = None,
+    additional_observations: Callable[[AlignmentGeometry], ProfileObservations] | None = None,
     cancelled: Callable[[], bool] | None = None,
 ) -> GradeSearch:
     """Compare editable profiles with independent grade and downstream evidence.
@@ -94,7 +101,8 @@ def search_registered_profiles(
         the last objective. Use the unit specified by the project's weights.
     additional_observations : callable, optional
         Recompute other register evidence from the candidate geometry after
-        the hard grade check. The observations must share the register scope.
+        the hard grade check. Return ProfileObservations with the source
+        level revision. Stale batches supply no evidence.
 
     Returns
     -------

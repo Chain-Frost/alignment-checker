@@ -6,7 +6,12 @@ from datetime import date
 import pytest
 from test_sections import _CUT, _FILL, _LEFT, _RIGHT, _TEMPLATE, _case, _model  # pyright: ignore[reportPrivateUsage]
 
-from alignment_checker.batter_register import BATTER_RATIO_UNIT, assess_batter_register, measure_batters
+from alignment_checker.batter_register import (
+    BATTER_RATIO_UNIT,
+    assess_batter_register,
+    measure_batters,
+    profile_batter_observations,
+)
 from alignment_checker.contracts import EngineeringLocation, RevisionRef, RuleStatus
 from alignment_checker.criteria import Bound, Criterion, DesignBasis, Scope, Severity, Source
 from alignment_checker.formation import HeightCondition, SectionPoint, SectionResult, Side
@@ -73,6 +78,9 @@ def test_known_cut_extremum_violates_hard_limit_and_equality_passes() -> None:
         register = ProjectRegister(
             DesignBasis(_TEMPLATE.criteria, rules), SCOPE, date(2027, 1, 1), ((preference.ref, 4),)
         )
+        batch = profile_batter_observations(register, section, _TEMPLATE, evidence=EVIDENCE)
+        assert batch.level_model == section.request.reference_level
+        assert batch.observations[0].evidence == EVIDENCE
         result = assess_batter_register(register, section, _TEMPLATE, evidence=EVIDENCE)
         assert tuple(item.effective.status for item in result.report.results) == (
             status,
@@ -97,7 +105,7 @@ def test_unresolved_or_horizontal_batter_cannot_satisfy_hard_rule() -> None:
     for section, reason in ((horizontal, "unrepresentable_batter_ratio"), (partial, "incomplete_section")):
         measurements = measure_batters(section, _TEMPLATE)
         assert reason in {issue.reason for issue in measurements.issues}
-        assert measurements.observations(SCOPE, EVIDENCE) == ()
+        assert measurements.observations(register, EVIDENCE).observations == ()
         assessed = assess_batter_register(register, section, _TEMPLATE, evidence=EVIDENCE)
         assert assessed.report.results[0].effective.status is RuleStatus.UNVERIFIED
         assert not assessed.eligible
@@ -108,11 +116,16 @@ def test_reject_foreign_template_revision_and_wrong_operating_case() -> None:
     section = _section()
     with pytest.raises(ValueError, match="exact applicable section template"):
         measure_batters(section, replace(_TEMPLATE, ref=replace(REF, revision_id="2")))
+    register = ProjectRegister(
+        DesignBasis(_TEMPLATE.criteria, (_rule("batter.cut.minimum", Bound.MINIMUM, 1),)), SCOPE, date(2027, 1, 1)
+    )
     with pytest.raises(ValueError, match="operating case"):
-        measure_batters(section, _TEMPLATE).observations(replace(SCOPE, case="other"), EVIDENCE)
+        measure_batters(section, _TEMPLATE).observations(
+            replace(register, scope=replace(SCOPE, case="other")), EVIDENCE
+        )
     mismatched = replace(SCOPE, subject=replace(SCOPE.subject, revision_id="2"))
     with pytest.raises(ValueError, match="alignment"):
-        measure_batters(section, _TEMPLATE).observations(mismatched, EVIDENCE)
+        measure_batters(section, _TEMPLATE).observations(replace(register, scope=mismatched), EVIDENCE)
 
 
 def test_validate_applicable_hard_extrema_policy() -> None:

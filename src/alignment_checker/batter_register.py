@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from math import isfinite
 
 from alignment_checker.contracts import RevisionRef, RuleStatus
-from alignment_checker.criteria import Observation, Scope
+from alignment_checker.criteria import Observation
 from alignment_checker.formation import (
     ComponentOperator,
     Coverage,
@@ -14,7 +14,7 @@ from alignment_checker.formation import (
     Side,
     TemplateRevision,
 )
-from alignment_checker.register import ProjectRegister, RegisterResult
+from alignment_checker.register import ProfileObservations, ProjectRegister, RegisterResult
 
 BATTER_RATIO_UNIT = "H:V"
 
@@ -50,6 +50,7 @@ class BatterMeasurements:
     """Retain the exact resolved section and its measured batter segments."""
 
     section: SectionResult
+    criteria: RevisionRef
     segments: tuple[BatterSegment, ...]
     issues: tuple[BatterIssue, ...]
 
@@ -62,13 +63,16 @@ class BatterMeasurements:
             return None
         return min(values), max(values)
 
-    def observations(self, scope: Scope, evidence: RevisionRef) -> tuple[Observation, ...]:
+    def observations(self, register: ProjectRegister, evidence: RevisionRef) -> ProfileObservations:
         """Bind each supported extremum as an exact H:V scalar observation.
 
         The caller must pin the exact section, template and measurement method
         in the evidence revision, and resolve the scenario's spatial and
         reference-level applicability before binding the observations.
         """
+        if self.criteria != register.basis.ref:
+            raise ValueError("Template and register must share the same criteria revision")
+        scope = register.scope
         request = self.section.request
         if (
             scope.subject != request.location.alignment
@@ -86,7 +90,7 @@ class BatterMeasurements:
                     result.append(
                         Observation(evidence, scope, f"batter.{condition}.{name}", BATTER_RATIO_UNIT, value, value)
                     )
-        return tuple(result)
+        return ProfileObservations(request.reference_level, self.criteria, tuple(result))
 
 
 def measure_batters(section: SectionResult, template: TemplateRevision) -> BatterMeasurements:
@@ -151,7 +155,7 @@ def measure_batters(section: SectionResult, template: TemplateRevision) -> Batte
                     continue
                 condition = HeightCondition.CUT if rise > 0 else HeightCondition.FILL
                 segments.append(BatterSegment(side.side, line.component_slot, start, end, condition, ratio))
-    return BatterMeasurements(section, tuple(segments), tuple(issues))
+    return BatterMeasurements(section, template.criteria, tuple(segments), tuple(issues))
 
 
 def assess_batter_register(
@@ -162,7 +166,12 @@ def assess_batter_register(
     Use the measurements' observations directly when the register also needs
     other kinds of evidence. This shortcut supplies only the batter metrics.
     """
-    if template.criteria != register.basis.ref:
-        raise ValueError("Template and register must share the same criteria revision")
-    measurements = measure_batters(section, template)
-    return register.assess(measurements.observations(register.scope, evidence))
+    observations = profile_batter_observations(register, section, template, evidence=evidence)
+    return register.assess(observations.observations)
+
+
+def profile_batter_observations(
+    register: ProjectRegister, section: SectionResult, template: TemplateRevision, *, evidence: RevisionRef
+) -> ProfileObservations:
+    """Bind measured ratios to the resolved section's source level revision."""
+    return measure_batters(section, template).observations(register, evidence)

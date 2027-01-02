@@ -143,3 +143,26 @@ class ProjectRegister:
         if low is not None and high is not None and low > high:
             raise ValueError(f"Conflicting extrema for {prefix}: {low} > {high} {unit}")
         return low, high
+
+
+@dataclass(frozen=True, slots=True)
+class ProfileObservations:
+    """Bind supplementary evidence to the level model used to produce it."""
+
+    level_model: RevisionRef
+    basis: RevisionRef
+    observations: tuple[Observation, ...]
+
+    def __post_init__(self) -> None:
+        """Require immutable observations from the model's project."""
+        if (
+            type(self.level_model) is not RevisionRef
+            or type(self.basis) is not RevisionRef
+            or type(self.observations) is not tuple
+        ):
+            raise TypeError("Expected a level revision and immutable observations")
+        if self.level_model.project_id != self.basis.project_id or any(
+            type(o) is not Observation or o.evidence.project_id != self.level_model.project_id
+            for o in self.observations
+        ):
+            raise ValueError("Invalid or foreign profile observation")

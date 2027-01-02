@@ -21,7 +21,7 @@ from alignment_checker.horizontal import HorizontalAlignment, HorizontalElement,
 from alignment_checker.profile_search import ProfileLimits
 from alignment_checker.project import AlignmentDomain, DistanceBasis, ProjectSnapshot, SpatialContext
 from alignment_checker.provider import AlignmentGeometry
-from alignment_checker.register import ProjectRegister
+from alignment_checker.register import ProfileObservations, ProjectRegister
 from alignment_checker.vertical import GradeLine, ParabolicCurve, VerticalProfile
 
 
@@ -149,10 +149,12 @@ def test_supplementary_register_measurements_follow_grade_screen() -> None:
     scope = replace(SCOPE, required=(*SCOPE.required, other.ref))
     observed: list[RevisionRef] = []
 
-    def observe(geometry: AlignmentGeometry) -> tuple[Observation, ...]:
+    def observe(geometry: AlignmentGeometry) -> ProfileObservations:
         ref = geometry.profile.level_model
         observed.append(ref)
-        return (Observation(ref, RULE_SCOPE, other.metric, other.unit, 1, 1),)
+        return ProfileObservations(
+            ref, register.basis.ref, (Observation(_ref("measurement"), RULE_SCOPE, other.metric, other.unit, 1, 1),)
+        )
 
     run = search_registered_profiles(
         BASE,
@@ -169,7 +171,11 @@ def test_supplementary_register_measurements_follow_grade_screen() -> None:
     assert run.scan.frontier == (BASE.profile.level_model,)
     falsified = Observation(BASE.profile.level_model, RULE_SCOPE, MAXIMUM_GRADE, GRADE_UNIT, 0, 0)
     with pytest.raises(ValueError, match="replace grade"):
-        assess_profile_grade(BASE.profile, register, additional_observations=(falsified,))
+        assess_profile_grade(
+            BASE.profile,
+            register,
+            additional_observations=ProfileObservations(BASE.profile.level_model, register.basis.ref, (falsified,)),
+        )
 
 
 def test_missing_weighted_measurement_preserves_downstream_hard_failure() -> None:
@@ -188,3 +194,29 @@ def test_missing_weighted_measurement_preserves_downstream_hard_failure() -> Non
         assert run.grades[0][1].penalty is None
         assert not run.scan.frontier
         assert run.scan.evaluated[0].status(SCOPE) is expected
+
+
+def test_stale_batter_evidence_cannot_qualify_a_different_level_model() -> None:
+    """Only the original candidate can use a cached passing section on the same axis."""
+    other = replace(LOW, ref=_ref("batter"), metric="batter.cut.minimum", unit="H:V", limit=1)
+    register = replace(PROJECT, basis=replace(PROJECT.basis, rules=(*PROJECT.basis.rules, other)))
+    scope = replace(SCOPE, required=(*SCOPE.required, other.ref))
+    obs = Observation(_ref("section"), RULE_SCOPE, other.metric, other.unit, 2, 2)
+    cached = ProfileObservations(BASE.profile.level_model, register.basis.ref, (obs,))
+    edited = _profile("edited", 0, 0.125)
+    run = search_registered_profiles(
+        BASE,
+        (BASE.profile, edited),
+        LIMITS,
+        register,
+        scope,
+        _cost,
+        budget=2,
+        penalty_objective=PENALTY,
+        additional_observations=lambda _: cached,
+    )
+    assert run.scan.frontier == (BASE.profile.level_model,)
+    assert run.scan.evaluated[1].status(scope) is RuleStatus.UNVERIFIED
+    assert run.grades[1][1].report.results[-1].observation is None
+    stale_policy = replace(cached, basis=_ref("previous basis"))
+    assert not assess_profile_grade(BASE.profile, register, additional_observations=stale_policy).eligible
