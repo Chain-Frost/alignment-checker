@@ -104,3 +104,21 @@ TERR-02 (#129), HYD-12 (#105) and EW-07 (#8). Keep verification independent
 of candidate generation. Survey limits, formation approval, objective
 enclosures and hydraulic case applicability remain project inputs.
 The synthetic control adds no design standard or native approval.
+
+### VER-04 integration evidence (#2, #14)
+
+[Approved transitions](FORMATION_TRANSITIONS.md), [shared haul](SHARED_HAUL.md),
+[crossing selection](CROSSING_SELECTION.md) and [joint optimisation, refinement
+and cost controls](HYDRAULIC_SEARCH.md) implement bounded cases under the
+existing decisions. No ADR status changes. Reconfirm the vertical datum and
+reissue affected scope, quantities, approvals and hydraulic evidence after
+geometry, formation or survey changes. Withhold ranking until comparable
+coverage is established. A declared inventory cannot prove its own completeness.
+
+Run `python -m pytest -q tests/test_formation_capital.py` for the synthetic
+100 m widening. The platform area is 48 × 4 + 5 × 5 + 47 × 6 = 499 m².
+At 1 m fill height the two triangular batters add 200 m³ to give 699 m³
+gross fill. The 0.25 m layer gives 124.75 m³. With separate synthetic
+rates of 6 and 10 AUD/m³ these two items total AUD 5,441.50. This example
+prices gross formation and layer placement separately. Project takeoffs
+must explicitly reconcile any displaced material and rate inclusions.
