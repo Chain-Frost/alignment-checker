@@ -69,7 +69,7 @@ The tests compare exact calculations with separately constructed absolute
 ground sections and check changing panel order, missing and stale evidence,
 unsupported transitions and an exact event at 100/3 m.
 
-Run `python -m pytest tests/test_moving_daylight.py`. General terrain
+Run `python -m pytest tests/test_moving_daylight.py`. See [survey triangles](SURVEY_DAYLIGHT.md) for tangent supports. General terrain
 interpolation and track derivation, representative terrain, convergence,
 continuous quantities and footprints, and native 12d comparison remain
 open under [earthworks #8](https://github.com/Chain-Frost/alignment-checker/issues/8)

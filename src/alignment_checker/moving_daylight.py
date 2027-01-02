@@ -89,8 +89,8 @@ class MovingDaylightWitness:
 
     ref: RevisionRef
     scope: WitnessScope
-    start_m: float
-    end_m: float
+    start_m: float | Fraction
+    end_m: float | Fraction
     sides: tuple[MovingSide, ...]
 
     def __post_init__(self) -> None:
@@ -101,8 +101,8 @@ class MovingDaylightWitness:
             raise TypeError("Expected immutable side declarations")
         if len({side.side for side in self.sides}) != len(self.sides):
             raise ValueError("Moving daylight witness repeats a side")
-        start = finite_number(self.start_m, "witness start")
-        end = finite_number(self.end_m, "witness end")
+        start = self.start_m if isinstance(self.start_m, Fraction) else finite_number(self.start_m, "witness start")
+        end = self.end_m if isinstance(self.end_m, Fraction) else finite_number(self.end_m, "witness end")
         if not 0 <= start < end:
             raise ValueError("Expected a positive canonical witness span")
         object.__setattr__(self, "start_m", start)
