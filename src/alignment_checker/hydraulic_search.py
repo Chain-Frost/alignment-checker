@@ -5,6 +5,7 @@ from dataclasses import dataclass, replace
 
 from alignment_checker.assessment import Evidence, Scope
 from alignment_checker.contracts import RevisionRef, RuleStatus
+from alignment_checker.criteria import Criterion
 from alignment_checker.culvert_screen import (
     CrossingLevels,
     CulvertOption,
@@ -17,6 +18,8 @@ from alignment_checker.joint_local import JointLocalControls, JointLocalSearch, 
 from alignment_checker.local_plan import LocalPlanOption, LocalPlanProblem, LocalPlanTrial
 from alignment_checker.provider import AlignmentGeometry
 from alignment_checker.waterways import CrossingKey
+
+type _Manifest = tuple[tuple[CrossingKey, tuple[DesignFlow, ...]], ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,7 +37,7 @@ class HydraulicInventory:
     """Approved occurrence, ordered design flows and mandatory checks paired with candidate inputs."""
 
     basis: RevisionRef
-    required: tuple[tuple[CrossingKey, tuple[DesignFlow, ...]], ...]
+    required: _Manifest
     sites: tuple[HydraulicSite, ...]
 
 
@@ -55,12 +58,24 @@ class HydraulicSearch:
     trials: tuple[HydraulicTrial, ...]
 
 
-def _screen(geometry: AlignmentGeometry, inventory: HydraulicInventory | None, basis: RevisionRef) -> HydraulicTrial:
+def _screen(
+    geometry: AlignmentGeometry,
+    inventory: HydraulicInventory | None,
+    basis: RevisionRef,
+    criteria: dict[RevisionRef, Criterion],
+    manifests: dict[RevisionRef, _Manifest],
+) -> HydraulicTrial:
     profile = geometry.profile
     if inventory is None or not inventory.required:
         return HydraulicTrial(profile.level_model, (), RuleStatus.UNVERIFIED)
     if inventory.basis != basis:
         raise ValueError("Stale hydraulic comparison basis")
+    if type(inventory.required) is not tuple or any(
+        type(pair) is not tuple or len(pair) != 2 or type(pair[1]) is not tuple for pair in inventory.required
+    ):
+        raise ValueError("Expected an immutable hydraulic manifest")
+    if manifests.setdefault(profile.alignment, inventory.required) != inventory.required:
+        raise ValueError("Hydraulic manifest changed between profiles on the same plan")
     required = dict(inventory.required)
     sites = {site.levels.key: site for site in inventory.sites}
     duplicate = len(required) != len(inventory.required) or len(sites) != len(inventory.sites)
@@ -85,6 +100,12 @@ def _screen(geometry: AlignmentGeometry, inventory: HydraulicInventory | None, b
             raise ValueError("Inconsistent crossing subgrade")
         if not events or events != site.flows:
             raise ValueError("Incomplete hydraulic event inventory")
+        if any(option.generated_for != levels for option in site.options):
+            raise ValueError("Each joint search option must be bound to the current crossing levels")
+        for event in events:
+            for rule in event.requirements:
+                if criteria.setdefault(rule.ref, rule) != rule:
+                    raise ValueError(f"Conflicting hydraulic criterion for revision {rule.ref}")
         rows = screen_culverts(levels, site.flows, site.options)
         outcomes.append(rows)
         if all(row.status is RuleStatus.FAIL for row in rows):
@@ -134,9 +155,11 @@ def search_hydraulic_corridors(
     if hydraulic_rule not in scope.required or hydraulic_rule in (plan_rule, profile_rule, footprint_rule):
         raise ValueError("Require a distinct hydraulic rule")
     trials: list[HydraulicTrial] = []
+    criteria: dict[RevisionRef, Criterion] = {}
+    manifests: dict[RevisionRef, _Manifest] = {}
 
     def evaluate(geometry: AlignmentGeometry) -> Evidence:
-        trial = _screen(geometry, resolve(geometry), scope.basis)
+        trial = _screen(geometry, resolve(geometry), scope.basis, criteria, manifests)
         trials.append(trial)
         result = Evidence(trial.profile, scope.basis, (), ())
         if trial.status is RuleStatus.PASS:

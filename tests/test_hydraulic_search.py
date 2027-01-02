@@ -140,3 +140,77 @@ def test_stale_inventory(defect: str) -> None:
 
     with pytest.raises(ValueError, match=r"subgrade|event inventory|duplicate|comparison basis"):
         _search(fixture.OPTIONS, stale)
+
+
+@pytest.mark.parametrize("defect", ["missing", "previous-profile", "previous-formation"])
+def test_candidate_option_binding(defect: str) -> None:
+    """An otherwise valid catalogue cannot include an option from an unverified design."""
+
+    def stale(g: AlignmentGeometry) -> HydraulicInventory:
+        inventory = _resolve(g)
+        (site,) = inventory.sites
+        levels = site.levels
+        binding = {
+            "missing": None,
+            "previous-profile": replace(levels, profile=_ref("old-profile")),
+            "previous-formation": replace(levels, formation=_ref("old-formation")),
+        }[defect]
+        first, second, third = site.options
+        options = (first, replace(second, generated_for=binding), third)
+        return replace(inventory, sites=(replace(site, options=options),))
+
+    with pytest.raises(ValueError, match="crossing levels"):
+        _search(fixture.OPTIONS, stale)
+
+
+def test_conflicting_rule_revision_across_candidates() -> None:
+    """Matching site and manifest edits cannot redefine a pinned clearance mid-search."""
+
+    def changed(g: AlignmentGeometry) -> HydraulicInventory:
+        inventory = _resolve(g)
+        (site,) = inventory.sites
+        (flow,) = site.flows
+        (rule,) = flow.requirements
+        if g.profile.alignment.entity_id.endswith("/120"):
+            flows = (replace(flow, requirements=(replace(rule, limit=0),)),)
+            return replace(inventory, required=((flow.crossing, flows),), sites=(replace(site, flows=flows),))
+        return inventory
+
+    with pytest.raises(ValueError, match="Conflicting hydraulic criterion"):
+        _search(fixture.OPTIONS, changed)
+
+
+@pytest.mark.parametrize("change", ["rule", "flow", "tailwater"])
+def test_same_plan_keeps_approved_manifest(change: str) -> None:
+    """A lift cannot quietly change both copies of the approved design case."""
+
+    def drift(g: AlignmentGeometry) -> HydraulicInventory:
+        inventory = _resolve(g)
+        (site,) = inventory.sites
+        (flow,) = site.flows
+        (rule,) = flow.requirements
+        extra = replace(rule, ref=_ref("other-clearance"), limit=0)
+        flow = replace(flow, requirements=(rule, extra))
+        if dict(site.levels.levels_m)["subgrade"] == 11:
+            flow = {
+                "rule": replace(flow, requirements=(extra,)),
+                "flow": replace(flow, discharge_m3_s=0.5),
+                "tailwater": replace(flow, tailwater_rl_m=9.8),
+            }[change]
+        return replace(inventory, required=((flow.crossing, (flow,)),), sites=(replace(site, flows=(flow,)),))
+
+    with pytest.raises(ValueError, match="manifest changed"):
+        _search(fixture.OPTIONS, drift)
+
+
+@pytest.mark.parametrize("outer", [True, False])
+def test_mutable_manifest(outer: bool) -> None:
+    """A resolver cannot mutate an earlier manifest through an aliased list."""
+
+    def mutable(g: AlignmentGeometry) -> HydraulicInventory:
+        inventory = _resolve(g)
+        (pair,) = inventory.required
+        return replace(inventory, required=[pair] if outer else (list(pair),))
+
+    with pytest.raises(ValueError, match="immutable hydraulic manifest"):
+        _search(fixture.OPTIONS, mutable)
