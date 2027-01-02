@@ -22,3 +22,9 @@ At rates 2 and 3 per m³ plus 4 per m³ of 0.25 m base, the combined placement
 amount is 16s + 30(100 − s). At 40 m this is AUD 2,440. No haul, retaining,
 waste or reuse charges are implied. Continuously changing rule pairs and
 multiple ownership require separate work scopes.
+
+Invalid partitions raise `ValueError` before pricing. This includes a gap
+or overlap, an unsplit authored boundary and incompatible sampled treatments
+detected by the integrator. In contrast, missing terrain can leave valid
+section requests unresolved. In that case inspect the returned assessments
+and the absent quote.
