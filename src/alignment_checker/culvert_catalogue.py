@@ -136,7 +136,7 @@ def generate_installations(
             else RectangularBarrelDefinition(item.span_mm, item.rise_mm, length, inlet, outlet, item.roughness)
         )
         group = CulvertGroupDefinition(item.ref.entity_id, barrel, item.count)
-        option = CulvertOption(ident, levels.datum, key, CrossingDefinition(ident.entity_id, (group,)))
+        option = CulvertOption(ident, levels.datum, key, CrossingDefinition(ident.entity_id, (group,)), levels)
         quantity = Context(prec=len(str(item.count)) + 17).multiply(Decimal(str(length)), Decimal(item.count))
         charges = tuple(
             Charge(

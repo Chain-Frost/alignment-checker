@@ -30,3 +30,9 @@ AUD 8,500. At the specified higher flow the single pipe fails clearance,
 the box passes and the twin retains the equal-flow advisory. Structural
 cover, spacing, actual blockage, final quantities and supplier pricing
 require separate evidence.
+
+Generated options retain the complete `CrossingLevels` in `generated_for`.
+The known-flow screen rejects reuse against another profile, formation
+or set of elevations. Rebuild lengths and quantities after any geometry
+change. Hand-authored options without a binding retain their original
+site-key and datum checks and remain the author's responsibility.

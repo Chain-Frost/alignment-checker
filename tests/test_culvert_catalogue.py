@@ -95,3 +95,15 @@ def test_conflicting_rates() -> None:
             inlet_invert_m=9,
             outlet_invert_m=10,
         )
+
+
+def test_stale_levels() -> None:
+    """Changing the profile or resolved formation invalidates a generated installation."""
+    box = _generate()[1].option
+    for site in (
+        replace(SITE, profile=ref("higher")),
+        replace(SITE, formation=ref("other")),
+        replace(SITE, levels_m=SITE.levels_m[:1]),
+    ):
+        with pytest.raises(ValueError, match="Stale generated"):
+            screen_culverts(site, (HIGH,), (box,))
