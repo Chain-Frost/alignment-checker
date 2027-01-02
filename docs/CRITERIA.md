@@ -35,3 +35,80 @@ lock, footprint and specialist compliance require their own evaluators.
 Status is computed directly from the ordered endpoints and limit. Margins are
 binary64 diagnostics. If either difference overflows, the finding retains
 its status and evidence and records `margin_overflow` without a margin pair.
+
+## Project Design Criteria Register
+
+Use `alignment_checker.register.ProjectRegister` to prepare a search for one
+resolved scope. The following synthetic project permits grades from −6% to
++8% and prefers uphill grades of 4% or less. No values are supplied by default.
+
+```pycon
+>>> from datetime import date
+>>> from dataclasses import replace
+>>> from alignment_checker.contracts import RevisionRef
+>>> from alignment_checker.criteria import Bound, Criterion, DesignBasis, Scope, Severity, Source
+>>> from alignment_checker.register import ProjectRegister
+>>> def ref(name):
+...     return RevisionRef("demo", name, "1")
+>>> scope = Scope(ref("axis"), ref("scenario"), "concept", "normal", "road")
+>>> source = Source("fixture", "synthetic criteria", "1", "A", "example", "test only")
+>>> low = Criterion(ref("down"), source, "road", "profile.grade.minimum", "m/m", Bound.MINIMUM, -0.06, Severity.HARD)
+>>> high = Criterion(ref("up"), source, "road", "profile.grade.maximum", "m/m", Bound.MAXIMUM, 0.08, Severity.HARD)
+>>> target = replace(high, ref=ref("preferred"), severity=Severity.SOFT, limit=0.04)
+>>> basis = DesignBasis(ref("basis"), (low, high, target))
+>>> register = ProjectRegister(basis, scope, date(2027, 1, 1), ((target.ref, 100.0),))
+>>> register.extrema_bounds("profile.grade", "m/m")
+(-0.06, 0.08)
+
+```
+
+Pass the returned endpoints to the candidate generator. An absent side is
+`None`. Equal endpoints fix the variable. Use `bounds(metric, unit)` for
+a single scalar. Use `extrema_bounds(prefix, unit)` for a range applying
+everywhere within a domain. Its lower bound applies to the measured minimum
+and its upper bound to the measured maximum. This distinguishes a known
+violation at one end of a profile from uncertainty in one measurement.
+
+Each weighted soft rule contributes its worst excess in canonical units
+times its positive weight. In the example each percentage point above the
+target costs one preference point. Unweighted soft rules are advisory.
+Record the weights, assessment date, scope and basis in the comparison
+revision. Change that revision whenever any of these inputs changes.
+A hard failure or missing hard evidence excludes the candidate. A missing
+weighted measurement prevents scoring. Inspect `result.report.results` for
+the source, observed interval, original and effective margins, and departure.
+Preserve these reports with candidate revisions even when no option passes.
+
+### Rechecking the geometry
+
+- [Grade catalogue example](../tests/test_grade_register.py) uses
+  `grade_register.search_registered_profiles`. The fixed alignment is the
+  subject and each alternative has a distinct level-model revision. Signed
+  grades are checked at both ends of every line and parabola, including both
+  sides of a grade break. Existing level, absolute grade, rate and lock checks
+  still apply. Include all hard rule revisions in the comparison and pass a
+  final minimisation objective for preference scoring.
+- [Transverse example](../tests/test_batter_register.py) uses
+  `batter_register.measure_batters` on the resolved section and template.
+  Use `batter.cut` and `batter.fill` with suffixes `.minimum` and `.maximum`
+  and unit `H:V`. A ratio of 3 means 3 horizontal to 1 vertical. Increasing
+  outward elevation denotes cut orientation and decreasing denotes fill.
+  Inspect segment side, slot and endpoints alongside the section station.
+  Missing daylight or an unresolved required orientation cannot yield a pass.
+
+Resolve applicability using the approved [section rules](SECTIONS.md) for
+each chainage, zone, height band and side. Pin that domain in the scenario
+and evidence revisions. Recompute evidence when the geometry changes.
+A section result covers its own station only. Do not extend it between
+stations or assume that a single sample represents an entire corridor.
+Other solvers must consume the bounds and independently assess their own
+candidates. Exhausting a catalogue proves only that no listed option passed.
+
+For a mixed register, pass `additional_observations` to the grade search.
+This callback receives candidate geometry after the grade screen. Bind each
+fresh measurement to that geometry, including the applicable template and
+criteria revision. For example, return the resolved batter measurements'
+`observations(register.scope, evidence)` for a designated control section.
+The callback cannot replace grade measurements. It must supply at most one
+observation per metric. Evaluate multiple independent domains separately
+and require all mandatory assessments in the downstream comparison.
