@@ -73,9 +73,17 @@ _PLAN = HaulPlan(
         MaterialAccount(_STAGE, "soil-fill", _SOIL, _STATE, _EVIDENCE, consumption_t=6),
     ),
 )
+
+
+def _inventory(material: MaterialRef, arc_ids: tuple[str, ...]) -> SharedHaulClass:
+    return SharedHaulClass(
+        material, _STATE, arc_ids, _EVIDENCE, graph=_GRAPH.revision, stage=_STAGE, scenario=_PLAN.scenario
+    )
+
+
 _CLASSES = (
-    SharedHaulClass(_ROCK, _STATE, ("rock-entry", "shared", "rock-exit", "rock-detour"), _EVIDENCE),
-    SharedHaulClass(_SOIL, _STATE, ("soil-entry", "shared", "soil-exit", "soil-detour"), _EVIDENCE),
+    _inventory(_ROCK, ("rock-entry", "shared", "rock-exit", "rock-detour")),
+    _inventory(_SOIL, ("soil-entry", "shared", "soil-exit", "soil-detour")),
 )
 
 
@@ -195,7 +203,7 @@ def test_cumulative_rights_are_shared(borrow: float, spoil: float, expected: All
             MaterialAccount(_STAGE, "spoil", material, _STATE, _EVIDENCE, consumption_t=demand),
         )
     )
-    classes = tuple(SharedHaulClass(material, _STATE, ("road",), _EVIDENCE) for material in (_ROCK, _SOIL))
+    classes = tuple(_inventory(material, ("road",)) for material in (_ROCK, _SOIL))
     result = _solve(graph, replace(_PLAN, accounts=accounts), classes)
     assert result.status is expected, result.message
     if expected is AllocationStatus.AUDITED:
@@ -207,6 +215,12 @@ def test_cumulative_rights_are_shared(borrow: float, spoil: float, expected: All
     else:
         assert result.plan is None
         assert result.cost is None
+
+
+def test_class_permissions_cannot_be_reused_in_a_new_scenario() -> None:
+    """Reject changed scope even when the stage, arcs and accounts are identical."""
+    with pytest.raises(ValueError, match="pinned to a different graph, stage or scenario"):
+        _solve(template=replace(_PLAN, scenario=ref("other scenario")))
 
 
 @pytest.mark.parametrize("gap", ["inventory", "arc capacity", "rate", "coverage", "account"])
@@ -225,7 +239,9 @@ def test_unresolved_evidence_withholds_a_plan(gap: str) -> None:
     elif gap == "coverage":
         template = replace(template, coverage=None)
     elif gap == "account":
-        template = replace(template, accounts=(replace(template.accounts[0], production_t=None), *template.accounts[1:]))
+        template = replace(
+            template, accounts=(replace(template.accounts[0], production_t=None), *template.accounts[1:])
+        )
     result = _solve(graph, template, classes, rates)
     assert result.status is AllocationStatus.MISSING_EVIDENCE
     assert result.plan is None

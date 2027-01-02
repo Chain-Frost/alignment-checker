@@ -1,7 +1,7 @@
 """Propose fixed-stage haul plans with shared rights across material classes."""
 
 from collections import defaultdict
-from dataclasses import dataclass, field, replace
+from dataclasses import KW_ONLY, dataclass, field, replace
 from fractions import Fraction
 from math import fsum, isfinite
 from sys import float_info
@@ -14,15 +14,16 @@ from alignment_checker.allocation import (
     AllocationStatus,
     HaulAllocationRates,
     HaulAllocationResult,
-    _Node,  # pyright: ignore[reportPrivateUsage]
     _cost_per_t,  # pyright: ignore[reportPrivateUsage]
     _exact_shortfall,  # pyright: ignore[reportPrivateUsage]
     _known_limit,  # pyright: ignore[reportPrivateUsage]
     _materialise,  # pyright: ignore[reportPrivateUsage]
+    _Node,  # pyright: ignore[reportPrivateUsage]
     _nonnegative,  # pyright: ignore[reportPrivateUsage]
 )
 from alignment_checker.contracts import RevisionRef, RuleStatus
 from alignment_checker.materials import (
+    Capacity,
     HaulArc,
     HaulGraphRevision,
     HaulPlan,
@@ -51,6 +52,10 @@ class SharedHaulClass:
     state: MaterialState
     arc_ids: tuple[str, ...]
     evidence: RevisionRef | None
+    _: KW_ONLY
+    graph: RevisionRef
+    stage: RevisionRef
+    scenario: RevisionRef
 
     def __post_init__(self) -> None:
         """Validate commodity identity, unique arc identifiers and evidence project."""
@@ -62,11 +67,13 @@ class SharedHaulClass:
             validate_identifier(arc_id)
         if len(set(self.arc_ids)) != len(self.arc_ids):
             raise ValueError("Duplicate arc in commodity inventory")
+        refs: tuple[RevisionRef, ...] = (self.graph, self.stage, self.scenario)
         if self.evidence is not None:
-            if type(self.evidence) is not RevisionRef:
-                raise TypeError("Expected inventory evidence revision")
-            if self.evidence.project_id != self.material.revision.project_id:
-                raise ValueError("Inventory evidence belongs to a different project")
+            refs += (self.evidence,)
+        if any(type(ref) is not RevisionRef for ref in refs):
+            raise TypeError("Expected graph, stage, scenario and evidence revisions")
+        if any(ref.project_id != self.material.revision.project_id for ref in refs):
+            raise ValueError("Inventory scope belongs to a different project")
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,7 +130,7 @@ def _build_networks(
         for node_id in sorted(relevant):
             node = graph_nodes[node_id]
             operation = operations.get(node_id)
-            capacities = (None if operation is None else operation.capacity,)
+            capacities: tuple[Capacity | None, ...] = (None if operation is None else operation.capacity,)
             if node.kind in (NodeKind.BORROW, NodeKind.DISPOSAL):
                 capacities += (node.cumulative_capacity,)
             limit = _known_limit(*capacities)
@@ -353,6 +360,9 @@ def allocate_shared_haul(
         raise ValueError("Shared allocation does not support stockpile chronology")
     if type(classes) is not tuple or any(type(item) is not SharedHaulClass for item in classes):
         raise TypeError("Expected a tuple of shared haul classes")
+    scope = (graph.revision, stage.revision, template.scenario)
+    if any((item.graph, item.stage, item.scenario) != scope for item in classes):
+        raise ValueError("Commodity inventory is pinned to a different graph, stage or scenario")
     if template.coverage is None or not template.accounts:
         return SharedHaulResult(
             AllocationStatus.MISSING_EVIDENCE,

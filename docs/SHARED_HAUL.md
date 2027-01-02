@@ -12,7 +12,7 @@ This solver uses the [materials audit](MATERIALS.md) and
 | --- | --- |
 | Graph | Directed, stage-qualified arcs with length in metres on one path basis. Arc and node operation capacities are in dry t. Supply the remaining cumulative dry-tonne rights at borrow and disposal after allowing for commitments outside the stage. |
 | Plan template | New plan revision and scenario, one stage and evidenced terminal accounts. Declare fixed excavation production, fill consumption and spoil consumption separately by material and state in dry t. Use zero for the borrow production placeholder. |
-| Class inventory | One `SharedHaulClass` per material revision and state in the accounts. Supply the applicable arc IDs and evidence that the list covers authorised movements in the selected graph, scenario and stage. Each terminal in a usable arc needs that commodity's account. Account evidence covers quantity, ownership and suitability. |
+| Class inventory | One `SharedHaulClass` per material revision and state in the accounts. Pin the graph, stage and scenario revisions. Supply the applicable arc IDs and evidence that the list covers authorised movements in the selected graph, scenario and stage. Each terminal in a usable arc needs that commodity's account. Account evidence covers quantity, ownership and suitability. |
 | Rates | Graph- and stage-bound arc prices in currency per dry t·km on one financial basis. Each rate applies to every authorised commodity using its arc. |
 | Tolerances and limit | Supply absolute dry t and currency-unit replay tolerances. An optional positive time limit in seconds applies to the HiGHS solve. |
 
