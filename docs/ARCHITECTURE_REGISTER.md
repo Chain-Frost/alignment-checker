@@ -122,3 +122,33 @@ gross fill. The 0.25 m layer gives 124.75 m³. With separate synthetic
 rates of 6 and 10 AUD/m³ these two items total AUD 5,441.50. This example
 prices gross formation and layer placement separately. Project takeoffs
 must explicitly reconcile any displaced material and rate inclusions.
+
+### VER-05 construction and crossing replay (#8, #13, #14, #105)
+
+[Layer reconciliation](LAYER_BALANCE.md) identifies actual displacement.
+[Shared schedules](SHARED_SCHEDULE.md) carry separate dry solids through
+ordered stages. [Construction pricing](CONSTRUCTION_SCALE.md) checks the
+audited movements against exclusive volumes before
+[network selection](COUPLED_CROSSINGS.md) compares installed alternatives
+under whole-configuration events. The current ADR statuses stand.
+
+Run `python -m pytest -q tests/test_construction_replay.py`. The synthetic
+east takeoff includes 2 m³ of installed base inside 5 m³ gross fill. The
+remaining soil is 3 m³. At 2 dry t/m³, stock carries 6 t of soil and 4 t of
+base between stages. The independent cost is 3 × 6 + 2 × 10 + 10 × (1 + 2)
+= AUD 68 for placement and haul. West has ten times the volume and reaches
+the shared 100 t capacity exactly. These are integer controls with zero
+permitted mass or variable cost discrepancy. East has AUD 200 additional
+road work. The upstream small culvert with downstream relief at AUD 1,800
+therefore costs AUD 2,068 east versus AUD 2,480 west. Without placement
+and haul the same crossing choice favours west. A cheaper small-culvert
+and floodway pairing fails the blocked-event property check on both routes.
+The test independently verifies all eight combinations. Other work items
+are outside this synthetic estimate.
+
+The event readings are supplied test evidence. There is no inference of
+hydraulic independence or claim of native modelling. Reissue the takeoff,
+haul evidence, charge inventory and coupled results for changed inputs.
+This example holds formation fixed within each route. Options changing
+the earthworks must be measured separately. Representative cost, survey
+and model qualification remains under #14 and #129.

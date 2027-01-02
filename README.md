@@ -33,6 +33,7 @@ for review status. Development packaging and CI are tracked under #1.
 - [Review a 3 km section of a 60 km road with staged terrain, plots, QGIS and MCP](docs/REVIEW.md).
 
 - [Compare haul cost and fill across 108 route and profile combinations](docs/JOINT_CORRIDOR.md).
+- [Reconcile formation, staged haul and coupled crossing costs](docs/ARCHITECTURE_REGISTER.md#ver-05-construction-and-crossing-replay-8-13-14-105).
 
 - [Check hydraulic clearance against the full embankment footprint](docs/CATCHMENT_CORRIDOR.md).
 
