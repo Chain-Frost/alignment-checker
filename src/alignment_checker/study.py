@@ -1,12 +1,15 @@
-"""Independently rescreen a finite profile catalogue on one fixed tangent."""
+"""Independently rescreen a finite profile catalogue on one fixed plan."""
 
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from math import fsum, inf, nextafter
+from typing import cast
 
 from alignment_checker.assessment import Evidence, Interval, Objective, Scan, Scope, reassess
+from alignment_checker.compound_water import screen_compound_peak_levels
 from alignment_checker.contracts import RevisionRef, RuleStatus
 from alignment_checker.criteria import Criterion
+from alignment_checker.curved_peak import ArcPeakLevel, CurvedPeakScreen
 from alignment_checker.horizontal import HorizontalKind
 from alignment_checker.hydraulic_screen import HydraulicScreen, PeakLevel, screen_peak_levels
 from alignment_checker.pricing import Ledger
@@ -20,12 +23,21 @@ class Alternative:
     """A resolved design and reviewed, event-specific external peak inputs."""
 
     work: WorkScenario
-    peaks: tuple[PeakLevel, ...]
+    peaks: tuple[PeakLevel | ArcPeakLevel, ...]
 
 
 @dataclass(frozen=True, slots=True)
 class Study:
-    """A single comparison basis for placement cost and gross fill minimisation."""
+    """A single comparison basis for placement cost and gross fill minimisation.
+
+    Parameters
+    ----------
+    budget : int
+        Maximum number of alternatives evaluated in catalogue order.
+    subdivision_depth : int or None
+        Explicit depth from 0 through 24 for bounded compound contacts.
+        None selects exact straight-trace screening on one tangent.
+    """
 
     basis: RevisionRef
     formation_rule: RevisionRef
@@ -35,6 +47,7 @@ class Study:
     network: DrainageNetwork
     alternatives: tuple[Alternative, ...]
     budget: int
+    subdivision_depth: int | None = None
 
     def __post_init__(self) -> None:
         """Reject mixed commercial, spatial and engineering bases."""
@@ -48,13 +61,17 @@ class Study:
         base = self.alternatives[0].work
         graph = self.network.basis
         plan = base.record.geometry.plan
-        if (
-            graph.scenario != self.basis
-            or graph.stage != base.model.stage
-            or len(plan.elements) != 1
-            or plan.elements[0].kind is not HorizontalKind.TANGENT
-        ):
-            raise ValueError("Study requires one tangent and matched drainage scenario and stage")
+        if graph.scenario != self.basis or graph.stage != base.model.stage:
+            raise ValueError("Study requires matched drainage scenario and stage")
+        depth = self.subdivision_depth
+        if depth is None:
+            if len(plan.elements) != 1 or plan.elements[0].kind is not HorizontalKind.TANGENT:
+                raise ValueError("Compound plans require an explicit hydraulic subdivision depth")
+            peak_type = PeakLevel
+        else:
+            if type(depth) is not int or not 0 <= depth <= 24:
+                raise ValueError("Subdivision depth must be an integer from 0 through 24")
+            peak_type = ArcPeakLevel
         ids: set[RevisionRef] = set()
         levels: set[RevisionRef] = set()
         first = base.bands[0].inputs[0].request
@@ -113,7 +130,7 @@ class Study:
                         t.terrain.sample.query.approach,
                     ):
                         raise ValueError("Incomparable terrain or mesh")
-            if type(item.peaks) is not tuple or any(type(p) is not PeakLevel for p in item.peaks):
+            if type(item.peaks) is not tuple or any(type(p) is not peak_type for p in item.peaks):
                 raise ValueError("Invalid peak inventory")
         self.scope()
 
@@ -143,9 +160,9 @@ def screen_study(study: Study) -> Scan:
     return screen_details(study)[0]
 
 
-def screen_details(study: Study) -> tuple[Scan, dict[RevisionRef, HydraulicScreen]]:
+def screen_details(study: Study) -> tuple[Scan, dict[RevisionRef, HydraulicScreen | CurvedPeakScreen]]:
     """Retain the original clearance evidence for each evaluated candidate."""
-    screens: dict[RevisionRef, HydraulicScreen] = {}
+    screens: dict[RevisionRef, HydraulicScreen | CurvedPeakScreen] = {}
     scope = study.scope()
     catalogue = {a.work.scenario: a for a in study.alternatives}
 
@@ -160,15 +177,30 @@ def screen_details(study: Study) -> tuple[Scan, dict[RevisionRef, HydraulicScree
         if len(quantities) == len(priced.reaches) and statuses == {RuleStatus.PASS}:
             formation = RuleStatus.PASS
         profile = RuleStatus.PASS if study.limits.accepts(g.profile) else RuleStatus.FAIL
-        water = screen_peak_levels(
-            g,
-            study.network,
-            asset=work.bands[0].inputs[0].request.asset,
-            formation=work.model.template.ref,
-            criterion=study.clearance,
-            events=study.events,
-            evidence=item.peaks,
-        )
+        asset = work.bands[0].inputs[0].request.asset
+        formation_ref = work.model.template.ref
+        depth = study.subdivision_depth
+        if depth is None:
+            water = screen_peak_levels(
+                g,
+                study.network,
+                asset=asset,
+                formation=formation_ref,
+                criterion=study.clearance,
+                events=study.events,
+                evidence=cast(tuple[PeakLevel, ...], item.peaks),
+            )
+        else:
+            water = screen_compound_peak_levels(
+                g,
+                study.network,
+                asset=asset,
+                formation=formation_ref,
+                criterion=study.clearance,
+                events=study.events,
+                evidence=cast(tuple[ArcPeakLevel, ...], item.peaks),
+                subdivision_depth=depth,
+            )
         screens[key] = water
         values: tuple[Interval, ...] = ()
         if priced.pricing is not None:

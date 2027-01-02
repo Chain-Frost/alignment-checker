@@ -3,11 +3,24 @@
 from dataclasses import asdict
 from hashlib import sha256
 
+from alignment_checker.curved_peak import CurvedPeakScreen
+from alignment_checker.hydraulic_screen import HydraulicScreen
 from alignment_checker.profile_io import Record, encode_report
 from alignment_checker.scenario import restore_study
 from alignment_checker.study import screen_details
 
 STUDY_BYTES = 16 * 1024 * 1024
+
+
+def _hydraulics(screen: HydraulicScreen | CurvedPeakScreen) -> Record:
+    checks = [asdict(check) for check in screen.checks]
+    if isinstance(screen, CurvedPeakScreen):
+        return {
+            "coverage": screen.coverage.value,
+            "contacts": [asdict(contact) for contact in screen.contacts],
+            "checks": checks,
+        }
+    return {"coverage": screen.inventory.coverage.value, "trace_exact": screen.trace_exact, "checks": checks}
 
 
 def study_report(
@@ -55,6 +68,8 @@ def study_report(
         "objectives": [asdict(o) for o in study.scope().objectives],
         "candidates": [asdict(a.work.scenario) for a in study.alternatives],
     }
+    if study.subdivision_depth is not None:
+        report.update(schema_version=2, hydraulic_subdivision_depth=study.subdivision_depth)
     if operation == "plan":
         return report
     try:
@@ -77,11 +92,7 @@ def study_report(
                     if status.value != "pass"
                 ]
                 + ([] if row.values else ["PLACEMENT_OR_QUANTITY_UNAVAILABLE"]),
-                "hydraulics": {
-                    "coverage": screens[row.candidate].inventory.coverage.value,
-                    "trace_exact": screens[row.candidate].trace_exact,
-                    "checks": [asdict(check) for check in screens[row.candidate].checks],
-                },
+                "hydraulics": _hydraulics(screens[row.candidate]),
             }
             for row in scan.evaluated
         ],
@@ -90,5 +101,10 @@ def study_report(
         digest = sha256(encode_report(report)).hexdigest()
         if result_sha256 != digest:
             return fail("RESULT_CONFLICT")
-        return {"schema_version": 1, "state": "verified", "result_sha256": digest, "input_sha256": expected_sha256}
+        return {
+            "schema_version": report["schema_version"],
+            "state": "verified",
+            "result_sha256": digest,
+            "input_sha256": expected_sha256,
+        }
     return report

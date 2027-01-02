@@ -7,7 +7,7 @@ alternatives and a positive candidate budget. Each `Alternative` carries a
 [work archive input](SCENARIO.md) and reviewed candidate peak intervals.
 The runnable fixture is in `tests/test_study.py`.
 
-The supported comparison changes only the profile on a fixed tangent.
+The supported comparison changes only the profile on one fixed plan.
 Use unique scenario and level revisions. Keep project, plan, stationing,
 asset, resolved treatment rules, sampling mesh, actual survey runs,
 commercial basis, placement assignments and rates constant. Graph scenario
@@ -15,6 +15,38 @@ identifies the common study, while work scenario identifies an alternative.
 Archive the reviewed graph, source identities, mapped levels and design inputs
 together. Reissue model review and archive pins after any change. The engine
 cannot authenticate an issuer or recover missing external hydraulic files.
+
+## Choose the hydraulic method
+
+| Study input | Required peak record | Archive |
+| --- | --- | --- |
+| One tangent and no subdivision depth | `PeakLevel` | `alignment-checker/study/1` |
+| One common plan of tangents, arcs or clothoids and explicit `subdivision_depth` | `ArcPeakLevel` | `alignment-checker/study/2` |
+
+Version 1 archives and successful reports retain their existing byte format.
+Version 2 carries the selected depth from 0 through 24. The compound evaluator
+also limits search to 128 boxes per element and stream segment and bounds local
+curvature times element length by one radian. Keep the candidate budget
+separate from this numerical budget. Both are explicit numerical controls.
+Whole-plan coverage, an unambiguous contact bracket and reviewed peak evidence
+for every required event are needed for a hydraulic pass. Exhausted subdivision,
+uncertain joins, stream vertices, tangencies and indeterminate contact identities
+can leave a candidate unverified. A proved failure still excludes the candidate.
+The hydraulic method evaluates centreline clearance. Work inputs must supply
+approach-specific sections and split bands at each plan or profile element
+boundary, as well as at terrain, treatment and ownership changes.
+
+To prepare version 2 evidence, use `compound_water.screen_compound_peak_levels`
+with the candidate geometry, common network, asset, formation template,
+criterion, events and selected depth. Pass an empty evidence tuple to inventory
+contacts. For each reviewed contact and event, submit an `ArcPeakLevel` that
+contains the reviewed `PeakLevel`, the returned contact and the returned scope.
+The scope pins the full geometry, drainage catalogue and subdivision depth.
+Use absolute elevations in metres in the project vertical datum. Acquire fresh
+review when any bound input changes. A stale scope or contact causes an
+assessment input conflict. An omitted or unreviewed peak leaves its check
+unverified. The archive includes each evidence record and its scope within the
+same 16 MiB size limit.
 
 ## Persist and replay
 
@@ -68,8 +100,24 @@ native model or external geospatial source is embedded.
 
 Each evaluated row includes diagnostic codes for non-passing checks and
 unavailable quantities or price. Its `hydraulics` record retains network
-coverage, trace exactness and every crossing/event outcome from the same
-assessment. A null peak identifies missing event evidence. An unverified
+coverage and every crossing/event outcome from the same
+assessment. Version 2 reports include `hydraulic_subdivision_depth` and
+`hydraulics.contacts` with each contact type, ordinal and canonical start and
+end locations. Version 1 reports include the straight-trace exactness flag.
+A null peak identifies missing event evidence. An unverified
 check with a peak can reflect missing review, unresolved geometry or
 an interval spanning the criterion. Use these records even when a price
 is available. Verification covers the diagnostics too.
+
+
+The version 2 fixture in `tests/test_compound_study.py` compares two constant
+profiles on a 40 m tangent followed by a 60 m radius-128 m arc. The two
+stream crossings are at 35 m and `40 + 128·asin(30/128)` m. The synthetic
+clearance requirement is 1 m above a reviewed 10 m level, so the 10.5 m
+option fails and the 11 m option passes. The sampled placement and gross fill
+are AUD 900 and 250 m³, and AUD 1,600 and 600 m³ respectively. The control
+uses a 1e-8 m numerical tolerance around the analytic crossing and checks
+the returned bracket width against the selected depth. Status, prices and
+replay bytes are checked exactly. External hydraulic model and representative
+native 12d validation remain tracked under
+[#14](https://github.com/Chain-Frost/alignment-checker/issues/14).
