@@ -272,7 +272,9 @@ treatment must identify one unambiguous probe on each side. Height is the
 magnitude of terrain level minus the crossfall-adjusted reference plane
 including the probe's vertical shift. A probe that cannot establish the
 measured batter orientation leaves the check unverified. Use the two
-orientation inventories for the required extrema. If either is configured,
+orientation inventories for the required extrema. Once the orientation
+is established, opposite-orientation batter extrema are inapplicable even
+when both sets are unconditional. If either is configured,
 an encountered orientation without an inventory blocks eligibility.
 
 Each trial rebuilds sections from the current raster terrain. In addition to

@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ._validation import validate_identifier
-from ._workspace_store import load_stage, save_stage
+from ._workspace_store import load_stage, quantity_receipt, save_stage
 from .contracts import RevisionRef
 from .incremental import Consumer, CorridorRevision, ReachInput, recalculate
 from .provider import AlignmentGeometry
@@ -19,7 +19,6 @@ from .revision_book import (
     Entry,
     RevisionBook,
     _check_metadata,  # pyright: ignore[reportPrivateUsage]
-    _json,  # pyright: ignore[reportPrivateUsage]
     _survey_scope,  # pyright: ignore[reportPrivateUsage]
 )
 from .terrain_formation import FormationPlan, _resolve_reaches  # pyright: ignore[reportPrivateUsage]
@@ -164,7 +163,7 @@ class ProjectWorkspace:
     def __init__(self, path: Path) -> None:
         """Bind a local project file. Creating a project requires explicit initialisation."""
         self.book = RevisionBook(path.absolute())
-        self._current: Stage | None = None
+        self._cache: tuple[Entry, Stage] | None = None
 
     def initialise(
         self,
@@ -180,22 +179,28 @@ class ProjectWorkspace:
         """Evaluate the original project and publish it only with complete quantities."""
         stage = _assess(revision, geometry, terrain, plan, None, consumers, None)
 
+        decisions: list[Entry] = []
+
         def commit(db: sqlite3.Connection, entry: Entry, _terrain: Terrain) -> None:
             _persist(db, entry, stage)
+            decisions.append(entry)
 
         RevisionBook(self.book.path, commit).initialise(revision, geometry, terrain, author, reason)
-        self._current = stage
+        self._cache = (decisions[0], stage)
         return stage
 
     def read(self, revision: str | None = None) -> Stage:
         """Recover a saved stage, preserving its original downstream work list."""
-        entry = self.book.read(revision)
-        if self._current is not None and entry.revision == self._current.revision:
-            return self._current
+        return self._restore(self.book.read(revision))
+
+    def _restore(self, entry: Entry) -> Stage:
+        cached = self._cache
+        if cached is not None and entry == cached[0]:
+            return cached[1]
         with closing(self.book._open()) as db:  # pyright: ignore[reportPrivateUsage]
             terrain, recipe, consumers = load_stage(db, entry)
         stage = _assess(entry.revision, entry.geometry, terrain, recipe.plan, entry.review, consumers, None)
-        if stage.result.volumes is None or _json(stage.result.volumes) != recipe.quantities:
+        if stage.result.volumes is None or quantity_receipt(stage.result) != recipe.quantities:
             raise ValueError("Replayed quantities differ from the original workspace assessment")
         receipt = replace(
             stage.result,
@@ -204,8 +209,9 @@ class ProjectWorkspace:
             reused=recipe.reused,
             removed=recipe.removed,
         )
-        self._current = replace(stage, result=receipt)
-        return self._current
+        restored = replace(stage, result=receipt)
+        self._cache = (entry, restored)
+        return restored
 
     def preview(
         self,
@@ -267,7 +273,7 @@ class ProjectWorkspace:
             _persist(db, entry, stage)
             staged.append(stage)
 
-        RevisionBook(self.book.path, commit).adopt(
+        decision = RevisionBook(self.book.path, commit).adopt(
             revision,
             base_revision=base_revision,
             proposal=candidate,
@@ -279,12 +285,13 @@ class ProjectWorkspace:
             author=author,
             reason=reason,
         )
-        self._current = staged[0]
+        self._cache = (decision, staged[0])
         return staged[0]
 
     def export(self, output: Path, revision: str | None = None) -> Path:
         """Publish the linked review and an itemised quantity receipt in a new directory."""
-        stage = self.read(revision)
+        entry = self.book.read(revision)
+        stage = self._restore(entry)
         review = stage.review
         if review is None:
             window = Window(stage.plan.start_m, stage.plan.end_m)
@@ -299,7 +306,6 @@ class ProjectWorkspace:
                 mapping,
                 _offsets(stage.plan),
             )
-        entry = self.book.read(stage.revision)
         summary = {
             "revision": stage.revision,
             "parent": entry.parent,

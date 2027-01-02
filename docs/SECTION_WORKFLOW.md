@@ -124,3 +124,8 @@ For regression checks run `python -m pytest -qs tests/test_review_scale.py`
 and the complete development suite. The timed control verifies all local rows
 against the full corridor and checks that the local HTML payload is smaller.
 The runtime is observational. Native desktop acceptance is tracked in #111.
+
+New books pin each complete decision record. Reads reject missing or changed
+records, including legacy entries without a decision digest. Preserve legacy
+files and reconstruct from the reviewed source inputs in a new book. A local
+digest provides an integrity check only. See [workspace replay](WORKSPACE.md).

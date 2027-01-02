@@ -20,7 +20,9 @@ canonical horizontal metre. These controls supply no engineering limits.
 
 Any editable grade-line/parabolic profile can shift vertically. Existing
 element boundaries, grades, grade rates, grade-break permissions and
-reference offsets are retained. Exact elevation joins are reconstructed
+physical reference offsets are retained. Each changed candidate receives
+new mapped level revisions via `profile_search.mapped_revisions`. Use its
+finished-road reference for [culvert reassessment](PROFILE_CULVERTS.md). Exact elevation joins are reconstructed
 from the upstream endpoint to maintain continuity in binary64. For a
 single grade line, the start level and grade may vary independently.
 Grade or topology edits to other profiles, movement of curve boundaries,

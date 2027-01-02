@@ -104,6 +104,9 @@ def _read(db: sqlite3.Connection, revision: str | None) -> Entry:
         pin = db.execute("SELECT digest FROM pins WHERE role=? AND ref=?", (role, _json(ref))).fetchone()
         if pin is None or pin[0] != sha256(_json(data).encode()).hexdigest():
             raise ValueError(f"Stored {role} identity mismatch")
+    decision = db.execute("SELECT digest FROM pins WHERE role='entry' AND ref=?", (_json(entry.revision),)).fetchone()
+    if decision is None or decision[0] != sha256(row[0].encode()).hexdigest():
+        raise ValueError("Missing or altered decision record")
     return entry
 
 
@@ -128,6 +131,7 @@ def _insert(db: sqlite3.Connection, entry: Entry, terrain: Terrain) -> None:
             _pin(db, "tile", tile.ref, identity)
     for field in (entry.revision, entry.author, entry.reason):
         validate_identifier(field)
+    _pin(db, "entry", entry.revision, entry)
     db.execute("INSERT INTO revisions(revision,payload) VALUES(?,?)", (entry.revision, _json(entry)))
 
 

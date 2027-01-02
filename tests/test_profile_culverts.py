@@ -24,6 +24,7 @@ from alignment_checker.profile_culverts import (
     reassess_profile_culverts,
 )
 from alignment_checker.vertical import GradeLine, ParabolicCurve
+from alignment_checker.vertical_opt import _materialise  # pyright: ignore[reportPrivateUsage]
 from alignment_checker.waterways import (
     AlignmentTrace,
     CrossingOccurrence,
@@ -110,6 +111,25 @@ def _site(scope: WitnessScope, crossing: CrossingOccurrence) -> ProfileCulvertSi
             replace(LEVEL, geometry=profile_culvert_geometry_ref(geometry_ref, profile.level_model), elevation_m=12.5),
         ),
     )
+
+
+def test_optimiser_culvert_handoff() -> None:
+    """A vertical proposal can drive fresh crossing evidence without moving its offset."""
+    original = _scope("low", 10.75)
+    source = original.geometry.profile
+    profile = _materialise(source, b"fixture", 0.25, 0)
+    assert profile.reference_offsets[0].level_model != source.reference_offsets[0].level_model
+    model = replace(
+        original.model,
+        probes=tuple(replace(p, reference=profile.level_model) for p in original.model.probes),
+        rules=tuple(replace(r, height_reference=profile.level_model) for r in original.model.rules),
+    )
+    scope = replace(original, geometry=replace(original.geometry, profile=profile), model=model)
+    sites = tuple(_site(scope, crossing) for crossing in INVENTORY.occurrences)
+    for row in reassess_profile_culverts(source, scope, INVENTORY, sites):
+        assert row.geometry is not None, row.issue
+        levels = dict(row.geometry.levels_m)
+        assert levels["road"] == levels["subgrade"] + 0.25
 
 
 def test_revised_grade_and_parabola() -> None:

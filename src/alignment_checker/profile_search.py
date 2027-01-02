@@ -2,13 +2,28 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from hashlib import sha256
 
 from alignment_checker._validation import finite_number
 from alignment_checker.assessment import Evidence, Scan, Scope, reassess
 from alignment_checker.contracts import RevisionRef, RuleStatus
 from alignment_checker.geometry import Approach
 from alignment_checker.provider import AlignmentGeometry
-from alignment_checker.vertical import ParabolicCurve, VerticalProfile
+from alignment_checker.vertical import ParabolicCurve, ReferenceOffset, VerticalProfile
+
+
+def mapped_revisions(source: VerticalProfile, model: RevisionRef) -> tuple[ReferenceOffset, ...]:
+    """Bind each unchanged physical offset to the revised source level model."""
+    if model == source.level_model:
+        return source.reference_offsets
+
+    def target(ref: RevisionRef) -> RevisionRef:
+        if ref == source.level_model:
+            return model
+        key = repr((source.level_model, ref, model)).encode()
+        return replace(ref, revision_id=f"mapped-{sha256(key).hexdigest()}")
+
+    return tuple(replace(item, level_model=target(item.level_model)) for item in source.reference_offsets)
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,7 +132,13 @@ def search_profiles(
         raise TypeError("Expected immutable profiles")
     index = {p.level_model: p for p in alternatives}
     for profile in alternatives:
-        if profile != replace(source, elements=profile.elements, level_model=profile.level_model):
+        expected = replace(
+            source,
+            elements=profile.elements,
+            level_model=profile.level_model,
+            reference_offsets=mapped_revisions(source, profile.level_model),
+        )
+        if profile != expected:
             raise ValueError("Fixed reference, domain or join policy changed")
         if profile.level_model == source.level_model and profile != source:
             raise ValueError("Changed geometry requires a new level revision")

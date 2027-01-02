@@ -5,7 +5,7 @@ and [PR #85](https://github.com/Chain-Frost/alignment-checker/pull/85), merged i
 `foundation/governance` as [ef96cec](https://github.com/Chain-Frost/alignment-checker/commit/ef96cec92680a342f94e362fcf3b1b0a4ea3d1f7). That snapshot was prepared on 2027-01-02 against foundation
 commit `1e3aa42132b6e50e368fc6de22bbe5e60ac0f2b6`. Consult the live PR for integration
 and CI status. Foundation [PR #17](https://github.com/Chain-Frost/alignment-checker/pull/17)
-remains draft and can include implementation beyond this snapshot. The accepted architecture is indexed under
+tracks the wider implementation beyond this snapshot. The accepted architecture is indexed under
 [#2](https://github.com/Chain-Frost/alignment-checker/issues/2).
 
 ## What survived from the original investigation
@@ -92,7 +92,7 @@ acceptance limits. Never overwrite the archived expected records to make a repla
 | Native editable 12d/snippet and other commercial comparisons | #14 with #6/#16: use authorised installations and named versions; preserve loss reports and reviewer evidence. No access is currently assumed. |
 | Project criteria adoption | [Public-source comparison](authority-crosswalk.md) completed. #3 is the implemented criteria contract. Project approval must identify the applicable editions, clauses, limits and departures. |
 | Ryan integration | [Optional crossing adapter exercise](authority-crosswalk.md#worked-check-of-the-existing-optional-ryan-adapter) completed on a pinned foundation checkout. Retain the [source inventory](reuse.md) for other cases. Any new adapter requires a consumer-specific decision. |
-| Foundation integration | See [#85](https://github.com/Chain-Frost/alignment-checker/pull/85) for the reviewed revisions and checks. Integration into the draft foundation is separate from approval for main. |
+| Foundation integration | See [#85](https://github.com/Chain-Frost/alignment-checker/pull/85) for the reviewed revisions and checks. The original integration covered the research snapshot only. |
 
 ## Evidence handling rules
 

@@ -7,10 +7,10 @@ from test_profile_search import BASE, COST, CROSS, LIMITS, PROFILES, SCOPE, WORK
 
 from alignment_checker.assessment import Evidence, Interval, Stop
 from alignment_checker.contracts import RevisionRef, RuleStatus
-from alignment_checker.geometry import Approach
+from alignment_checker.geometry import Approach, ReferenceKind
 from alignment_checker.profile_search import LevelLock, search_profiles
 from alignment_checker.provider import AlignmentGeometry
-from alignment_checker.vertical import GradeLine, ParabolicCurve
+from alignment_checker.vertical import GradeLine, ParabolicCurve, ReferenceOffset
 from alignment_checker.vertical_opt import VerticalStop, optimise_vertical
 
 
@@ -72,6 +72,29 @@ def test_smooth_two_variable_search() -> None:
     assert winner.profile.alignment == BASE.profile.alignment
     assert winner.profile.level_model != BASE.profile.level_model
     assert winner.elements[0].grade_slack >= 0
+
+
+def test_mapped_level_revisions() -> None:
+    """Mapped level identities follow changed candidates through independent reassessment."""
+    road = ReferenceOffset(RevisionRef("p", "road-level", "1"), ReferenceKind.FINISHED_SURFACE, "axis", 0.25)
+    baseline = replace(BASE, profile=replace(BASE.profile, reference_offsets=(road,)))
+    search = optimise_vertical(
+        baseline,
+        LIMITS,
+        SCOPE,
+        _smooth,
+        _smooth_evidence,
+        level_shift_bounds_m=(0, 3),
+        grade_change_bounds=(-0.5, 0.5),
+        max_evaluations=200,
+        assessment_budget=3,
+    )
+    assert search.scan is not None
+    assert search.scan.frontier
+    winner = next(row.profile for row in search.candidates if row.profile.level_model == search.scan.frontier[0])
+    mapped = winner.reference_offsets[0]
+    assert mapped.level_model != road.level_model
+    assert replace(mapped, level_model=road.level_model) == road
 
 
 def test_discontinuity_shortlist_is_fresh_and_matches_exhaustive_reference() -> None:
