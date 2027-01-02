@@ -1,0 +1,101 @@
+# Synthetic demonstration only. Replace every limit and approval with project evidence.
+schema = 1
+project = "example-road"
+id = "criteria"
+revision = "1"
+
+# Signed grade is rise/run. The general range is -6% to +8%.
+[[rules]]
+id = "downhill"
+revision = "1"
+asset = "road"
+metric = "profile.grade.minimum"
+unit = "m/m"
+direction = "minimum"
+severity = "hard"
+limit = -0.06
+source = { authority = "client", document = "Synthetic", edition = "1", clause = "G1", derivation = "example", approval = "test-only" }
+
+[[rules]]
+id = "uphill"
+revision = "1"
+asset = "road"
+metric = "profile.grade.maximum"
+unit = "m/m"
+direction = "maximum"
+severity = "hard"
+limit = 0.08
+source = { authority = "client", document = "Synthetic", edition = "1", clause = "G2", derivation = "example", approval = "test-only" }
+
+# A stricter rule at 80 km/h or above from station 100 m up to (excluding) 200 m.
+[[rules]]
+id = "approach"
+revision = "1"
+asset = "road"
+metric = "profile.grade.maximum"
+unit = "m/m"
+direction = "maximum"
+severity = "hard"
+limit = 0.05
+source = { authority = "client", document = "Synthetic", edition = "1", clause = "G3", derivation = "example", approval = "test-only" }
+[rules.when]
+min_chainage_m = 100
+max_chainage_m = 200
+min_design_speed_kmh = 80
+authority = "client"
+
+# One preference point per percentage point above 4%.
+[[rules]]
+id = "preferred"
+revision = "1"
+asset = "road"
+metric = "profile.grade.maximum"
+unit = "m/m"
+direction = "maximum"
+severity = "soft"
+limit = 0.04
+weight = 100
+source = { authority = "client", document = "Synthetic", edition = "1", clause = "G4", derivation = "example", approval = "test-only" }
+
+[[rules]]
+id = "fill"
+revision = "1"
+asset = "road"
+metric = "batter.fill.minimum"
+unit = "H:V"
+direction = "minimum"
+severity = "hard"
+limit = 2
+source = { authority = "client", document = "Synthetic", edition = "1", clause = "B1", derivation = "example", approval = "test-only" }
+[rules.when]
+earthwork = "fill"
+
+[[rules]]
+id = "high-fill"
+revision = "1"
+asset = "road"
+metric = "batter.fill.minimum"
+unit = "H:V"
+direction = "minimum"
+severity = "hard"
+limit = 4
+source = { authority = "client", document = "Synthetic", edition = "1", clause = "B2", derivation = "example", approval = "test-only" }
+[rules.when]
+earthwork = "fill"
+min_height_m = 6
+side = "left"
+geology = "soil"
+zone = "floodplain"
+
+[[rules]]
+id = "cut"
+revision = "1"
+asset = "road"
+metric = "batter.cut.minimum"
+unit = "H:V"
+direction = "minimum"
+severity = "hard"
+limit = 1.5
+source = { authority = "client", document = "Synthetic", edition = "1", clause = "B3", derivation = "example", approval = "test-only" }
+[rules.when]
+earthwork = "cut"
