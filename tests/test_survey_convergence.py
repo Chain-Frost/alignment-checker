@@ -8,6 +8,7 @@ from test_terrain_hierarchy import COARSE, FINE, ref, run
 
 from alignment_checker.contracts import RuleStatus
 from alignment_checker.survey_convergence import compare_surveys
+from alignment_checker.terrain_hierarchy import TerrainAssignment
 
 BASE = replace(run(COARSE), ref=ref("before"))
 PATCH = run(FINE, COARSE)
@@ -51,3 +52,18 @@ def test_oblique(spacing: float) -> None:
     result = compare_surveys(BASE, run(patch, COARSE), POINTS, spacing_m=spacing, seam_limit_m=19, change_limit_m=19)
     assert result.status is RuleStatus.PASS
     assert all(len(row.current) == 2 for row in result.differences if row.xy_m != POINTS[0])
+
+
+def test_shared_oblique() -> None:
+    """Different seam lengths must not discard sources on their common portion."""
+
+    def triangle(x: float, y: float) -> TerrainAssignment:
+        return run(replace(FINE, mask=replace(FINE.mask, geometry=Polygon(((1, 3), (x, 3), (x, y))))), COARSE)
+
+    prior = replace(triangle(3, 4.25), ref=ref("before"))
+    changed = triangle(2.5, 3.9375)
+    result = compare_surveys(prior, changed, POINTS, spacing_m=0.4, seam_limit_m=19, change_limit_m=19)
+    assert result.status is RuleStatus.PASS
+    shared = [r for r in result.differences if 1 < r.xy_m[0] < 2.5 and r.xy_m != POINTS[0]]
+    assert shared
+    assert all(len(r.previous) == len(r.current) == 2 for r in shared)

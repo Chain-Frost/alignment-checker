@@ -50,14 +50,26 @@ def _coordinates(g: BaseGeometry) -> Iterable[XY]:
         raise ValueError("Unsupported seam geometry")
 
 
-def _seams(a: TerrainAssignment, spacing: float) -> dict[XY, set[RevisionRef]]:
-    points: dict[XY, set[RevisionRef]] = {}
+type _Network = dict[XY, set[RevisionRef]]
+
+
+def _seams(a: TerrainAssignment, b: TerrainAssignment, spacing: float, own: _Network, other: _Network) -> None:
     for left, right in combinations(a.areas, 2):
         common = left.region.geometry.boundary.intersection(right.region.geometry.boundary)  # pyright: ignore[reportUnknownMemberType]
-        if not common.is_empty:
-            for x, y in _coordinates(common.segmentize(spacing)):  # pyright: ignore[reportUnknownMemberType]
-                points.setdefault((x, y), set()).update((left.surface.source.ref, right.surface.source.ref))
-    return points
+        if common.is_empty:
+            continue
+        # Split against the opposite assignment before densification. Both
+        # inward polygons of a coincident edge contribute the same subedge.
+        for area in b.areas:
+            part = common.intersection(area.region.geometry)  # pyright: ignore[reportUnknownMemberType]
+            if part.is_empty:
+                continue
+            for xy in _coordinates(part.segmentize(spacing)):  # pyright: ignore[reportUnknownMemberType]
+                own.setdefault(xy, set()).update((left.surface.source.ref, right.surface.source.ref))
+                other.setdefault(xy, set()).add(area.surface.source.ref)
+        if not b.covered:
+            for xy in _coordinates(common.segmentize(spacing)):  # pyright: ignore[reportUnknownMemberType]
+                own.setdefault(xy, set()).update((left.surface.source.ref, right.surface.source.ref))
 
 
 def _incident(a: TerrainAssignment, xy: XY, seams: dict[XY, set[RevisionRef]]) -> tuple[SurfaceSample, ...]:
@@ -114,7 +126,10 @@ def compare_surveys(
         or min(finite_number(seam_limit_m, "seam"), finite_number(change_limit_m, "change")) < 0
     ):
         raise ValueError("Invalid comparison controls")
-    old, new = _seams(previous, spacing_m), _seams(current, spacing_m)
+    old: _Network = {}
+    new: _Network = {}
+    _seams(previous, current, spacing_m, old, new)
+    _seams(current, previous, spacing_m, new, old)
     unresolved = not (previous.covered and current.covered)
     failed = False
     rows: list[SurveyDifference] = []
@@ -122,9 +137,14 @@ def compare_surveys(
         before, after = _incident(previous, xy, old), _incident(current, xy, new)
         a = [s.elevation_m for s in before if s.elevation_m is not None]
         b = [s.elevation_m for s in after if s.elevation_m is not None]
-        seam = max(b) - min(b) if len(b) >= 1 + (xy in new) else None
+        seam = max(b) - min(b) if len(b) >= max(1, len(new.get(xy, ()))) else None
         change = max((abs(x - y) for x, y in product(a, b)), default=None)
-        if len(a) < 1 + (xy in old) or len(b) < 1 + (xy in new) or len(a) != len(before) or len(b) != len(after):
+        if (
+            len(a) < max(1, len(old.get(xy, ())))
+            or len(b) < max(1, len(new.get(xy, ())))
+            or len(a) != len(before)
+            or len(b) != len(after)
+        ):
             unresolved = True
         if (seam is not None and not isfinite(seam)) or (change is not None and not isfinite(change)):
             raise ValueError("Nonfinite elevation discrepancy")

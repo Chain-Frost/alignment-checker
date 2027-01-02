@@ -4,7 +4,7 @@ Use `survey_convergence.compare_surveys` after assigning the same footprint
 twice. Pin source revisions, stage, scenario, approved maximum seam spacing,
 checkpoints and limits. Supply an engineering-scale spacing. The number of
 probes grows with total seam length divided by spacing. Intersection work
-is pairwise in assigned areas. Project orchestration should budget this
+is pairwise in assigned areas with an additional pass over opposing areas for each contact. Project orchestration should budget this
 before submitting large datasets.
 
 The union of both seam networks includes contacts, vertices and subdivided
