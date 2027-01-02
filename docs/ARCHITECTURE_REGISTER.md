@@ -89,3 +89,10 @@ existing G, H and L decisions for hydraulically independent crossings.
 The [gross compound quantities](COMPOUND_QUANTITIES.md) and [bank and compacted
 volumes](STRIPPING.md) illustrate C and F ownership. These controls leave
 the ADR statuses unchanged. Track qualification separately under #14.
+
+## Implementation evidence for section refinement
+
+The [6 km replay](SECTION_REFINEMENT_CONTROL.md) checks A, D, G, H and L
+through preserved ties, re-screened crossings, survey support and independent
+volume controls. [Geological intersection](GEOLOGY.md) and [strip ownership](TRENCH_BALANCE.md)
+exercise C and F within their declared surface limits. No ADR status changes.

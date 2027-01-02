@@ -111,5 +111,15 @@ segments and representative cover and blockage evidence under #105, #13 and #14.
 
 The [compound quantity model](COMPOUND_QUANTITIES.md) measures a separate
 station–offset domain with compatible width transitions. [Material classification](STRIPPING.md)
-requires an approved prism partition. General spatial geology intersection,
-variable batter slopes and disjoint trench deductions remain open under #8.
+requires an approved prism partition. [Geological surfaces](GEOLOGY.md)
+and [trench reconciliation](TRENCH_BALANCE.md) extend #8 to variable layers
+and exclusive fully buried strips. Partially exposed works and variable
+batter slopes need further controls.
+
+## Local design refinement
+
+The [6 km control](SECTION_REFINEMENT_CONTROL.md) combines #11 and #12
+with survey precedence and refreshed drainage under #13 and #105.
+Carry the independent profile windows into the full hydraulic comparison
+only with fresh formation levels and scoped construction evidence.
+Representative and desktop comparisons remain under #14 and #129.
