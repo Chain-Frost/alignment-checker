@@ -2,6 +2,8 @@
 
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
+from fractions import Fraction
+from itertools import pairwise
 from math import fsum, isfinite
 from sys import float_info
 
@@ -25,6 +27,8 @@ from alignment_checker.materials import (
     HaulPlan,
     MaterialAccount,
     MaterialFlow,
+    MaterialRef,
+    MaterialState,
     NodeKind,
     NodeOperation,
     audit_haul_plan,
@@ -36,6 +40,8 @@ _RIGHTS = frozenset((NodeKind.BORROW, NodeKind.DISPOSAL))
 _STOCK = NodeKind.STOCKPILE
 _JUNCTION = NodeKind.JUNCTION
 type _StageNode = tuple[RevisionRef, str]
+type _Commodity = tuple[MaterialRef, MaterialState]
+type _InventoryKey = tuple[RevisionRef, str, _Commodity]
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,8 +125,8 @@ class _Stage:
 @dataclass(slots=True)
 class _Problem:
     model: _Model
-    stages: dict[RevisionRef, _Stage]
-    carry: dict[_StageNode, int]
+    stages: dict[RevisionRef, dict[_Commodity, _Stage]]
+    carry: dict[_InventoryKey, int]
     kinds: dict[str, NodeKind]
 
 
@@ -175,7 +181,7 @@ def _usable_arcs(
     rate_sets: tuple[HaulAllocationRates, ...],
     kinds: dict[str, NodeKind],
     operations: dict[_StageNode, NodeOperation],
-    accounts: dict[_StageNode, MaterialAccount],
+    account_nodes: set[_StageNode],
 ) -> tuple[dict[RevisionRef, list[tuple[HaulArc, float]]], str | None]:
     stages = {stage.revision: stage for stage in template.stages}
     arcs = {(arc.stage, arc.arc_id): arc for arc in graph.arcs if arc.stage in stages}
@@ -212,7 +218,7 @@ def _usable_arcs(
             or rate is None
             or any(op is None or op.access is not RuleStatus.PASS or op.capacity.evidence is None for op in ops)
             or any(node in missing_rights for node in endpoints)
-            or any(kinds[node] is not _JUNCTION and (arc.stage, node) not in accounts for node in endpoints)
+            or any(kinds[node] is not _JUNCTION and (arc.stage, node) not in account_nodes for node in endpoints)
             or (_STOCK in (origin, destination) and stages[arc.stage].order_evidence is None)
         ):
             missing = missing or f"Unresolved movement evidence at {arc.stage.entity_id}/{arc.arc_id}"
@@ -220,91 +226,135 @@ def _usable_arcs(
             usable[arc.stage].append((arc, _cost_per_t(arc.length_m, rate)))
     if len({arc.path_basis for items in usable.values() for arc, _ in items}) > 1:
         raise ValueError("Potential arcs must use one common path basis")
-    return usable, missing
+    return dict(usable), missing
+
+
+def _commodity_key(commodity: _Commodity) -> tuple[str, str, str, MaterialState]:
+    material, state = commodity
+    return material.revision.entity_id, material.revision.revision_id, material.class_id, state
+
+
+def _commodity_accounts(template: HaulPlan) -> dict[_Commodity, dict[_StageNode, MaterialAccount]]:
+    accounts: dict[_Commodity, dict[_StageNode, MaterialAccount]] = defaultdict(dict)
+    for account in template.accounts:
+        accounts[account.material, account.state][account.stage, account.node_id] = account
+    return dict(sorted(accounts.items(), key=lambda item: _commodity_key(item[0])))
+
+
+def _add_stage_balances(
+    model: _Model,
+    phases: _Stage,
+    kinds: dict[str, NodeKind],
+    accounts: dict[str, MaterialAccount],
+    arcs: list[tuple[HaulArc, float]],
+    opening: dict[str, int],
+    closing: dict[str, int],
+) -> None:
+    dispatch, receipt = phases.dispatch, phases.receipt
+    relevant = accounts.keys() | {node for arc, _ in arcs for node in (arc.origin, arc.destination)}
+    for node in sorted(relevant):
+        kind = kinds[node]
+        account = accounts.get(node)
+        fixed = _fixed(account, kind) if account is not None else 0.0
+        if kind in _SOURCES:
+            receipt.origins.append(node)
+            if kind is NodeKind.EXCAVATION:
+                receipt.balance[node] = model.balance.add(-fixed)
+        elif kind in _SINKS:
+            dispatch.destinations.append(node)
+            receipt.destinations.append(node)
+            dispatch.balance[node] = receipt.balance[node] = model.balance.add(fixed)
+        elif kind is _JUNCTION:
+            dispatch.balance[node] = model.balance.add(0.0)
+            receipt.balance[node] = model.balance.add(0.0)
+        else:
+            if account is None:
+                raise ValueError("Missing stockpile account")
+            dispatch.origins.append(node)
+            dispatch.balance[node] = model.balance.add(-float(account.opening_t or 0))
+            receipt.destinations.append(node)
+            receipt.balance[node] = model.balance.add(float(account.closing_t or 0))
+            remaining = model.column()
+            model.balance.use(dispatch.balance[node], remaining, -1)
+            model.balance.use(receipt.balance[node], remaining)
+            if node in opening:
+                model.balance.use(dispatch.balance[node], opening[node])
+            if node in closing:
+                model.balance.use(receipt.balance[node], closing[node], -1)
 
 
 def _build_problem(
     template: HaulPlan,
     kinds: dict[str, NodeKind],
     operations: dict[_StageNode, NodeOperation],
-    accounts: dict[_StageNode, MaterialAccount],
+    accounts: dict[_Commodity, dict[_StageNode, MaterialAccount]],
     usable: dict[RevisionRef, list[tuple[HaulArc, float]]],
     cumulative: dict[str, float],
 ) -> _Problem:
     model = _Model()
-    stages = {stage.revision: _Stage() for stage in template.stages}
-    carry: dict[_StageNode, int] = {}
+    stage_refs = tuple(stage.revision for stage in template.stages)
+    stages = {stage: {commodity: _Stage() for commodity in accounts} for stage in stage_refs}
+    carry: dict[_InventoryKey, int] = {}
     cumulative_rows = {node: model.capacity.add(limit) for node, limit in sorted(cumulative.items())}
-    stage_accounts: dict[RevisionRef, dict[str, MaterialAccount]] = defaultdict(dict)
-    for (stage, node), account in accounts.items():
-        stage_accounts[stage][node] = account
+    stage_accounts: dict[tuple[RevisionRef, _Commodity], dict[str, MaterialAccount]] = defaultdict(dict)
+    for commodity, items in accounts.items():
+        for (stage, node), account in items.items():
+            stage_accounts[stage, commodity][node] = account
     previous: RevisionRef | None = None
-    following = dict(zip(tuple(stages)[:-1], tuple(stages)[1:], strict=True))
-    for stage, phases in stages.items():
-        dispatch, receipt = phases.dispatch, phases.receipt
+    following = dict(pairwise(stage_refs))
+    for stage, phases_by_commodity in stages.items():
+        stage_arcs = usable.get(stage, [])
+        next_stage = following.get(stage)
         node_rows: dict[str, int] = {}
-        relevant = stage_accounts[stage].keys() | {
-            node for arc, _ in usable.get(stage, ()) for node in (arc.origin, arc.destination)
-        }
-        for node in sorted(relevant):
-            kind = kinds[node]
-            account = stage_accounts[stage].get(node)
-            op = operations.get((stage, node))
-            limit = _known_limit(op.capacity if op is not None else None)
-            fixed = _fixed(account, kind) if account is not None else 0.0
-            if kind is not _STOCK and limit is not None:
+        carry_rows: dict[str, int] = {}
+        for node in sorted({node for arc, _ in stage_arcs for node in (arc.origin, arc.destination)}):
+            limit = _known_limit(operations[stage, node].capacity)
+            if kinds[node] is not _STOCK and limit is not None:
                 node_rows[node] = model.capacity.add(limit)
-            if kind in _SOURCES:
-                receipt.origins.append(node)
-                if kind is NodeKind.EXCAVATION:
-                    receipt.balance[node] = model.balance.add(-fixed)
-            elif kind in _SINKS:
-                dispatch.destinations.append(node)
-                receipt.destinations.append(node)
-                row = model.balance.add(fixed)
-                dispatch.balance[node] = receipt.balance[node] = row
-            elif kind is _JUNCTION:
-                dispatch.balance[node] = model.balance.add(0.0)
-                receipt.balance[node] = model.balance.add(0.0)
-            else:
-                if account is None:
-                    raise ValueError("Missing stockpile account")
-                dispatch.origins.append(node)
-                receipt.destinations.append(node)
-                dispatch.balance[node] = model.balance.add(-float(account.opening_t or 0))
-                receipt.balance[node] = model.balance.add(float(account.closing_t or 0))
-                remaining = model.column(limit)
-                model.balance.use(dispatch.balance[node], remaining, -1)
-                model.balance.use(receipt.balance[node], remaining)
+        arc_rows: dict[str, int] = {}
+        for arc, _ in stage_arcs:
+            if (limit := arc.capacity.limit_t) is not None:
+                arc_rows[arc.arc_id] = model.capacity.add(limit)
+        for commodity, phases in phases_by_commodity.items():
+            entries = stage_accounts[stage, commodity]
+            arcs = [
+                (arc, cost)
+                for arc, cost in stage_arcs
+                if all(kinds[node] is _JUNCTION or node in entries for node in (arc.origin, arc.destination))
+            ]
+            opening: dict[str, int] = {}
+            closing: dict[str, int] = {}
+            for node in sorted(entries):
+                if kinds[node] is not _STOCK:
+                    continue
                 if previous is not None:
-                    model.balance.use(dispatch.balance[node], carry[previous, node])
-                if (next_stage := following.get(stage)) is not None:
-                    next_capacity = operations[next_stage, node].capacity
-                    carry[stage, node] = model.column(
-                        _known_limit(op.capacity if op is not None else None, next_capacity)
-                    )
-                    model.balance.use(receipt.balance[node], carry[stage, node], -1)
-        for arc, cost in usable.get(stage, ()):
-            origin, destination = kinds[arc.origin], kinds[arc.destination]
-            cap = arc.capacity.limit_t
-            shared_row = model.capacity.add(cap) if cap is not None else None
-            for phase, eligible in (
-                (dispatch, origin not in _SOURCES and destination is not _STOCK),
-                (receipt, origin is not _STOCK),
-            ):
-                if eligible:
-                    column = model.column(cost=cost)
-                    phase.arcs.append(arc)
-                    phase.columns.append(column)
-                    model.balance.use(phase.balance.get(arc.origin), column, -1)
-                    model.balance.use(phase.balance[arc.destination], column)
-                    model.capacity.use(shared_row, column)
-                    model.capacity.use(node_rows.get(arc.destination), column)
-                    if origin in _SOURCES:
-                        model.capacity.use(node_rows.get(arc.origin), column)
-                        model.capacity.use(cumulative_rows.get(arc.origin), column)
-                    if destination is NodeKind.DISPOSAL:
-                        model.capacity.use(cumulative_rows.get(arc.destination), column)
+                    opening[node] = carry[previous, node, commodity]
+                if next_stage is not None:
+                    limit = _known_limit(operations[stage, node].capacity, operations[next_stage, node].capacity)
+                    if limit is not None and node not in carry_rows:
+                        carry_rows[node] = model.capacity.add(limit)
+                    closing[node] = carry[stage, node, commodity] = model.column()
+                    model.capacity.use(carry_rows.get(node), closing[node])
+            _add_stage_balances(model, phases, kinds, entries, arcs, opening, closing)
+            for arc, cost in arcs:
+                origin, destination = kinds[arc.origin], kinds[arc.destination]
+                for phase, eligible in (
+                    (phases.dispatch, origin not in _SOURCES and destination is not _STOCK),
+                    (phases.receipt, origin is not _STOCK),
+                ):
+                    if eligible:
+                        column = model.column(cost=cost)
+                        phase.arcs.append(arc)
+                        phase.columns.append(column)
+                        model.balance.use(phase.balance.get(arc.origin), column, -1)
+                        model.balance.use(phase.balance[arc.destination], column)
+                        model.capacity.use(arc_rows.get(arc.arc_id), column)
+                        model.capacity.use(node_rows.get(arc.destination), column)
+                        if origin in _SOURCES:
+                            model.capacity.use(node_rows.get(arc.origin), column)
+                            model.capacity.use(cumulative_rows.get(arc.origin), column)
+                        if destination is NodeKind.DISPOSAL:
+                            model.capacity.use(cumulative_rows.get(arc.destination), column)
         previous = stage
     return _Problem(model, stages, carry, kinds)
 
@@ -363,36 +413,72 @@ def _paths(phase: _Phase, loads: list[float]) -> list[tuple[str, str, float, tup
 
 
 def _materialise(template: HaulPlan, problem: _Problem, loads: list[float]) -> HaulPlan:
-    sample = template.accounts[0]
     flows: list[MaterialFlow] = []
-    borrowed: dict[_StageNode, list[float]] = defaultdict(list)
+    borrowed: dict[_InventoryKey, list[float]] = defaultdict(list)
     orders: dict[RevisionRef, list[RevisionRef]] = defaultdict(list)
     previous = dict(zip(problem.stages, (None, *tuple(problem.stages)[:-1]), strict=True))
     for stage, phases in problem.stages.items():
-        for phase in (phases.dispatch, phases.receipt):
-            for origin, destination, amount, path in _paths(phase, loads):
-                event = replace(template.revision, entity_id=f"{template.revision.entity_id}/haul/{len(flows) + 1}")
-                flows.append(
-                    MaterialFlow(stage, event, origin, destination, sample.material, sample.state, amount, path)
-                )
-                if problem.kinds[origin] is NodeKind.BORROW:
-                    borrowed[stage, origin].append(amount)
-                if _STOCK in (problem.kinds[origin], problem.kinds[destination]):
-                    orders[stage].append(event)
+        for phase_name in ("dispatch", "receipt"):
+            for commodity, movement in phases.items():
+                material, state = commodity
+                phase = movement.dispatch if phase_name == "dispatch" else movement.receipt
+                for origin, destination, amount, path in _paths(phase, loads):
+                    event = replace(template.revision, entity_id=f"{template.revision.entity_id}/haul/{len(flows) + 1}")
+                    flows.append(MaterialFlow(stage, event, origin, destination, material, state, amount, path))
+                    if problem.kinds[origin] is NodeKind.BORROW:
+                        borrowed[stage, origin, commodity].append(amount)
+                    if _STOCK in (problem.kinds[origin], problem.kinds[destination]):
+                        orders[stage].append(event)
     accounts: list[MaterialAccount] = []
     for account in template.accounts:
         stage, node = account.stage, account.node_id
+        commodity = account.material, account.state
         if problem.kinds[node] is NodeKind.BORROW:
-            account = replace(account, production_t=fsum(borrowed[stage, node]))
+            account = replace(account, production_t=fsum(borrowed[stage, node, commodity]))
         if problem.kinds[node] is _STOCK:
             prior = previous[stage]
-            opening = account.opening_t if prior is None else loads[problem.carry[prior, node]]
-            column = problem.carry.get((stage, node))
+            opening = account.opening_t if prior is None else loads[problem.carry[prior, node, commodity]]
+            column = problem.carry.get((stage, node, commodity))
             closing = account.closing_t if column is None else loads[column]
             account = replace(account, opening_t=opening, closing_t=closing)
         accounts.append(account)
     stages = tuple(replace(stage, inventory_order=tuple(orders[stage.revision])) for stage in template.stages)
     return replace(template, stages=stages, accounts=tuple(accounts), flows=tuple(flows))
+
+
+def _replay_scope(template: HaulPlan, plan: HaulPlan, kinds: dict[str, NodeKind]) -> bool:
+    if plan.transformations:
+        return False
+    first, last = template.stages[0].revision, template.stages[-1].revision
+    fixed_accounts: list[MaterialAccount] = []
+    for account in plan.accounts:
+        kind = kinds.get(account.node_id)
+        if kind is NodeKind.BORROW:
+            account = replace(account, production_t=0)
+        elif kind is _STOCK:
+            account = replace(
+                account,
+                opening_t=account.opening_t if account.stage == first else 0,
+                closing_t=account.closing_t if account.stage == last else 0,
+            )
+        fixed_accounts.append(account)
+    fixed_stages = tuple(replace(stage, inventory_order=None) for stage in plan.stages)
+    return replace(plan, accounts=tuple(fixed_accounts), stages=fixed_stages, flows=()) == template
+
+
+def _replay_timing(plan: HaulPlan, kinds: dict[str, NodeKind]) -> bool:
+    events = {flow.event: flow for flow in plan.flows}
+    for stage in plan.stages:
+        receiving = False
+        for event in stage.inventory_order or ():
+            flow = events[event]
+            if kinds[flow.destination] is _STOCK:
+                if kinds[flow.origin] is _STOCK:
+                    return False
+                receiving = True
+            elif receiving and kinds[flow.origin] is _STOCK:
+                return False
+    return True
 
 
 def _replay_cost(graph: HaulGraphRevision, audit: HaulAudit, rates: tuple[HaulAllocationRates, ...]) -> float:
@@ -447,6 +533,27 @@ def allocate_staged_haul(
         Separately reported backend and ledger outcomes. An audited cost
         covers variable arc charges within the submitted scope.
     """
+    return _allocate(
+        graph,
+        template,
+        rates,
+        tolerance_t=tolerance_t,
+        tolerance_cost=tolerance_cost,
+        time_limit_s=time_limit_s,
+        shared=False,
+    )
+
+
+def _allocate(
+    graph: HaulGraphRevision,
+    template: HaulPlan,
+    rates: tuple[HaulAllocationRates, ...],
+    *,
+    tolerance_t: float,
+    tolerance_cost: float,
+    time_limit_s: float | None,
+    shared: bool,
+) -> StagedHaulResult:
     tolerance_t = _nonnegative(tolerance_t, "tolerance_t")
     tolerance_cost = _nonnegative(tolerance_cost, "tolerance_cost")
     if time_limit_s is not None and finite_number(time_limit_s, "time_limit_s") <= 0:
@@ -457,7 +564,8 @@ def allocate_staged_haul(
         raise ValueError("A staged allocation template requires stages without flows or transformations")
     if any(stage.inventory_order is not None for stage in template.stages):
         raise ValueError("The template may supply ordering evidence but must leave event orders unset")
-    if len({(account.material, account.state) for account in template.accounts}) > 1:
+    accounts = _commodity_accounts(template)
+    if not shared and len(accounts) > 1:
         raise ValueError("Allocation requires one material revision and state")
     base = StagedHaulResult(AllocationStatus.MISSING_EVIDENCE, template.revision, rates, "")
     stage_refs = {stage.revision for stage in template.stages}
@@ -469,9 +577,9 @@ def allocate_staged_haul(
     if template.coverage is None or not template.accounts or stage_refs != rated_stages:
         return replace(base, message="Missing template coverage, accounts or stage rates")
     kinds = {node.node_id: node.kind for node in graph.nodes}
-    accounts = {(account.stage, account.node_id): account for account in template.accounts}
-    if gap := _validate_accounts(template, kinds, accounts):
-        return replace(base, message=gap)
+    for items in accounts.values():
+        if gap := _validate_accounts(template, kinds, items):
+            return replace(base, message=gap)
     try:
         base = replace(base, fixed_mass=_fixed_mass(template, tolerance_t))
     except OverflowError:
@@ -480,9 +588,12 @@ def allocate_staged_haul(
     operations = {(op.stage, op.node_id): op for op in graph.operations}
     contradiction: str | None = None
     active_disposal: set[str] = set()
-    for (stage, node), account in accounts.items():
+    fixed_by_node: dict[_StageNode, list[MaterialAccount]] = defaultdict(list)
+    for account in template.accounts:
+        fixed_by_node[account.stage, account.node_id].append(account)
+    for (stage, node), entries in fixed_by_node.items():
         kind = kinds[node]
-        fixed = _fixed(account, kind)
+        fixed = sum((Fraction(_fixed(entry, kind)) for entry in entries), Fraction(0))
         if kind is NodeKind.DISPOSAL and fixed > 0:
             active_disposal.add(node)
         op = operations.get((stage, node))
@@ -493,7 +604,9 @@ def allocate_staged_haul(
         ):
             return replace(base, message=f"Unresolved node operation at {stage.entity_id}/{node}")
         elif op is not None and (limit := _known_limit(op.capacity)) is not None:
-            if max(fixed, float(account.opening_t or 0), float(account.closing_t or 0)) > limit:
+            opening = sum((Fraction(entry.opening_t or 0) for entry in entries), Fraction(0))
+            closing = sum((Fraction(entry.closing_t or 0) for entry in entries), Fraction(0))
+            if max(fixed, opening, closing) > limit:
                 contradiction = f"Fixed quantity exceeds stage capacity at {stage.entity_id}/{node}"
     cumulative: dict[str, float] = {}
     for node in graph.nodes:
@@ -502,7 +615,7 @@ def allocate_staged_haul(
             return replace(base, message=f"Unresolved cumulative capacity at {node.node_id}")
         if (limit := _known_limit(cap)) is not None:
             cumulative[node.node_id] = limit
-    usable, gap = _usable_arcs(graph, template, rates, kinds, operations, accounts)
+    usable, gap = _usable_arcs(graph, template, rates, kinds, operations, set(fixed_by_node))
     if gap:
         return replace(base, message=gap)
     if contradiction:
@@ -530,10 +643,19 @@ def allocate_staged_haul(
             raise ValueError("HiGHS supplied invalid loads or objective")
         primal = fsum(x * c for x, c in zip(loads, problem.model.costs, strict=True))
         plan = _materialise(template, problem, loads)
+        if not _replay_scope(template, plan, kinds):
+            return replace(
+                outcome, status=AllocationStatus.AUDIT_REJECTED, message="Plan scope or fixed accounts changed"
+            )
         audit = audit_haul_plan(graph, plan, tolerance_t=tolerance_t)
-        if audit.status is RuleStatus.PASS:
+        if audit.status is RuleStatus.PASS and _replay_timing(plan, kinds):
             cost = _replay_cost(graph, audit, rates)
-            if isfinite(cost) and isfinite(primal) and abs(cost - primal) <= tolerance_cost:
+            if (
+                isfinite(cost)
+                and isfinite(primal)
+                and abs(cost - primal) <= tolerance_cost
+                and abs(cost - objective) <= tolerance_cost
+            ):
                 return replace(
                     outcome,
                     status=AllocationStatus.AUDITED,
