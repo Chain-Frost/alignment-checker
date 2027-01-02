@@ -157,6 +157,8 @@ def test_joint_catalogue() -> None:
                 for c in vertical.candidates
                 if c.profile.level_model == row.candidate
             )
+            assert (y, h) not in seen
+            assert all(item.low == item.high for item in row.values)
             seen[y, h] = row.candidate
             v = L * h * (4 + 2 * h)
             assert [item.low for item in row.values] == [v * (2 + y * y / 18), v]
@@ -164,5 +166,6 @@ def test_joint_catalogue() -> None:
             for rule, ok in zip((LAND, HAUL, RULE.ref), expected, strict=True):
                 assert dict(row.checks)[rule] is (RuleStatus.PASS if ok else RuleStatus.FAIL)
             assert row.status(SCOPE) is (RuleStatus.PASS if all(expected) else RuleStatus.FAIL)
+    assert len(set(seen.values())) == 108
     assert set(seen) == {(y, h) for y in OFFSETS for h in HEIGHTS}
     assert set(run.frontier) == {seen[6, 1.125], seen[9, 1.0], seen[12, 0.875]}
