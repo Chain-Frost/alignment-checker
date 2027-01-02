@@ -9,7 +9,7 @@ from test_crossing_search import FLOW, RATES
 from test_culvert_catalogue import BOX, PIPE
 from test_culvert_geometry import LEVEL, POLICY, ROAD_LEVEL
 from test_hydraulic_screen import BASIS
-from test_survey_daylight import MESH, SCOPE, survey_strip
+from test_survey_daylight import MESH, SCOPE, survey_quad, survey_strip
 
 from alignment_checker.contracts import RuleStatus
 from alignment_checker.crossing_cases import ModelCase, ModelObservation, RequiredCase
@@ -235,3 +235,34 @@ def test_arc_position_is_unsupported() -> None:
         assert unknown.geometry is None
         assert not unknown.options
         assert unknown.issue == "Expected a normal barrel strictly inside a plan tangent"
+
+
+@pytest.mark.parametrize(("extent", "height"), [(8, 2**-53), (6, 2**-52)])
+def test_exact_batter_tip_coverage(extent: int, height: float) -> None:
+    """Resolve a toe on a survey knot and require the full exact batter extent."""
+    scope = _scope("edge", 1)
+    profile = replace(scope.geometry.profile, elements=(GradeLine("flat", 0, 100, 1, 0),))
+    (treatment,) = scope.model.treatments
+    (leg,) = treatment.legs
+    treatment = replace(treatment, width_m=2 + 2**-51, legs=(replace(leg, rise_m=-1),))
+    scope = replace(
+        scope, geometry=replace(scope.geometry, profile=profile), model=replace(scope.model, treatments=(treatment,))
+    )
+    # The exact tip is 6 + 2**-51. At station 50 the triangle diagonal creates
+    # the axis knot. An explicit survey seam at offset 6 tests that the toe
+    # has positive signed-height support just past the knot.
+    faces = survey_quad((0, -extent, height), (100, -extent, height), (100, 6, height), (0, 6, height))
+    if extent > 6:
+        faces += survey_quad((0, 6, height), (100, 6, height), (100, extent, height), (0, extent, height))
+    mesh = replace(MESH, faces=faces)
+    sites = tuple(replace(_site(scope, crossing), mesh=mesh) for crossing in INVENTORY.occurrences)
+    for result in reassess_profile_culverts(BASE, scope, INVENTORY, sites):
+        if extent > 6:
+            assert result.geometry is not None
+            assert result.geometry.inlet.offset_m == 6
+            assert result.geometry.outlet.offset_m == -6
+            assert result.options
+        else:
+            assert result.geometry is None
+            assert not result.options
+            assert result.issue == "Missing survey coverage within the section"

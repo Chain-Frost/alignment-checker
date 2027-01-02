@@ -256,7 +256,7 @@ def _normal_toe(
             break
         if zb >= 0:
             toe = a - za * (b - a) / (zb - za)
-            if not width < toe < tip or (zb == 0 and differences[i + 2][1] <= 0):
+            if not width < toe < tip or (zb == 0 and (i + 2 == len(differences) or differences[i + 2][1] <= 0)):
                 break
             ground_a, ground_b = knots[i][1], knots[i + 1][1]
             return toe, ground_a + (ground_b - ground_a) * (toe - a) / (b - a)
@@ -282,7 +282,10 @@ def _normal_ends(
         raise ValueError("Survey scope, frame or datum mismatch")
     left, right = treatments[Side.LEFT], treatments[Side.RIGHT]
     section = survey_section(
-        mesh, float(station), -(right.width_m + right.legs[0].run_m), left.width_m + left.legs[0].run_m
+        mesh,
+        float(station),
+        -(Fraction(right.width_m) + Fraction(right.legs[0].run_m)),
+        Fraction(left.width_m) + Fraction(left.legs[0].run_m),
     )
     ends: dict[Side, CulvertEnd] = {}
     for side, sign in ((Side.LEFT, 1), (Side.RIGHT, -1)):

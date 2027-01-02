@@ -79,7 +79,7 @@ def _at(left: _Pair, right: _Pair, u: F) -> F:
 
 
 def survey_section(
-    mesh: SurveyMesh, station_m: float, lower_offset_m: float, upper_offset_m: float
+    mesh: SurveyMesh, station_m: float, lower_offset_m: float | F, upper_offset_m: float | F
 ) -> tuple[tuple[F, F], ...]:
     """Return an exact, continuously covered transverse survey section.
 
@@ -100,8 +100,8 @@ def survey_section(
     if type(mesh.faces) is not tuple:
         raise ValueError("Expected immutable survey faces")
     station = F(finite_number(station_m, "station"))
-    lower = F(finite_number(lower_offset_m, "lower offset"))
-    upper = F(finite_number(upper_offset_m, "upper offset"))
+    lower = lower_offset_m if isinstance(lower_offset_m, F) else F(finite_number(lower_offset_m, "lower offset"))
+    upper = upper_offset_m if isinstance(upper_offset_m, F) else F(finite_number(upper_offset_m, "upper offset"))
     if not lower < upper:
         raise ValueError("Expected an increasing section offset interval")
     before: list[tuple[_Pair, _Pair]] = []
