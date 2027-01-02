@@ -3,6 +3,7 @@
 from dataclasses import replace
 
 import pytest
+from shapely import Polygon
 from test_terrain_hierarchy import COARSE, FINE, ref, run
 
 from alignment_checker.contracts import RuleStatus
@@ -40,3 +41,13 @@ def test_gaps() -> None:
         compare_surveys(BASE, BASE, POINTS, spacing_m=1, seam_limit_m=0, change_limit_m=0)
     with pytest.raises(ValueError, match="controls"):
         compare_surveys(BASE, PATCH, (), spacing_m=1, seam_limit_m=0, change_limit_m=0)
+
+
+@pytest.mark.parametrize("spacing", [0.4, 0.33])
+def test_oblique(spacing: float) -> None:
+    """Rounding a generated point off the shared line must retain both inward surfaces."""
+    triangle = Polygon(((1, 3), (3, 3), (3, 4.25)))
+    patch = replace(FINE, mask=replace(FINE.mask, geometry=triangle))
+    result = compare_surveys(BASE, run(patch, COARSE), POINTS, spacing_m=spacing, seam_limit_m=19, change_limit_m=19)
+    assert result.status is RuleStatus.PASS
+    assert all(len(row.current) == 2 for row in result.differences if row.xy_m != POINTS[0])

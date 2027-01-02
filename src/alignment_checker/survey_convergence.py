@@ -11,7 +11,7 @@ from shapely.geometry.base import BaseGeometry
 
 from alignment_checker._validation import finite_number
 from alignment_checker.contracts import RevisionRef, RuleStatus
-from alignment_checker.terrain import XY, SurfaceSample
+from alignment_checker.terrain import XY, RasterQuery, SurfaceSample
 from alignment_checker.terrain_hierarchy import TerrainAssignment
 
 
@@ -50,14 +50,28 @@ def _coordinates(g: BaseGeometry) -> Iterable[XY]:
         raise ValueError("Unsupported seam geometry")
 
 
-def _seams(a: TerrainAssignment, spacing: float) -> set[XY]:
-    points: set[XY] = set()
+def _seams(a: TerrainAssignment, spacing: float) -> dict[XY, set[RevisionRef]]:
+    points: dict[XY, set[RevisionRef]] = {}
     for left, right in combinations(a.areas, 2):
         common = left.region.geometry.boundary.intersection(right.region.geometry.boundary)  # pyright: ignore[reportUnknownMemberType]
         if not common.is_empty:
             for x, y in _coordinates(common.segmentize(spacing)):  # pyright: ignore[reportUnknownMemberType]
-                points.add((float(x), float(y)))
+                points.setdefault((x, y), set()).update((left.surface.source.ref, right.surface.source.ref))
     return points
+
+
+def _incident(a: TerrainAssignment, xy: XY, seams: dict[XY, set[RevisionRef]]) -> tuple[SurfaceSample, ...]:
+    # Preserve topological incidence through rounding of oblique subdivisions.
+    if xy not in seams:
+        return a.samples(xy)
+    point = Point(xy)
+    return tuple(
+        area.surface.sample(
+            RasterQuery(area.surface.source.ref, a.footprint.frame, xy, a.scenario, a.stage, a.maximum_resolution_m)
+        )
+        for area in a.areas
+        if area.surface.source.ref in seams[xy] or area.region.geometry.covers(point)
+    )
 
 
 def compare_surveys(
@@ -104,8 +118,8 @@ def compare_surveys(
     unresolved = not (previous.covered and current.covered)
     failed = False
     rows: list[SurveyDifference] = []
-    for xy in sorted(old | new | set(controls)):
-        before, after = previous.samples(xy), current.samples(xy)
+    for xy in sorted(old.keys() | new.keys() | set(controls)):
+        before, after = _incident(previous, xy, old), _incident(current, xy, new)
         a = [s.elevation_m for s in before if s.elevation_m is not None]
         b = [s.elevation_m for s in after if s.elevation_m is not None]
         seam = max(b) - min(b) if len(b) >= 1 + (xy in new) else None
