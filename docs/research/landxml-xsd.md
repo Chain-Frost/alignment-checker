@@ -58,9 +58,11 @@ python -m examples.replay_landxml_xsd --schema /path/to/LandXML-1.2.xsd
 The replay verifies the schema hash and the ordered manifest of all eight
 control identities and expected validity flags before loading lxml. It returns
 success only when all eight XSD outcomes and diagnostic types meet expectations
-and the level export hash matches the Gate D record. An unverifiable schema
-or incomplete or changed manifest exits before producing a receipt. The
-receipt includes expected and observed libxml2 diagnostic types. Replaying on
+and each of the five accepted documents matches the archived SHA-256 for its
+control name. A schema-valid substitution leaves a failed receipt with the
+expected and observed hashes. An unverifiable schema or a changed manifest
+exits before producing a receipt. Version 3 receipts identify the archived
+revision and include expected and observed libxml2 diagnostic types. Replaying on
 a different platform or library build requires retaining its own receipt and
 reporting any hash or validation discrepancies.
 

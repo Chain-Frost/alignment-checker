@@ -26,7 +26,14 @@ from examples.native_control import control
 
 SCHEMA_URL = "http://www.landxml.org/schema/LandXML-1.2/LandXML-1.2.xsd"
 SCHEMA_SHA256 = "f4f732341970a923943f94592a3fde0838534515d564a699761e85420fad4d77"
-HISTORICAL_LEVEL_SHA256 = "4837518c771524c238c1946a216a85f71a3540e992d10b0f134720021135bb5d"
+HISTORICAL_CONTROL_REVISION = "9ad6b875089ae12117c13918d6eb06cf93601e61"
+HISTORICAL_CONTROL_SHA256 = {
+    "branch-collision-source": "e22a6ba31e7c7fcc78192ad55b544d8e1076f9fc5f975f411d8b951a5c3af8ca",
+    "station-edit-export": "9a31fcb9e9a6d813e74bc989fbd140f0e0da15c0c4a3d031e8772b00a7c28bd5",
+    "arc-parabola-export": "0aaa3a02d550a5cd30cbfc29daf57e8f95c7ad6bb52945a847d1ae2980dced4f",
+    "clothoid-export": "d11deddb149ed85f859d4424f5fe72f4578a44ceb731e3164a2653aa90108e40",
+    "level-native-control-export": "4837518c771524c238c1946a216a85f71a3540e992d10b0f134720021135bb5d",
+}
 
 _SOURCE = Path(__file__).resolve().parents[1] / "tests" / "data" / "interchange" / "branch-collision.xml"
 _TOLERANCE = ExchangeTolerance(1e-9, 1e-12, 1e-12)
@@ -64,11 +71,16 @@ class Observation:
     observed_valid: bool
     expected_error_types: tuple[str, ...]
     error_types: tuple[str, ...]
+    expected_sha256: str | None = None
 
     @property
     def matches_expectation(self) -> bool:
-        """Require both the expected validity and the expected diagnostic types."""
-        return self.observed_valid == self.expected_valid and self.error_types == self.expected_error_types
+        """Require archived bytes for positives and the expected XSD outcome for every case."""
+        return (
+            self.observed_valid == self.expected_valid
+            and self.error_types == self.expected_error_types
+            and (not self.expected_valid or self.sha256 == self.expected_sha256)
+        )
 
 
 class _ErrorEntry(Protocol):
@@ -221,13 +233,12 @@ def _replay(schema_path: Path) -> tuple[dict[str, object], bool]:
                 observed_valid,
                 _EXPECTED_ERRORS[case.name],
                 tuple(error.type_name for error in schema.error_log),
+                HISTORICAL_CONTROL_SHA256.get(case.name),
             )
         )
-    level_digest = next(result.sha256 for result in observations if result.name == "level-native-control-export")
-    level_matches = level_digest == HISTORICAL_LEVEL_SHA256
-    passed = level_matches and all(result.matches_expectation for result in observations)
+    passed = all(result.matches_expectation for result in observations)
     receipt: dict[str, object] = {
-        "receipt_version": 2,
+        "receipt_version": 3,
         "schema_url": SCHEMA_URL,
         "schema_sha256": digest,
         "schema_bytes": len(schema_bytes),
@@ -242,8 +253,7 @@ def _replay(schema_path: Path) -> tuple[dict[str, object], bool]:
             "lxml": version("lxml"),
             "libxml2": ".".join(map(str, etree.LIBXML_VERSION)),
         },
-        "historical_level_sha256": HISTORICAL_LEVEL_SHA256,
-        "historical_level_hash_matches": level_matches,
+        "historical_control_revision": HISTORICAL_CONTROL_REVISION,
         "passed": passed,
         "controls": [asdict(result) for result in observations],
     }
