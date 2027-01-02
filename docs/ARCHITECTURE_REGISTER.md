@@ -81,3 +81,11 @@ location and rule status types. ADR 0012 supersedes research note 0007.
 Use the [verification matrix](adr/0006-verification-controls.md) to trace each
 ARC to an implementation issue and the evidence still required. A reviewed
 example does not establish a qualified calculation.
+
+## Implementation evidence for multi-site screening
+
+The [integrated drainage control](INTEGRATED_DRAINAGE.md) exercises the
+existing G, H and L decisions for hydraulically independent crossings.
+The [gross compound quantities](COMPOUND_QUANTITIES.md) and [bank and compacted
+volumes](STRIPPING.md) illustrate C and F ownership. These controls leave
+the ADR statuses unchanged. Track qualification separately under #14.

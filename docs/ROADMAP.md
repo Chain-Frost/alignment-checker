@@ -102,8 +102,14 @@ The [long corridor control](SCALE_CORRIDOR.md) under #14 measures end-area bias 
 [Design flows](DESIGN_FLOWS.md), [geometry](CULVERT_GEOMETRY.md),
 [stock and costs](CULVERT_CATALOGUE.md) and [event checks](CROSSING_CASES.md)
 feed the [finite road grade comparison](CROSSING_SEARCH.md).
-The [curved quantity model](CURVED_QUANTITIES.md) also supports abrupt
-treatment changes. The joint search remains restricted to a tangent.
-Extend it to multiple sites only with unambiguous cost ownership and
-routing across the whole alignment. Resolve coupled backwater and
-representative cover and blockage evidence under #105 and #14.
+[Reviewed catchment routing](BASINS.md) supplies upstream evidence.
+[Multiple independent streams](CORRIDOR_CROSSINGS.md) can share a tangent
+road with a common grade and one bulk charge. [External cover](BARREL_WORKS.md)
+can change the preferred grade when [all options are reassessed](INTEGRATED_DRAINAGE.md).
+Resolve coupled backwater, changing drainage divides, independent grade
+segments and representative cover and blockage evidence under #105, #13 and #14.
+
+The [compound quantity model](COMPOUND_QUANTITIES.md) measures a separate
+station–offset domain with compatible width transitions. [Material classification](STRIPPING.md)
+requires an approved prism partition. General spatial geology intersection,
+variable batter slopes and disjoint trench deductions remain open under #8.

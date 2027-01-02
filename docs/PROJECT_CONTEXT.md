@@ -36,3 +36,9 @@ resolved crossing inventory, required event matrix and approved flow
 evidence with the project. Missing model review, quantity or rate
 coverage cannot establish a complete optimum. [Curved earthworks](CURVED_QUANTITIES.md)
 uses a station-offset survey model and separate treatment seams.
+
+For multiple streams, reproduce [the external cover example](INTEGRATED_DRAINAGE.md).
+Pin the complete grade and installation product with the independence approval.
+Reassess all combinations when adding constraints. The [compound model](COMPOUND_QUANTITIES.md)
+and [stripping balance](STRIPPING.md) have separate input domains. Neither
+automatically changes the tangent search quantities or its installed rates.
