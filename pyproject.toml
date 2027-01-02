@@ -20,7 +20,11 @@ classifiers = [
 
 [project.optional-dependencies]
 gis = ["numpy>=2.4", "shapely>=2.1"]
+review = ["numpy>=2.4", "shapely>=2.1", "matplotlib>=3.10"]
+mcp = ["numpy>=2.4", "shapely>=2.1", "mcp>=2.4,<3"]
 dev = [
+    "matplotlib>=3.10",
+    "mcp>=2.4,<3",
     "ryan-crossings",
     "ryan-culverts",
     "numpy>=2.4",
