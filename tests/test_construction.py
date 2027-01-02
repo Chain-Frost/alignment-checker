@@ -97,3 +97,10 @@ def test_stale_distance() -> None:
     changed = replace(GRAPH, arcs=(replace(GRAPH.arcs[0], length_m=2400),))
     with pytest.raises(ValueError, match="Stale"):
         construction_plan(BASIS, BASIS.takeoff, VOLUMES, changed, PLAN, tolerance_t=0)
+
+
+def test_zero_cannot_cover_positive_demand() -> None:
+    """The replay tolerance cannot approve an absent deposit."""
+    zero = (Volume(KEY, 0),)
+    with pytest.raises(ValueError, match="positive placement"):
+        construction_plan(replace(BASIS, exclusive=zero), BASIS.takeoff, zero, GRAPH, PLAN, tolerance_t=12)

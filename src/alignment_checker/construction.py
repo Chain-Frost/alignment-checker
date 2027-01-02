@@ -137,6 +137,8 @@ def construction_plan(
             or rule.material.revision != q.item
         ):
             raise ValueError("Placement identity, state or units differ")
+        if finite_number(data[q], "placement volume") <= 0:
+            raise ValueError("Expected positive placement volume")
         measure = MaterialMeasure(rule.material, rule.state, takeoff, volume_m3=data[q])
         mass = measure_dry_mass(measure, rule)
         expected = demand.pop((key.stage, d.destination, rule.material, d.transported), None)
