@@ -31,10 +31,10 @@ class HydraulicSite:
 
 @dataclass(frozen=True, slots=True)
 class HydraulicInventory:
-    """Independent occurrence and event manifest paired with candidate inputs."""
+    """Approved occurrence, ordered design flows and mandatory checks paired with candidate inputs."""
 
     basis: RevisionRef
-    required: tuple[tuple[CrossingKey, tuple[tuple[RevisionRef, RevisionRef], ...]], ...]
+    required: tuple[tuple[CrossingKey, tuple[DesignFlow, ...]], ...]
     sites: tuple[HydraulicSite, ...]
 
 
@@ -83,7 +83,7 @@ def _screen(geometry: AlignmentGeometry, inventory: HydraulicInventory | None, b
         other = profile.evaluate(site.station_m, Approach.FROM_LOWER_S).elevation_m
         if z != other or dict(levels.levels_m).get("subgrade") != z:
             raise ValueError("Inconsistent crossing subgrade")
-        if not events or len(set(events)) != len(events) or set(events) != {(f.event, f.case) for f in site.flows}:
+        if not events or events != site.flows:
             raise ValueError("Incomplete hydraulic event inventory")
         rows = screen_culverts(levels, site.flows, site.options)
         outcomes.append(rows)

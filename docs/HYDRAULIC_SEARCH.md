@@ -6,7 +6,9 @@ with the Python 3.14 development extras. All values below belong to synthetic co
 ## OPT-06 and VER-04 (#13, #14, #105)
 
 For each local plan and profile, supply the occurrence and event manifest
-from a reviewed drainage resolver. Bind current formation, levels, approved
+from a reviewed drainage resolver. Independently supply each expected
+ordered DesignFlow with its mandatory criteria, discharge and boundary
+evidence. Any mismatch invalidates the candidate input. Bind current formation, levels, approved
 cases, tailwater and catalogue to each occurrence. The search verifies the
 interior subgrade station and runs ryan-culverts on the current levels.
 Project order selects the first passing installation at each site. The

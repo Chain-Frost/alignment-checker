@@ -52,7 +52,7 @@ def _resolve(g: AlignmentGeometry) -> HydraulicInventory:
     flow = DesignFlow(key, _ref("base"), _ref("event"), _ref("flow"), 1, _ref("boundary"), 9.9, "local Z", (rule,))
     options = tuple(replace(p, ref=_ref(p.ref.entity_id), crossing=key, generated_for=levels) for p in PIPES)
     site = HydraulicSite(s, levels, (flow,), options)
-    return HydraulicInventory(fixture.SCOPE.basis, ((key, ((flow.event, flow.case),)),), (site,))
+    return HydraulicInventory(fixture.SCOPE.basis, ((key, (flow,)),), (site,))
 
 
 def _value(g: AlignmentGeometry, choices: tuple[OptionAssessment, ...]) -> Evidence:
@@ -114,7 +114,7 @@ def test_unknown() -> None:
     assert all(t.status is RuleStatus.UNVERIFIED for t in result.trials)
 
 
-@pytest.mark.parametrize("defect", ["level", "event", "site", "basis"])
+@pytest.mark.parametrize("defect", ["level", "event", "site", "basis", "flow", "boundary", "rules"])
 def test_stale_inventory(defect: str) -> None:
     """Reject lost events, duplicate occurrences and stale physical levels."""
 
@@ -127,6 +127,14 @@ def test_stale_inventory(defect: str) -> None:
             return replace(original, sites=(site, site))
         if defect == "event":
             return replace(original, sites=(replace(site, flows=()),))
+        if defect in ("flow", "boundary", "rules"):
+            (flow,) = site.flows
+            changed = {
+                "flow": replace(flow, discharge_m3_s=0.5),
+                "boundary": replace(flow, tailwater_source=_ref("obsolete")),
+                "rules": replace(flow, requirements=(replace(flow.requirements[0], limit=0),)),
+            }
+            return replace(original, sites=(replace(site, flows=(changed[defect],)),))
         levels = replace(site.levels, levels_m=(("subgrade", 999),))
         return replace(original, sites=(replace(site, levels=levels),))
 
