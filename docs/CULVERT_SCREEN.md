@@ -66,3 +66,15 @@ debris, erosion, independent relief paths, upstream storage and overtopping
 separately. Use a coupled model where necessary. No automatic conversion to
 reviewed [peak evidence](HYDRAULIC_SCREEN.md) or cost ranking is authorised
 by this screen. Keep #14 open for representative and native checks.
+
+For example, assign the three options fictitious installed costs of
+AUD 1,000, 2,000 and 3,000. Filtering for passes before comparing price
+selects the 1200 mm option in the first case and the 1500 mm option
+in the second. The cheapest option fails in both cases.
+
+The fixture uses the solver's square-edge headwall inlet selection.
+Check the actual inlet coefficient selection in the barrel results.
+A case name alone does not model physical blockage. The example uses
+unobstructed barrels. Supply separately justified effective geometry
+within solver applicability or seek a separate hydraulic assessment.
+Do not reduce the design discharge to simulate obstruction.

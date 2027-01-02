@@ -49,6 +49,8 @@ def test_catalogue() -> None:
     """Compare direct solver reference RLs rounded to the nearest millimetre."""
     results = screen_culverts(SITE, (FLOW, HIGH), OPTIONS)
     assert [row.status for row in results] == [RuleStatus.FAIL, RuleStatus.PASS, RuleStatus.PASS]
+    costs = (1000, 2000, 3000)
+    assert min(cost for cost, row in zip(costs, results, strict=True) if row.status is RuleStatus.PASS) == 2000
     for row, expected in zip(results, ((10.925, 11.887), (10.767, 11.210), (10.693, 11.042)), strict=True):
         for event, rl in zip(row.events, expected, strict=True):
             assert event.result is not None
@@ -62,6 +64,7 @@ def test_catalogue() -> None:
     high = replace(HIGH, requirements=(EDGE, harder))
     results = screen_culverts(SITE, (FLOW, high), OPTIONS)
     assert [r.status for r in results] == [RuleStatus.FAIL, RuleStatus.FAIL, RuleStatus.PASS]
+    assert min(cost for cost, row in zip(costs, results, strict=True) if row.status is RuleStatus.PASS) == 3000
 
 
 def test_equality_and_tailwater() -> None:
