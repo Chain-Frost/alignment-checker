@@ -1,7 +1,7 @@
 """Allocate independently scoped geological material classes and price audited events."""
 
 from collections import defaultdict
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import StrEnum
 from math import fsum
@@ -54,6 +54,19 @@ class GeologicalHaulClass:
 
 
 @dataclass(frozen=True, slots=True)
+class _PricingEvidence:
+    """Pin the exact physical inputs and plan accepted for pricing."""
+
+    balance: GeologicalBalance
+    graph: HaulGraphRevision
+    classes: tuple[GeologicalHaulClass, ...]
+    conversions: tuple[ConversionRule, ...]
+    rates: HaulAllocationRates
+    plan: HaulPlan
+    tolerance_t: float
+
+
+@dataclass(frozen=True, slots=True)
 class GeologicalHaulResult:
     """Source evidence, solver outcomes and aggregate physical replay."""
 
@@ -66,6 +79,29 @@ class GeologicalHaulResult:
     allocations: tuple[StagedHaulResult, ...] = ()
     plan: HaulPlan | None = None
     audit: HaulAudit | None = None
+    _pricing_evidence: _PricingEvidence | None = field(default=None, repr=False)
+
+    def verify_for_pricing(self) -> tuple[HaulPlan, HaulAudit]:
+        """Require exact pricing inputs and independently replay physical evidence."""
+        plan, audit = self.plan, self.audit
+        if (
+            self.status is not AllocationStatus.AUDITED
+            or plan is None
+            or audit is None
+            or audit.status is not RuleStatus.PASS
+        ):
+            raise ValueError("Pricing requires an audited geological haul plan")
+        evidence = self._pricing_evidence
+        if (
+            evidence is None
+            or (audit.plan, audit.graph, audit.scenario) != (plan.revision, plan.graph, plan.scenario)
+            or (self.balance, self.classes, self.conversions, self.rates, plan)
+            != (evidence.balance, evidence.classes, evidence.conversions, evidence.rates, evidence.plan)
+        ):
+            raise ValueError("Pricing requires the exact audited geological inputs and haul plan")
+        if audit != audit_haul_plan(evidence.graph, plan, tolerance_t=evidence.tolerance_t):
+            raise ValueError("Pricing requires audit evidence matching the physical replay")
+        return plan, audit
 
 
 def _validate_volumes(balance: GeologicalBalance) -> None:
@@ -273,6 +309,11 @@ def allocate_geological_haul(
     )
     audit = audit_haul_plan(graph, plan, tolerance_t=tolerance_t)
     status = AllocationStatus.AUDITED if audit.status is RuleStatus.PASS else AllocationStatus.AUDIT_REJECTED
+    pricing_evidence = (
+        _PricingEvidence(balance, graph, classes, conversions, rates, plan, tolerance_t)
+        if status is AllocationStatus.AUDITED
+        else None
+    )
     return replace(
         outcome,
         status=status,
@@ -280,6 +321,7 @@ def allocate_geological_haul(
         allocations=tuple(candidates),
         plan=plan,
         audit=audit,
+        _pricing_evidence=pricing_evidence,
     )
 
 
@@ -315,14 +357,7 @@ def geological_haul_price_plan(
     The caller selects applicable cost scopes and supplies the rate book to
     pricing.price_plan. The arc rates used in allocation remain separate.
     """
-    plan, audit = result.plan, result.audit
-    if (
-        result.status is not AllocationStatus.AUDITED
-        or plan is None
-        or audit is None
-        or audit.status is not RuleStatus.PASS
-    ):
-        raise ValueError("Pricing requires an audited geological haul plan")
+    plan, audit = result.verify_for_pricing()
     if not charges or len({(charge.kind, charge.ledger) for charge in charges}) != len(charges):
         raise ValueError("Declare distinct applicable quantity kinds per ledger")
     stage = plan.stages[0].revision

@@ -38,7 +38,10 @@ stockpiling require a separate assessment.
 
 Pass the result to `geological_haul_price_plan` with the owner, pricing
 scope evidence, governing haul rule and each required
-`GeologicalChargeScope`. Choose excavation in bank m³, placement in
+`GeologicalChargeScope`. Pricing checks the original geological inputs and
+full plan, then independently replays the audit on the original graph.
+Changes to the volumes, plan identities, event ledger or audited quantities
+require a newly assessed result. Choose excavation in bank m³, placement in
 compacted m³, borrow in bank dry t, spoil in loose dry t or haul in dry
 t·km. Supply a [rate book](PRICING.md) with an exact match on stage, ledger,
 material, state and scope. The caller owns the list of required charges

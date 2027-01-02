@@ -244,3 +244,76 @@ def test_partitions_reject_shared_capacity() -> None:
     classes = (_CLASSES[0], replace(_CLASSES[1], arc_ids=("soil-cut", "clay-cut")), _CLASSES[2])
     with pytest.raises(ValueError, match="disjoint nodes"):
         _solve(classes=classes)
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["revision", "graph", "scenario", "accounts", "flows", "transformations"],
+)
+def test_stale_audit_cannot_price_changed_plan(field: str) -> None:
+    """Reject changed identities and content under an otherwise passing audit."""
+    result = _solve()
+    plan = result.plan
+    assert plan is not None
+    mutations = {
+        "revision": replace(plan, revision=ref("different plan")),
+        "graph": replace(plan, graph=ref("different graph")),
+        "scenario": replace(plan, scenario=ref("different scenario")),
+        "accounts": replace(plan, accounts=()),
+        "flows": replace(plan, flows=plan.flows[1:]),
+        "transformations": replace(plan, transformations=plan.transformations[1:]),
+    }
+    with pytest.raises(ValueError, match="exact audited geological inputs and haul plan"):
+        geological_haul_price_plan(
+            replace(result, plan=mutations[field]),
+            owner=ref("earthworks"),
+            scope_evidence=_EVIDENCE,
+            haul_rule=ref("haul"),
+            charges=(GeologicalChargeScope(GeologicalChargeKind.HAUL, "haul", Ledger.CAPEX),),
+        )
+
+
+@pytest.mark.parametrize("change", ["design revision", "reconciled volume"])
+def test_stale_audit_cannot_price_changed_geology(change: str) -> None:
+    """Pin both measurement identity and volume, even when totals reconcile."""
+    result = _solve()
+    balance = result.balance
+    if change == "design revision":
+        revised = replace(balance, design=ref("different formation"))
+    else:
+        index = len(balance.removals)
+        fill = balance.measures[index]
+        assert fill.volume_m3 is not None
+        revised = replace(
+            balance,
+            gross=replace(balance.gross, fill_m3=balance.gross.fill_m3 + 100),
+            measures=(
+                *balance.measures[:index],
+                replace(fill, volume_m3=fill.volume_m3 + 100),
+                *balance.measures[index + 1 :],
+            ),
+        )
+    with pytest.raises(ValueError, match="exact audited geological inputs and haul plan"):
+        geological_haul_price_plan(
+            replace(result, balance=revised),
+            owner=ref("earthworks"),
+            scope_evidence=_EVIDENCE,
+            haul_rule=ref("haul"),
+            charges=(GeologicalChargeScope(GeologicalChargeKind.PLACEMENT, "placement", Ledger.CAPEX),),
+        )
+
+
+def test_changed_audit_haul_distance_cannot_price() -> None:
+    """Replay measurements independently before accepting an audited leg."""
+    result = _solve()
+    audit = result.audit
+    assert audit is not None
+    altered = replace(audit, legs=(replace(audit.legs[0], dry_t_km=0), *audit.legs[1:]))
+    with pytest.raises(ValueError, match="audit evidence matching the physical replay"):
+        geological_haul_price_plan(
+            replace(result, audit=altered),
+            owner=ref("earthworks"),
+            scope_evidence=_EVIDENCE,
+            haul_rule=ref("haul"),
+            charges=(GeologicalChargeScope(GeologicalChargeKind.HAUL, "haul", Ledger.CAPEX),),
+        )
