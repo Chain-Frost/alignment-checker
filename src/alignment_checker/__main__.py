@@ -1,4 +1,4 @@
-"""Stateless standard-stream interface to the profile evaluator."""
+"""Stateless standard-stream interface for profiles and screening studies."""
 
 import sys
 
@@ -9,7 +9,25 @@ def main() -> int:
     """Read one bounded request and deliver exactly one JSON record."""
     args = sys.argv[1:]
     report: dict[str, object]
-    if args == ["schema", "--operation", "profile"]:
+    if args and args[0] == "study":
+        if len(args) not in (4, 5):
+            report = {"schema_version": 1, "state": "failed", "code": "INVALID_COMMAND"}
+        else:
+            try:
+                from alignment_checker.study_io import STUDY_BYTES, study_report
+
+                report = study_report(
+                    sys.stdin.buffer.read(STUDY_BYTES + 1),
+                    operation=args[1],
+                    engine=args[2],
+                    expected_sha256=args[3],
+                    result_sha256=args[4] if len(args) == 5 else None,
+                )
+            except ImportError:
+                report = {"schema_version": 1, "state": "failed", "code": "MISSING_STUDY_DEPENDENCIES"}
+            except OSError:
+                report = {"schema_version": 1, "state": "failed", "code": "INPUT_IO"}
+    elif args == ["schema", "--operation", "profile"]:
         report = profile_schema()
     elif args in (["plan"], ["sample"], ["run", "--dry-run"]):
         try:
