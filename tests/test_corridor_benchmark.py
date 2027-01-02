@@ -50,13 +50,13 @@ SITES = tuple(
 )
 
 
-def run(sites: tuple[Site, ...] = SITES, budget: int = 20) -> CorridorSearch:
+def run(sites: tuple[Site, ...] = SITES, budget: int = 20, approved: tuple[Site, ...] | None = None) -> CorridorSearch:
     """Evaluate the full independently registered pair of streams."""
     return search_corridor(
         sites,
         inventory=INVENTORY,
         ref=ref("corridor"),
-        independence=Independence(ref("independent"), ref("corridor"), tuple(s.study.ref for s in SITES)),
+        independence=Independence(ref("independent"), ref("corridor"), sites if approved is None else approved),
         max_trials=budget,
     )
 
@@ -119,7 +119,7 @@ def test_invalid_joins() -> None:
         search_crossings(a.study, a.choices)
 
     with pytest.raises(ValueError, match="Stale"):
-        run((a, replace(b, study=replace(b.study, ref=ref("changed")))))
+        run((a, replace(b, study=replace(b.study, ref=ref("changed")))), approved=SITES)
     with pytest.raises(ValueError, match="stock"):
         run((a, replace(b, study=replace(b.study, items=(replace(b.study.items[0], count=3),)))))
     with pytest.raises(ValueError, match="rule"):
@@ -132,3 +132,8 @@ def test_invalid_joins() -> None:
                 ),
             )
         )
+
+    with pytest.raises(ValueError, match="Stale"):
+        run(tuple(replace(site, choices=site.choices[1:]) for site in SITES), approved=SITES)
+    with pytest.raises(ValueError, match="Stale"):
+        run((a, replace(b, study=replace(b.study, flows=()))), approved=SITES)

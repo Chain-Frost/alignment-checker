@@ -37,7 +37,7 @@ class Independence:
 
     review: RevisionRef
     corridor: RevisionRef
-    sites: tuple[RevisionRef, ...]
+    sites: tuple[Site, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,7 +78,7 @@ def _validate(
         raise ValueError("Repeated reach or coincident crossing requires joint modelling")
     first = sites[0].study
     pins = tuple(s.study.ref for s in sites)
-    if type(independence) is not Independence or independence.corridor != ref or independence.sites != pins:
+    if type(independence) is not Independence or independence.corridor != ref or independence.sites != sites:
         raise ValueError("Stale independence review")
     refs = (ref, independence.review, *pins)
     if any(type(r) is not RevisionRef or r.project_id != inventory.alignment.project_id for r in refs) or len(
