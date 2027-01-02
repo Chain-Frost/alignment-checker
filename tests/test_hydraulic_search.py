@@ -130,5 +130,5 @@ def test_stale_inventory(defect: str) -> None:
         levels = replace(site.levels, levels_m=(("subgrade", 999),))
         return replace(original, sites=(replace(site, levels=levels),))
 
-    with pytest.raises(ValueError, match="subgrade|event inventory|duplicate|comparison basis"):
+    with pytest.raises(ValueError, match=r"subgrade|event inventory|duplicate|comparison basis"):
         _search(fixture.OPTIONS, stale)
