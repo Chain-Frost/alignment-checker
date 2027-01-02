@@ -2,9 +2,121 @@
 
 Issue #3 implements the inclusive comparison family of [ADR 0003](adr/0003-rule-contract.md).
 An engineer supplies the complete versioned DesignBasis and validates approvals
-against the project authority register. The Python constructor is the ingestion
-boundary. Identifiers link to external evidence and do not authenticate signatures.
+against the project authority register. The TOML loader and Python constructors
+use the same validation. Identifiers link to external evidence and do not authenticate signatures.
 The source edition includes applicable amendments. No standards ship with the package.
+
+## Edit a project file
+
+Copy [criteria.toml](../examples/criteria.toml) and edit it in a text editor.
+The example is synthetic. Replace the limits, source records and approvals
+before project use. Keep the UTF-8 file under version control. Change the
+basis revision when any rule, selector, weight, approval or departure changes.
+Also revise each changed rule and review departures targeting earlier revisions.
+
+Run this single command from the repository root after installation. It works
+in PowerShell and Bash without writing a Python script.
+
+```text
+python -m alignment_checker.criteria_check examples/criteria.toml --subject axis --subject-revision 1 --scenario demo --scenario-revision 1 --asset road --stage concept --case normal --as-of 2027-01-01 --chainage-m 120 --design-speed-kmh 80 --height-m 6 --earthwork fill --side left --geology soil --zone floodplain --authority client --require-metric profile.grade.maximum --require-metric batter.fill.minimum
+```
+
+The JSON output gives the applicable rules, source approvals, weights,
+departures and intersected hard bounds. A null endpoint is open. This command
+resolves one context without evaluating a design. Exit code 2 means invalid
+arguments or criteria and 3 means file access failed.
+
+| Change to the example request | Signed grade range | Minimum fill H:V |
+| --- | --- | --- |
+| As written | −6% to +5% | 4 |
+| Change station to 200 m | −6% to +8% | 4 |
+| Change side to right | −6% to +5% | 2 |
+| Change height to 5 m | −6% to +5% | 2 |
+
+### Rules and conditions
+
+Set integer `schema = 1` and string `project`, `id` and `revision`. Each
+`[[rules]]` record has its own ID, revision, asset, metric, unit, direction
+(`minimum` or `maximum`), numeric limit, severity and source. A source requires
+authority, document, edition, clause and derivation. Governing rules require
+an approval identifier. Use `hard` for a mandatory bound, `soft` with a
+positive weight for a preference, or `soft` without a weight for an advisory.
+Use canonical units throughout. Enter 5% as 0.05 in m/m and 4H:1V as 4 in H:V.
+Unknown keys are errors. Do not put executable expressions in the file.
+
+Omit `[rules.when]` for a rule applying to the whole asset. Otherwise all
+conditions in that table must match. Every matching rule applies independently.
+File order never overrides a mandatory restriction.
+
+| Selector | Interpretation |
+| --- | --- |
+| `min_chainage_m`, `max_chainage_m` | Canonical distance from the alignment origin, before display station equations |
+| `min_height_m`, `max_height_m` | Nonnegative height from the approved cut or fill probe |
+| `min_design_speed_kmh`, `max_design_speed_kmh` | Project design speed in km/h |
+| `side`, `earthwork` | `left` or `right` in increasing station direction, and `cut` or `fill` |
+| `geology`, `zone`, `authority` | Exact, case-sensitive project identifiers. The active authority is separate from the rule's source authority. |
+
+Selector bands include the lower endpoint and exclude the upper endpoint.
+Hard design limits include both endpoints. Missing data blocks resolution
+unless a known mismatch already excludes the rule. This preflight requires
+resolved applicability even for preferences and advisory rules. Verify category names
+against the project inventory. Supply one resolved classification per field.
+For simultaneous authorities or overlapping zones, retain common requirements
+as unconditional rules or evaluate each applicable context and require all to
+pass. Repeat `--require-metric` for every mandatory metric to catch gaps
+where unrelated hard rules still match.
+
+### Scoped departures
+
+Append a separate block for each approved change. This synthetic example
+changes only the approach cap to 7% on one day. It cannot relax the independent
+8% maximum. Dates are TOML local dates with inclusive endpoints.
+
+```toml
+[[departures]]
+id = "exception"
+revision = "1"
+target_id = "approach"
+target_revision = "1"
+authority = "client"
+approval = "fixture"
+rationale = "control"
+start = 2027-01-01
+end = 2027-01-01
+replacement = 0.07
+revoked = false
+
+[departures.scope]
+subject_id = "axis"
+subject_revision = "1"
+scenario_id = "demo"
+scenario_revision = "1"
+stage = "concept"
+case = "normal"
+asset = "road"
+```
+
+### Using the resolved register
+
+Call `criteria_io.load_criteria(path)` with a Path, then
+`config.resolve(scope, as_of, context, required_metrics=...)` with a
+`conditions.Context`. Keep the full file and resolved context with the run.
+Pin the station interval, side, probe and classification evidence in the
+scenario revision. Recompute applicability for every candidate whose height,
+position or other relevant evidence changes.
+
+`criteria_section.assess_batter_side` uses the actual section station, filters
+measured segments to the selected side and checks the template criteria
+revision. Pass mandatory batter metrics for one orientation at a time.
+Check cut and fill separately on a mixed side. The measured segments must
+match both the side and the requested orientation. Supply other non-batter
+evidence in a revision-bound batch through `additional`. A local grade limit must only be used within its own
+domain. Split checks at changes of applicability before evaluating a profile.
+Station bands use the exact station. Check both approaches at seams separately.
+The existing whole-profile grade search expects uniform limits. The file
+reader does not infer ground conditions or establish corridor-wide coverage.
+
+## Evidence and approval
 
 Use one Scope per subject revision, scenario revision, stage, operating case and
 asset. The subject must identify the full evaluation domain, including frame,
