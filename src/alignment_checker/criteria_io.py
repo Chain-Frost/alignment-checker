@@ -3,15 +3,12 @@
 import tomllib
 from datetime import date
 from pathlib import Path
-from typing import cast
 
-from alignment_checker._validation import finite_number
+from alignment_checker import _toml
 from alignment_checker.conditional_register import CriteriaConfig
 from alignment_checker.conditions import Condition
 from alignment_checker.contracts import RevisionRef
-from alignment_checker.criteria import Bound, Criterion, Departure, DesignBasis, Scope, Severity, Source
-
-type _Table = dict[str, object]
+from alignment_checker.criteria import Bound, Criterion, Departure, DesignBasis, Scope, Severity
 
 _SCHEMA_VERSION = 1
 _CONDITION_FIELDS = (
@@ -20,69 +17,14 @@ _CONDITION_FIELDS = (
 )
 
 
-def _table(value: object, path: str, required: str = "", optional: str = "") -> _Table:
-    if type(value) is not dict:
-        raise ValueError(f"{path} must be a table")
-    data = cast(_Table, value)
-    required_fields = set(required.split())
-    missing = required_fields - data.keys()
-    unknown = data.keys() - required_fields - set(optional.split())
-    if missing:
-        raise ValueError(f"{path} is missing fields: {', '.join(sorted(missing))}")
-    if unknown:
-        raise ValueError(f"{path} contains unknown fields: {', '.join(sorted(unknown))}")
-    return data
-
-
-def _items(data: _Table, key: str) -> list[object]:
-    value = data.get(key, [])
-    if type(value) is not list:
-        raise ValueError(f"{key} must be an array of tables")
-    return cast(list[object], value)
-
-
-def _field[T](data: _Table, path: str, key: str, expected: type[T]) -> T:
-    value = data[key]
-    if not isinstance(value, expected) or type(value) is not expected:
-        raise ValueError(f"{path}.{key} must be {expected.__name__}")
-    return value
-
-
-def _string(data: _Table, path: str, key: str) -> str:
-    return _field(data, path, key, str)
-
-
-def _number(data: _Table, path: str, key: str) -> float:
-    try:
-        return finite_number(data[key], f"{path}.{key}")
-    except TypeError as exc:
-        raise ValueError(str(exc)) from exc
-
-
-def _ref(project: str, data: _Table, path: str, prefix: str = "") -> RevisionRef:
-    return RevisionRef(project, _string(data, path, f"{prefix}id"), _string(data, path, f"{prefix}revision"))
-
-
-def _source(value: object, path: str) -> Source:
-    fields = _table(value, path, "authority document edition clause derivation", "approval")
-    return Source(
-        authority=_string(fields, path, "authority"),
-        document=_string(fields, path, "document"),
-        edition=_string(fields, path, "edition"),
-        clause=_string(fields, path, "clause"),
-        derivation=_string(fields, path, "derivation"),
-        approval=_string(fields, path, "approval") if "approval" in fields else None,
-    )
-
-
 def _condition(value: object, path: str) -> Condition:
-    fields = _table(value, path, optional=_CONDITION_FIELDS)
+    fields = _toml.table(value, path, optional=_CONDITION_FIELDS)
 
     def name(key: str) -> str | None:
-        return _string(fields, path, key) if key in fields else None
+        return _toml.string(fields, path, key) if key in fields else None
 
     def endpoint(key: str) -> float | None:
-        return _number(fields, path, key) if key in fields else None
+        return _toml.number(fields, path, key) if key in fields else None
 
     side = name("side")
     if side is not None and side != "left" and side != "right":
@@ -105,73 +47,76 @@ def _condition(value: object, path: str) -> Condition:
     )
 
 
-def _rule(project: str, data: _Table, path: str) -> Criterion:
+def _rule(project: str, data: _toml.Table, path: str) -> Criterion:
     return Criterion(
-        ref=_ref(project, data, path),
-        source=_source(data["source"], f"{path}.source"),
-        asset=_string(data, path, "asset"),
-        metric=_string(data, path, "metric"),
-        unit=_string(data, path, "unit"),
-        direction=Bound(_string(data, path, "direction")),
-        limit=_number(data, path, "limit"),
-        severity=Severity(_string(data, path, "severity")),
+        ref=_toml.ref(project, data, path),
+        source=_toml.source(data["source"], f"{path}.source"),
+        asset=_toml.string(data, path, "asset"),
+        metric=_toml.string(data, path, "metric"),
+        unit=_toml.string(data, path, "unit"),
+        direction=Bound(_toml.string(data, path, "direction")),
+        limit=_toml.number(data, path, "limit"),
+        severity=Severity(_toml.string(data, path, "severity")),
     )
 
 
 def _departure(project: str, value: object, path: str) -> Departure:
-    data = _table(
+    data = _toml.table(
         value,
         path,
         "id revision target_id target_revision authority approval rationale start end replacement scope",
         "revoked",
     )
     scope_path = f"{path}.scope"
-    fields = _table(
+    fields = _toml.table(
         data["scope"],
         scope_path,
         "subject_id subject_revision scenario_id scenario_revision stage case asset",
     )
     scope = Scope(
-        subject=_ref(project, fields, scope_path, "subject_"),
-        scenario=_ref(project, fields, scope_path, "scenario_"),
-        stage=_string(fields, scope_path, "stage"),
-        case=_string(fields, scope_path, "case"),
-        asset=_string(fields, scope_path, "asset"),
+        subject=_toml.ref(project, fields, scope_path, "subject_"),
+        scenario=_toml.ref(project, fields, scope_path, "scenario_"),
+        stage=_toml.string(fields, scope_path, "stage"),
+        case=_toml.string(fields, scope_path, "case"),
+        asset=_toml.string(fields, scope_path, "asset"),
     )
     return Departure(
-        ref=_ref(project, data, path),
-        target=_ref(project, data, path, "target_"),
+        ref=_toml.ref(project, data, path),
+        target=_toml.ref(project, data, path, "target_"),
         scope=scope,
-        authority=_string(data, path, "authority"),
-        approval=_string(data, path, "approval"),
-        rationale=_string(data, path, "rationale"),
-        start=_field(data, path, "start", date),
-        end=_field(data, path, "end", date),
-        replacement=_number(data, path, "replacement"),
-        revoked=_field(data, path, "revoked", bool) if "revoked" in data else False,
+        authority=_toml.string(data, path, "authority"),
+        approval=_toml.string(data, path, "approval"),
+        rationale=_toml.string(data, path, "rationale"),
+        start=_toml.field(data, path, "start", date),
+        end=_toml.field(data, path, "end", date),
+        replacement=_toml.number(data, path, "replacement"),
+        revoked=_toml.field(data, path, "revoked", bool) if "revoked" in data else False,
     )
 
 
-def _parse(raw: _Table) -> CriteriaConfig:
-    data = _table(raw, "criteria", "schema project id revision rules", "departures")
-    if _field(data, "criteria", "schema", int) != _SCHEMA_VERSION:
+def _parse(raw: _toml.Table) -> CriteriaConfig:
+    data = _toml.table(raw, "criteria", "schema project id revision rules", "departures")
+    if _toml.field(data, "criteria", "schema", int) != _SCHEMA_VERSION:
         raise ValueError("Unsupported criteria schema version")
-    project = _string(data, "criteria", "project")
-    basis_ref = _ref(project, data, "criteria")
+    project = _toml.string(data, "criteria", "project")
+    basis_ref = _toml.ref(project, data, "criteria")
     rules: list[Criterion] = []
     conditions: list[tuple[RevisionRef, Condition]] = []
     weights: list[tuple[RevisionRef, float]] = []
-    for index, value in enumerate(_items(data, "rules")):
+    for index, value in enumerate(_toml.items(data, "rules")):
         path = f"rules[{index}]"
-        fields = _table(value, path, "id revision asset metric unit direction severity limit source", "when weight")
+        fields = _toml.table(
+            value, path, "id revision asset metric unit direction severity limit source", "when weight"
+        )
         rule = _rule(project, fields, path)
         rules.append(rule)
         if "when" in fields:
             conditions.append((rule.ref, _condition(fields["when"], f"{path}.when")))
         if "weight" in fields:
-            weights.append((rule.ref, _number(fields, path, "weight")))
+            weights.append((rule.ref, _toml.number(fields, path, "weight")))
     departures = tuple(
-        _departure(project, value, f"departures[{index}]") for index, value in enumerate(_items(data, "departures"))
+        _departure(project, value, f"departures[{index}]")
+        for index, value in enumerate(_toml.items(data, "departures"))
     )
     return CriteriaConfig(DesignBasis(basis_ref, tuple(rules), departures), tuple(conditions), tuple(weights))
 

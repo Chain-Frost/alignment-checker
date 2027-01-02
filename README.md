@@ -111,6 +111,9 @@ The base wheel includes the [criteria register](docs/CRITERIA.md) and
 [clothoids and projection](docs/HORIZONTAL.md). The `gis` extra supplies
 NumPy and Shapely for [raster and polygon checks](docs/TERRAIN.md).
 
+For editable waterway crossing options, see [culvert parameters](docs/CULVERT_PARAMETERS.md)
+and [floodway parameters](docs/FLOODWAY_PARAMETERS.md).
+
 Continuing the station example, a tangent heading east and a grade of 2%
 give different levels at the two points labelled 45. The plan and profile
 may have different element boundaries. Their complete domains must agree.

@@ -6,11 +6,11 @@ from datetime import date
 from itertools import pairwise, product
 from typing import Literal
 
+from alignment_checker.adaptive_criteria import AdaptiveCriteria, probe_height, refine_criteria
 from alignment_checker.batter_register import measure_batters
 from alignment_checker.conditional_register import CriteriaConfig
 from alignment_checker.conditions import Context
 from alignment_checker.contracts import RevisionRef, RuleStatus
-from alignment_checker.corridor import SectionInput
 from alignment_checker.criteria import Observation, Scope, Severity
 from alignment_checker.criteria_zones import CriteriaMap
 from alignment_checker.formation import Side
@@ -19,17 +19,9 @@ from alignment_checker.incremental import ReachInput, recalculate
 from alignment_checker.provider import AlignmentGeometry
 from alignment_checker.register import RegisterResult
 from alignment_checker.review import Terrain
-from alignment_checker.sections import HeightProbe, evaluate_section
-from alignment_checker.terrain_formation import FormationPlan, resolve_exact_station, resolve_reaches
+from alignment_checker.sections import evaluate_section
+from alignment_checker.terrain_formation import FormationPlan, formation_seams, resolve_exact_station, resolve_reaches
 from alignment_checker.vertical import ParabolicCurve
-
-
-def _height(item: SectionInput, probe: HeightProbe) -> float | None:
-    ground = item.terrain.elevation(probe.u_m)
-    if ground is None:
-        return None
-    plane = item.request.design_pivot.z_m + probe.u_m * item.request.crossfall
-    return ground - (plane + probe.reference_offset_m)
 
 
 def _height_samples(reaches: tuple[ReachInput, ...], thresholds: set[float]) -> set[float]:
@@ -42,7 +34,7 @@ def _height_samples(reaches: tuple[ReachInput, ...], thresholds: set[float]) -> 
         for first, last in pairwise(reach.sections):
             start, end = first.request.location.s_m, last.request.location.s_m
             for probe in reach.model.probes:
-                a, b = _height(first, probe), _height(last, probe)
+                a, b = probe_height(first, probe), probe_height(last, probe)
                 if a is None or b is None or a == b:
                     continue
                 splits = sorted((target - a) / (b - a) for target in targets if min(a, b) < target < max(a, b))
@@ -65,6 +57,7 @@ class StationCheck:
     context: Context
     terrain: RevisionRef
     result: RegisterResult
+    confirmed: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +74,7 @@ class CorridorCheck:
         if any(
             item.rule.severity is Severity.HARD and item.effective.status is RuleStatus.FAIL
             for row in self.checks
+            if row.confirmed
             for item in row.result.report.results
         ):
             return RuleStatus.FAIL
@@ -109,6 +103,9 @@ class CorridorCriteria:
         Uniform operating inputs for this comparison.
     geology, zones
         Optional centreline classifications. All overlapping classes apply.
+    adaptive : AdaptiveCriteria, optional
+        Rebuild extra midpoint sections before evaluating any rule. Budget
+        exhaustion prevents eligibility.
     """
 
     rule: RevisionRef
@@ -124,9 +121,12 @@ class CorridorCriteria:
     authority: str | None = None
     geology: CriteriaMap | None = None
     zones: CriteriaMap | None = None
+    adaptive: AdaptiveCriteria | None = None
 
     def __post_init__(self) -> None:
         """Require an explicit hard manifest and project-local identities."""
+        if self.adaptive is not None and type(self.adaptive) is not AdaptiveCriteria:
+            raise TypeError("Expected adaptive criteria controls")
         if self.rule.project_id != self.config.basis.ref.project_id or self.scenario.project_id != self.rule.project_id:
             raise ValueError("Foreign corridor criteria")
         for metrics, prefix in ((self.grades, "profile.grade"), (self.cut, "batter.cut"), (self.fill, "batter.fill")):
@@ -177,6 +177,11 @@ class CorridorCriteria:
             if isinstance(element, ParabolicCurve) and (peak := element.interior_extremum()) is not None:
                 samples.add(peak.s_m)
         plan = replace(plan, split_stations_m=tuple(sorted(cuts)), sample_stations_m=tuple(sorted(samples)))
+        if (
+            self.adaptive
+            and len(samples.union(formation_seams(geometry, self.terrain, plan))) > self.adaptive.max_stations
+        ):
+            raise ValueError("Adaptive criteria station budget exhausted by initial partition")
         reaches = resolve_reaches(geometry, self.terrain, plan)
         heights = {
             float(value)
@@ -186,9 +191,16 @@ class CorridorCriteria:
         }
         extra = _height_samples(reaches, heights)
         if extra:
-            reaches = resolve_reaches(
-                geometry, self.terrain, replace(plan, sample_stations_m=tuple(sorted(samples | extra)))
-            )
+            if (
+                self.adaptive
+                and len(extra.union(samples, formation_seams(geometry, self.terrain, plan)))
+                > self.adaptive.max_stations
+            ):
+                raise ValueError("Adaptive criteria station budget exhausted by height proposals")
+            plan = replace(plan, sample_stations_m=tuple(sorted(samples | extra)))
+            reaches = resolve_reaches(geometry, self.terrain, plan)
+        if self.adaptive is not None:
+            reaches = refine_criteria(geometry, self.terrain, plan, reaches, heights, self.adaptive)
         revision = recalculate(geometry, reaches, start_m=0, end_m=plan.end_m)
         if revision.volumes is None:
             issues.append("Incomplete formation quantities")
@@ -240,7 +252,7 @@ class CorridorCriteria:
                         issues.append(f"Ambiguous height probe at {station}")
                         continue
                     probe = probes[next(iter(selected))]
-                    ground = _height(item, probe)
+                    ground = probe_height(item, probe)
                     if ground is None or probe.reference != profile.level_model:
                         issues.append(f"Missing or stale height probe at {station}")
                         continue
@@ -262,6 +274,17 @@ class CorridorCriteria:
                             issues.append(f"No mandatory {kind} batter metric at {station}")
                             continue
                         try:
+                            approach = item.terrain.sample.query.approach
+                            confirmed_rocks = (
+                                self.geology.confirmed_at(geometry, selector, station, approach)
+                                if self.geology
+                                else (None,)
+                            )
+                            confirmed_zones = (
+                                self.zones.confirmed_at(geometry, selector, station, approach)
+                                if self.zones
+                                else (None,)
+                            )
                             rocks = self.geology.at(geometry, selector) if self.geology else (None,)
                             zones = self.zones.at(geometry, selector) if self.zones else (None,)
                         except ValueError as exc:
@@ -291,6 +314,7 @@ class CorridorCriteria:
                                         context,
                                         section.request.terrain,
                                         result,
+                                        rock in confirmed_rocks and zone in confirmed_zones,
                                     )
                                 )
                             except ValueError as exc:

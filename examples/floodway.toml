@@ -1,0 +1,45 @@
+# Synthetic example. One document describes one floodway option and its mandatory events.
+schema = 1
+project = "synthetic"
+id = "creek-floodway"
+revision = "1"
+alignment_id = "road"
+alignment_revision = "1"
+datum = "local Z"
+start_m = 35
+end_m = 65
+crest_rl_m = 11.25
+crest_width_m = 8
+upstream_apron_m = 3
+downstream_apron_m = 5
+surface = "concrete"
+roughness = 0.015
+
+[source]
+authority = "fixture client"
+document = "Synthetic crossing brief"
+edition = "1"
+clause = "FW"
+derivation = "Example only"
+approval = "fixture"
+
+# Do not permit overtopping in the first case.
+[[events]]
+id = "service"
+revision = "1"
+flow_m3_s = 8
+tailwater_rl_m = 10.75
+max_depth_m = 0
+max_afflux_m = 0.1
+
+# Reviewed hydraulic outputs must meet every specified maximum.
+[[events]]
+id = "major"
+revision = "1"
+flow_m3_s = 30
+tailwater_rl_m = 11.4
+max_depth_m = 0.25
+max_velocity_m_s = 1.5
+max_depth_velocity_m2_s = 0.3
+max_overtopping_hours = 2
+max_afflux_m = 0.15
