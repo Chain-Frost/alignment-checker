@@ -34,6 +34,8 @@ for review status. Development packaging and CI are tracked under #1.
 - [Refine uncertain footprint checks](docs/REFINEMENT.md) and [assess formation transitions and retaining walls](docs/TRANSITIONS.md).
 - [Archive a reproducible quantity and GeoPackage bundle](docs/EXPORT.md).
 - [Prepare rail and conveyor inputs for specialist review](docs/SPECIALIST.md).
+- [Compare road grades, culvert sizes and installed costs](docs/CROSSING_SEARCH.md) for a routed catchment.
+- [Check curved earthworks](docs/CURVED_QUANTITIES.md) across independent treatment seams.
 
 ## Verify the foundation
 

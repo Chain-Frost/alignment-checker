@@ -96,3 +96,14 @@ The [crossing and footprint benchmark](CATCHMENT_CORRIDOR.md) links #8, #9, #11 
 The [6 km joint control](JOINT_CORRIDOR.md) verifies a finite 108-pair search under #13 and #14, including land, water and supply constraints.
 
 The [long corridor control](SCALE_CORRIDOR.md) under #14 measures end-area bias and finite search completeness. Representative terrain and native comparisons remain open.
+
+## Road crossing screening
+
+[Design flows](DESIGN_FLOWS.md), [geometry](CULVERT_GEOMETRY.md),
+[stock and costs](CULVERT_CATALOGUE.md) and [event checks](CROSSING_CASES.md)
+feed the [finite road grade comparison](CROSSING_SEARCH.md).
+The [curved quantity model](CURVED_QUANTITIES.md) also supports abrupt
+treatment changes. The joint search remains restricted to a tangent.
+Extend it to multiple sites only with unambiguous cost ownership and
+routing across the whole alignment. Resolve coupled backwater and
+representative cover and blockage evidence under #105 and #14.
