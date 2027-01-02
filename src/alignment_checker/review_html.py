@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 _STYLE = """
 :root {color-scheme:light; font:15px system-ui,sans-serif; color:#152a40; background:#eef2f6}
-body {max-width:1360px; margin:0 auto; padding:1.4rem}
+body {overflow-wrap:anywhere; max-width:1360px; margin:0 auto; padding:1.4rem}
 h1,h2,p {margin:0 0 .6rem}
 h2 {font-size:1.06rem}
 header,.panel {background:white; padding:1rem; border:1px solid #cfdae4; border-radius:.45rem}
@@ -24,7 +24,7 @@ select,button {font:inherit; padding:.3rem; color:inherit}
 .sections {margin-bottom:1rem}
 canvas {display:block; width:100%; height:auto; aspect-ratio:2/1}
 canvas[data-select] {cursor:crosshair}
-figure {margin:0}
+figure {margin:0; min-width:0}
 figcaption,.fine {font-size:.86rem; color:#41596e}
 table {border-collapse:collapse; width:100%}
 th,td {text-align:left; padding:.28rem .5rem; border-bottom:1px solid #dce4ea; overflow-wrap:anywhere}
