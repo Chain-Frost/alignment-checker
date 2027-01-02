@@ -24,7 +24,11 @@ product and residual quantities for a supplied batch. The audit compares
 each amount with the declared share of that event's input. Remaining
 process capacity is the declared bound minus the total input across all
 transformation events at that facility during that stage. A missing
-approved recipe does not erase the submitted conversion load.
+approved recipe does not erase the submitted conversion load. Exact capacity
+comparisons still apply if a load or remaining capacity cannot be reported as
+a finite binary64 number. The affected display value is absent and carries an
+unverified reporting finding. An established capacity breach retains its fail
+status, with the residual omitted if it is outside the display range.
 
 The sequence credits each stage's fixed local production before the first
 event and debits fixed local consumption at the end. A movement debits

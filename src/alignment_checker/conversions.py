@@ -127,12 +127,15 @@ class ConversionFacility:
 
 @dataclass(frozen=True, slots=True)
 class ConversionLoad:
-    """Submitted stage processing load and signed remaining authorized input dry tonnes."""
+    """Submitted stage processing load and signed remaining authorized input dry tonnes.
+
+    Quantities outside the finite binary64 range are reported as None.
+    """
 
     stage: RevisionRef
     node_id: str
     capacity: Capacity | None
-    used_t: float
+    used_t: float | None
     remaining_t: float | None
 
 
@@ -189,6 +192,13 @@ def _check_recipe(
             )
 
 
+def _report_mass(value: Fraction) -> float | None:
+    try:
+        return float(value)
+    except OverflowError:
+        return None
+
+
 def _check_processes(
     plan: HaulPlan,
     facilities: dict[_StageNode, ConversionFacility],
@@ -219,11 +229,15 @@ def _check_processes(
             remaining = Fraction(capacity.limit_t) - amount
             if remaining < -tolerance:
                 findings.append(
-                    HaulFinding("conversion_capacity", RuleStatus.FAIL, stage, node, residual_t=float(-remaining))
+                    HaulFinding(
+                        "conversion_capacity", RuleStatus.FAIL, stage, node, residual_t=_report_mass(-remaining)
+                    )
                 )
-        results.append(
-            ConversionLoad(stage, node, capacity, float(amount), float(remaining) if remaining is not None else None)
-        )
+        used_t = _report_mass(amount)
+        remaining_t = _report_mass(remaining) if remaining is not None else None
+        if used_t is None or (remaining is not None and remaining_t is None):
+            findings.append(HaulFinding("conversion_load_unrepresentable", RuleStatus.UNVERIFIED, stage, node))
+        results.append(ConversionLoad(stage, node, capacity, used_t, remaining_t))
     return tuple(results)
 
 
@@ -252,7 +266,7 @@ def _check_order(plan: HaulPlan, stockpiles: set[str], tolerance: Fraction, find
                     movement.event,
                     material=material,
                     state=state,
-                    residual_t=float(-inventory[key]),
+                    residual_t=_report_mass(-inventory[key]),
                 )
             )
 

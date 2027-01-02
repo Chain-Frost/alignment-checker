@@ -305,3 +305,62 @@ def test_every_first_stage_order_matches_the_independent_precedence_control() ->
         if result.status is RuleStatus.PASS:
             eligible.add(order)
     assert eligible == expected
+
+
+@pytest.mark.parametrize(
+    ("process_limit_t", "remaining_t", "status"),
+    [
+        (1e306, None, RuleStatus.FAIL),
+        (1e308, -1e308, RuleStatus.FAIL),
+        (None, None, RuleStatus.UNVERIFIED),
+    ],
+)
+def test_unrepresentable_processing_total_preserves_the_exact_capacity_decision(
+    process_limit_t: float | None, remaining_t: float | None, status: RuleStatus
+) -> None:
+    """Keep verified capacity breaches and flag load reporting overflow."""
+    stage, evidence = _ref("single stage"), _ref("survey")
+    first = MaterialRef(_ref("initial"), "rock")
+    second = MaterialRef(_ref("intermediate"), "fill")
+    state = MaterialState.STOCKPILED
+    mass_t = 1e308
+    graph = HaulGraphRevision(
+        _ref("graph"),
+        _ref("frame"),
+        (HaulNode("yard", NodeKind.STOCKPILE),),
+        (),
+        (NodeOperation(stage, "yard", RuleStatus.PASS, Capacity(mass_t, evidence)),),
+    )
+    recipes = (
+        ConversionRecipe(_ref("forward"), first, state, (ConversionYield(second, state, Fraction(1)),)),
+        ConversionRecipe(_ref("reverse"), second, state, (ConversionYield(first, state, Fraction(1)),)),
+    )
+    events = tuple(
+        recipe.author_event(stage, _ref(f"batch {index}"), "yard", mass_t) for index, recipe in enumerate(recipes)
+    )
+    plan = HaulPlan(
+        _ref("plan"),
+        _ref("scenario"),
+        graph.revision,
+        evidence,
+        (HaulStage(stage, tuple(event.event for event in events), evidence),),
+        (
+            MaterialAccount(stage, "yard", first, state, evidence, opening_t=mass_t, closing_t=mass_t),
+            MaterialAccount(stage, "yard", second, state, evidence),
+        ),
+        transformations=events,
+    )
+    facility = ConversionFacility(stage, "yard", Capacity(process_limit_t, evidence), recipes)
+    result = audit_conversion_sequence(graph, plan, (facility,), tolerance_t=_TOLERANCE_T)
+    assert result.haul.status is RuleStatus.PASS
+    assert result.status is status
+    assert result.loads[0].used_t is None
+    assert result.loads[0].remaining_t == remaining_t
+    assert "conversion_load_unrepresentable" in _codes(result)
+    breaches = [finding for finding in result.findings if finding.code == "conversion_capacity"]
+    if process_limit_t is None:
+        assert breaches == []
+    else:
+        (breach,) = breaches
+        assert breach.status is RuleStatus.FAIL
+        assert breach.residual_t == (-remaining_t if remaining_t is not None else None)
