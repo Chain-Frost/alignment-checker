@@ -123,3 +123,10 @@ with survey precedence and refreshed drainage under #13 and #105.
 Carry the independent profile windows into the full hydraulic comparison
 only with fresh formation levels and scoped construction evidence.
 Representative and desktop comparisons remain under #14 and #129.
+
+### Candidate reassessment and partial pricing
+
+Replay the [two-crossing road](CORRIDOR_REPLAY.md) under #14 before extending
+#13 to wider formation inventories and shared haul capacities. Require new
+survey and drainage evidence after geometry edits. Track desktop comparisons
+under #129 and #14.

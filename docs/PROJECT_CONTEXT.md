@@ -64,3 +64,8 @@ For section edits, use the [6 km refinement control](SECTION_REFINEMENT_CONTROL.
 Preserve world-space ties and rebind downstream stations. Rebuild drainage
 and recheck full survey support. Keep the vertical search windows, survey
 priority masks and quantities charged to a trench explicitly separate.
+
+The [two-crossing control](CORRIDOR_REPLAY.md) connects project criteria,
+revised culverts and audited geological haul. Its partial AUD comparison
+excludes unmeasured items. Preserve verified bounds and all hard failures
+when extending the candidate catalogue.
