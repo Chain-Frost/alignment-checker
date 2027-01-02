@@ -8,9 +8,9 @@ from alignment_checker._validation import finite_number
 from alignment_checker.contracts import EngineeringLocation, RevisionRef, RuleStatus
 from alignment_checker.criteria import Bound, Criterion, Severity
 from alignment_checker.formation import AssetKind, Coverage
-from alignment_checker.geometry import Approach
 from alignment_checker.horizontal import HorizontalKind
 from alignment_checker.provider import AlignmentGeometry
+from alignment_checker.vertical import VerticalProfile
 from alignment_checker.waterways import AlignmentTrace, ContactType, CrossingInventory, CrossingKey, DrainageNetwork
 
 
@@ -93,6 +93,19 @@ class HydraulicScreen:
         ):
             return RuleStatus.UNVERIFIED
         return RuleStatus.PASS if all(c.status is RuleStatus.PASS for c in self.checks) else RuleStatus.UNVERIFIED
+
+
+def _ordinates(profile: VerticalProfile, station: float) -> tuple[Fraction, Fraction]:
+    """Evaluate the closed spans including both sides of a profile join."""
+    values: list[Fraction] = []
+    for element in profile.elements:
+        if element.s_start_m <= station <= element.s_end_m:
+            x = Fraction(station) - Fraction(element.s_start_m)
+            length = Fraction(element.s_end_m) - Fraction(element.s_start_m)
+            grade = Fraction(element.grade_start_dz_ds)
+            change = Fraction(element.grade_end_dz_ds) - grade
+            values.append(Fraction(element.z_start_m) + x * (grade + change * x / (2 * length)))
+    return values[0], values[-1]
 
 
 def screen_peak_levels(
@@ -188,9 +201,11 @@ def screen_peak_levels(
 
     checks: list[Clearance] = []
     for occ in inventory.occurrences:
+        exact_levels = None
         levels = None
         if (
             trace_exact
+            and occ.exact_stream_point
             and occ.contact is ContactType.TRANSVERSE
             and 0 < occ.start.s_m < domain.length_m
             and all(
@@ -201,21 +216,19 @@ def screen_peak_levels(
                 )
             )
         ):
-            levels = (
-                profile.evaluate(occ.start.s_m, Approach.FROM_LOWER_S).elevation_m,
-                profile.evaluate(occ.start.s_m, Approach.FROM_HIGHER_S).elevation_m,
-            )
+            exact_levels = _ordinates(profile, occ.start.s_m)
+            levels = float(exact_levels[0]), float(exact_levels[1])
         for event in events:
             peak = index.get((occ.key, event))
             status = RuleStatus.UNVERIFIED
             if (
-                levels is not None
+                exact_levels is not None
                 and peak is not None
                 and peak.review is not None
                 and criterion.source.approval is not None
             ):
                 # Compare exact binary64 inputs without rounding a marginal deficit to equality.
-                minimum = Fraction(min(levels)) - Fraction(criterion.limit)
+                minimum = min(exact_levels) - Fraction(criterion.limit)
                 if minimum >= Fraction(peak.high_m):
                     status = RuleStatus.PASS
                 elif minimum < Fraction(peak.low_m):

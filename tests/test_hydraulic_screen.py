@@ -125,3 +125,33 @@ def test_rounded_chord(east: float, length: float) -> None:
     )
     assert not outcome.trace_exact
     assert outcome.status is RuleStatus.UNVERIFIED
+
+
+@pytest.mark.parametrize(
+    ("vertices", "grade", "peak", "expected"),
+    [
+        (((0.0, -1.0), (1.0, 2.0)), -1.0, 0.6666666666666667, RuleStatus.UNVERIFIED),
+        (((0.25, -1.0), (0.25, 2.0)), -(2.0**-52), 1.0, RuleStatus.FAIL),
+    ],
+)
+def test_sub_ulp(
+    vertices: tuple[tuple[float, float], tuple[float, float]], grade: float, peak: float, expected: RuleStatus
+) -> None:
+    """Neither an off-stream rounded point nor a rounded profile proves clearance."""
+    source = round_trip().geometry
+    geometry = replace(source, profile=replace(source.profile, elements=(GradeLine("line", 0, 100, 2, grade),)))
+    net = DrainageNetwork(
+        BASIS,
+        (DrainageNode("a", vertices[0], (), ()), DrainageNode("b", vertices[1], (), ())),
+        (DrainageReach(ref("river"), vertices, ((0, "a"), (1, "b"))),),
+    )
+    result = screen_peak_levels(
+        geometry,
+        net,
+        asset=ASSET,
+        formation=PEAK.formation,
+        criterion=RULE,
+        events=EVENTS,
+        evidence=tuple(replace(p, low_m=peak, high_m=peak) for p in (PEAK, SECOND)),
+    )
+    assert result.status is expected

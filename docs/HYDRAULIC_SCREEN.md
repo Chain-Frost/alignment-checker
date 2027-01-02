@@ -39,3 +39,9 @@ A translated endpoint that loses distance leaves the entire trace unverified,
 even when no mapped contact appears. The mapped station must reproduce
 the contact point on that tangent. This conservative condition excludes
 many oblique geometries until independently bounded trace errors are available.
+
+The mapped point must also lie exactly on its source stream segment.
+An intersection at one third of a metre can therefore remain unverified.
+At a verified station we evaluate each incident line or parabola with rational
+arithmetic on the supplied binary64 inputs. Display levels may round to the
+threshold even when the exact comparison fails. Use the returned status.

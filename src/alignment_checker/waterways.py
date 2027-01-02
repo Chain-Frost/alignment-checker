@@ -267,6 +267,7 @@ class CrossingOccurrence:
     angle_rad: float | None
     skew_rad: float | None
     contributing_area: ContributingArea | None
+    exact_stream_point: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -663,6 +664,15 @@ class DrainageNetwork:
                     if point is None:
                         continue
                     contact, angle, skew, area = point
+                vertices = self.reaches[reach_index].vertices
+                u, v = vertices[hit.stream_segment : hit.stream_segment + 2]
+                offset = _vector(u, hit.start_xy)
+                span = _vector(u, v)
+                exact_stream_point = (
+                    hit.start_m == hit.end_m
+                    and _determinant(offset, span) == 0
+                    and 0 <= _dot(offset, span) <= _dot(span, span)
+                )
                 occurrences.append(
                     CrossingOccurrence(
                         CrossingKey(self.basis.ref, trace.ref, reach, ordinal),
@@ -674,6 +684,7 @@ class DrainageNetwork:
                         angle,
                         skew,
                         area,
+                        exact_stream_point,
                     )
                 )
                 ordinal += 1
