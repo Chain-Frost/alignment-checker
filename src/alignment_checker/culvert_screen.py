@@ -51,6 +51,7 @@ class CulvertOption:
     datum: str
     crossing: CrossingKey
     definition: CrossingDefinition
+    generated_for: CrossingLevels | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -198,6 +199,8 @@ def screen_culverts(
                 raise ValueError("Incompatible or conflicting freeboard rule")
     for option in options:
         refs.append(option.ref)
+        if option.generated_for is not None and option.generated_for != levels:
+            raise ValueError("Stale generated crossing levels")
         if option.crossing != key:
             raise ValueError("Option crossing mismatch")
         if option.datum != levels.datum or option.definition.roadway is not None:

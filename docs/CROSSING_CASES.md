@@ -39,3 +39,10 @@ controls only. It cannot establish a complete event list from the
 available evidence, simulate debris transport, infer timing of peak
 afflux or authorise road safety during inundation. Time-varying flow,
 other receptors and full floodplain impact require separate assessment.
+
+Attach a separately stored `HydraulicReview` with the approved observation
+to the current `ModelObservation`. The result revision, model, input case,
+site and values must match. Incomplete runs, failed QA, partial coverage or
+stale review withhold a decision. Above-crest headwater with zero overflow
+is unresolved for this connected spill model. At exact crest equality a
+reviewed zero flow can satisfy an explicit road-flow criterion.

@@ -3,10 +3,11 @@
 from dataclasses import dataclass
 from fractions import Fraction
 
-from alignment_checker._validation import finite_number
+from alignment_checker._validation import finite_number, validate_identifier
 from alignment_checker.contracts import RevisionRef, RuleStatus
 from alignment_checker.criteria import Bound, Criterion, Severity
 from alignment_checker.culvert_screen import CrossingLevels, CulvertOption, DesignFlow, FlowResult, screen_culverts
+from alignment_checker.formation import AssetKind, Coverage
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,7 +39,7 @@ class PairedLevels:
 
 
 @dataclass(frozen=True, slots=True)
-class ModelCase:
+class ModelObservation:
     """External result scoped to full design and boundary inputs, on the site datum.
 
     The review covers proposed headwater, physical obstruction, road overflow
@@ -51,11 +52,35 @@ class ModelCase:
     flow: DesignFlow
     obstruction: RevisionRef | None
     model: RevisionRef
-    review: RevisionRef | None
+    result: RevisionRef
+    completed: bool
+    qa_passed: bool
+    coverage: Coverage
     datum: str
     headwater_m: float
     roadway_m3_s: float
     paired: PairedLevels | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class HydraulicReview:
+    """Independently retained approval for the precise model output and input case."""
+
+    ref: RevisionRef
+    approved: ModelObservation
+
+
+@dataclass(frozen=True, slots=True)
+class ModelCase:
+    """Current model output and its separately retained review."""
+
+    observation: ModelObservation
+    review: HydraulicReview | None
+
+    @property
+    def option(self) -> CulvertOption:
+        """Return the exact installation assessed."""
+        return self.observation.option
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,7 +160,13 @@ def _row(
         raw = screen_culverts(levels, (flow,), (option,))[0].events[0]
         checks = tuple(CaseCheck(c.criterion, c.actual_m, c.margin_m, c.status) for c in raw.checks)
         return CaseResult(required, flow, raw, checks, raw.diagnostics)
-    if (external.levels, external.option, external.flow, external.obstruction, external.datum) != (
+    if (
+        external.observation.levels,
+        external.option,
+        external.observation.flow,
+        external.observation.obstruction,
+        external.observation.datum,
+    ) != (
         levels,
         option,
         flow,
@@ -143,12 +174,17 @@ def _row(
         levels.datum,
     ):
         raise ValueError("Stale or mismatched model case")
-    hw = finite_number(external.headwater_m, "headwater")
-    road = finite_number(external.roadway_m3_s, "roadway flow")
+    hw = finite_number(external.observation.headwater_m, "headwater")
+    road = finite_number(external.observation.roadway_m3_s, "roadway flow")
     if not 0 <= road <= flow.discharge_m3_s:
         raise ValueError("Roadway flow outside steady crossing discharge")
     if external.review is None:
         return CaseResult(required, flow, external, (), ("MISSING_REVIEW",))
+    obs = external.observation
+    if external.review.approved != obs:
+        return CaseResult(required, flow, external, (), ("STALE_REVIEW",))
+    if obs.completed is not True or obs.qa_passed is not True or obs.coverage is not Coverage.COMPLETE:
+        return CaseResult(required, flow, external, (), ("UNQUALIFIED_RESULT",))
     named = dict(levels.levels_m)
     results: list[CaseCheck] = []
     issues: list[str] = []
@@ -157,13 +193,15 @@ def _row(
         issues.append("MISSING_CREST")
     elif road > 0 and hw < crest:
         raise ValueError("Roadway flow below the declared overflow crest")
+    elif hw > crest and road == 0:
+        issues.append("UNRESOLVED_SPILL")
     elif (hw >= crest or road > 0) and required.roadway_flow is None:
         issues.append("UNASSESSED_OVERFLOW")
     for rule in required.freeboard:
         z = named.get(rule.metric.removesuffix(".headwater_freeboard"))
         results.append(_check(rule, None if z is None else Fraction(z) - Fraction(hw)))
     if required.afflux is not None:
-        pair = external.paired
+        pair = external.observation.paired
         if pair is not None and (pair.receptor, pair.baseline_model) != (required.receptor, required.baseline_model):
             raise ValueError("Mismatched afflux receptor or baseline")
         delta = (
@@ -209,9 +247,12 @@ def assess_cases(
     """
     if any(type(v) is not tuple for v in (required, flows, models, levels.levels_m)) or not required:
         raise ValueError("Expected an immutable nonempty case register")
+    validate_identifier(levels.datum)
+    if type(levels.key.ordinal) is not int or levels.key.ordinal < 0 or type(levels.asset) is not AssetKind:
+        raise ValueError("Invalid occurrence or asset")
     keys = {(r.event, r.case) for r in required}
     by_flow = {(f.event, f.case): f for f in flows}
-    by_model = {(m.flow.event, m.flow.case): m for m in models}
+    by_model = {(m.observation.flow.event, m.observation.flow.case): m for m in models}
     if (
         len({(r.event.entity_id, r.case.entity_id) for r in required}) != len(required)
         or len(by_flow) != len(flows)
@@ -221,11 +262,13 @@ def assess_cases(
         raise ValueError("Duplicate or unexpected evidence or case")
     if (
         option.crossing != levels.key
+        or (option.generated_for is not None and option.generated_for != levels)
         or option.datum != levels.datum
         or len(dict(levels.levels_m)) != len(levels.levels_m)
     ):
         raise ValueError("Conflicting site, datum or reference elevations")
     for name, z in levels.levels_m:
+        validate_identifier(name)
         finite_number(z, name)
     refs = [levels.key.graph, levels.key.alignment, levels.key.reach, levels.profile, levels.formation, option.ref]
     rules: dict[RevisionRef, Criterion] = {}
@@ -257,11 +300,11 @@ def assess_cases(
     for f in flows:
         refs.extend((f.source, f.tailwater_source))
     for m in models:
-        refs.append(m.model)
+        refs.extend((m.observation.model, m.observation.result))
         if m.review is not None:
-            refs.append(m.review)
-        if m.paired is not None:
-            refs.extend((m.paired.receptor, m.paired.baseline_model))
+            refs.append(m.review.ref)
+        if m.observation.paired is not None:
+            refs.extend((m.observation.paired.receptor, m.observation.paired.baseline_model))
     if any(type(ref) is not RevisionRef or ref.project_id != levels.key.graph.project_id for ref in refs):
         raise ValueError("Mixed project or missing evidence identity")
     return CaseAssessment(
