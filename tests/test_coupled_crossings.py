@@ -24,7 +24,7 @@ from alignment_checker.coupled_crossings import (
     CrossingOption,
     select_coupled_crossings,
 )
-from alignment_checker.criteria import Bound, Criterion, DesignBasis, Observation, Scope, Severity, Source
+from alignment_checker.criteria import Bound, Criterion, Departure, DesignBasis, Observation, Scope, Severity, Source
 from alignment_checker.formation import Coverage
 from alignment_checker.pricing import (
     CarbonBasis,
@@ -432,3 +432,36 @@ def test_rebound_audit_cannot_reuse_configuration_evidence_revision() -> None:
 
     with pytest.raises(ValueError, match="evidence revision is assigned to multiple configurations"):
         _select(reused)
+
+
+def _departure_event(event: CoupledEvent, basis: RevisionRef) -> CoupledEvent:
+    local = Scope(_ALTERNATIVES[0].ref, _SCOPE.scenario, _STAGE.entity_id, event.case.entity_id, "road")
+    departure = Departure(
+        _ref("test departure"),
+        _RULE.ref,
+        local,
+        _RULE.source.authority,
+        "approval",
+        "synthetic departure",
+        _DATE,
+        _DATE,
+        0.5,
+    )
+    return replace(event, criteria=replace(event.criteria, ref=basis, departures=(departure,)))
+
+
+def test_same_design_basis_revision_cannot_change_departures() -> None:
+    """A substituted approval cannot change ranking under an unchanged basis ID."""
+    amended = _departure_event(_BLOCKED, _EVENT.criteria.ref)
+    scope = replace(_SCOPE, events=(_EVENT, amended))
+    with pytest.raises(ValueError, match="Conflicting design basis definitions"):
+        select_coupled_crossings(scope, _ALTERNATIVES, _evidence, _BOOK, _DATE, budget=8)
+
+
+def test_same_departure_revision_cannot_change_applicable_case() -> None:
+    """Preserve scoped departure identity across distinct rule inventories."""
+    base = _departure_event(_EVENT, _EVENT.criteria.ref)
+    amended = _departure_event(_BLOCKED, _ref("blocked criteria"))
+    scope = replace(_SCOPE, events=(base, amended))
+    with pytest.raises(ValueError, match="Conflicting departure definitions"):
+        select_coupled_crossings(scope, _ALTERNATIVES, _evidence, _BOOK, _DATE, budget=8)

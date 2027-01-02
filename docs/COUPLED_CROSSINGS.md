@@ -23,6 +23,8 @@ hydraulic dispositions provide no whole-assignment gate or pruning bound.
    freeboard and paired existing/proposed property afflux. Label metrics by
    component or receptor as needed. **Each mandatory case requires applicable
    road hard criteria** in the existing [criteria register](CRITERIA.md).
+   A departure applies across the installed assignments for the alternative
+   and case named in its approved scope.
 2. Resolve each alignment, profile, terrain and formation revision in the
    project snapshot. Supply the independently reviewed occurrence register and
    one matching catalogue per required occurrence. Resolve each option revision
@@ -77,8 +79,8 @@ approval, incomplete model coverage or failed QA withholds a pass. Approved
 observations use inclusive, zero-slack criteria. An interval straddling a limit
 or a conflicting hard criterion remains unverified. A valid hard failure
 controls even where other evidence or costs are missing. Structural inventory
-conflicts such as duplicate cases, conflicting criteria at one revision,
-mismatched crossings or conflicting option definitions are input errors.
+conflicts such as duplicate cases, conflicting design bases, criteria or
+departures at one revision, mismatched crossings or conflicting option definitions are input errors.
 An installed structure identity belongs to a single registered occurrence
 within an alignment alternative.
 

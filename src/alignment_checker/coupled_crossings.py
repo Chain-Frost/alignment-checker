@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 from alignment_checker._validation import validate_identifier
 from alignment_checker.assessment import Stop
 from alignment_checker.contracts import RevisionRef, RuleStatus
-from alignment_checker.criteria import Criterion, DesignBasis, Observation, Report, Scope, Severity
+from alignment_checker.criteria import Criterion, Departure, DesignBasis, Observation, Report, Scope, Severity
 from alignment_checker.formation import AssetKind, Coverage
 from alignment_checker.pricing import (
     ChargeKey,
@@ -221,16 +221,24 @@ def _validate(scope: CoupledScope, alternatives: tuple[AlignmentAlternative, ...
     _unique(project, scope.hard_rules)
     _unique(project, scope.capital_stages or (scope.stage,))
     _unique(project, tuple(event.case for event in scope.events))
+    bases: dict[RevisionRef, DesignBasis] = {}
     criteria: dict[RevisionRef, Criterion] = {}
+    departures: dict[RevisionRef, Departure] = {}
     for event in scope.events:
-        _project(project, event.event, event.case, event.boundary, event.model_basis, event.criteria.ref)
+        basis = event.criteria
+        _project(project, event.event, event.case, event.boundary, event.model_basis, basis.ref)
         if not any(
             rule.asset == AssetKind.ROAD.value and rule.severity is Severity.HARD for rule in event.criteria.rules
         ):
             raise ValueError("Require applicable road hard criteria for every case")
-        for rule in event.criteria.rules:
+        for rule in basis.rules:
             if criteria.setdefault(rule.ref, rule) != rule:
                 raise ValueError("Conflicting criterion definitions at one revision")
+        for departure in basis.departures:
+            if departures.setdefault(departure.ref, departure) != departure:
+                raise ValueError("Conflicting departure definitions at one revision")
+        if bases.setdefault(basis.ref, basis) != basis:
+            raise ValueError("Conflicting design basis definitions at one revision")
     _unique(project, tuple(alt.ref for alt in alternatives))
     datum = alternatives[0].vertical_datum
     validate_identifier(datum)
