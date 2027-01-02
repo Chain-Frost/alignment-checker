@@ -1,0 +1,151 @@
+{
+  "cases": {
+    "blocked": {
+      "errors": [],
+      "observed": {
+        "allocation_message": "HiGHS terminated",
+        "allocation_status": "solver_infeasible",
+        "arc_count": 100000,
+        "audit_returned": false,
+        "backend_objective_returned": false,
+        "closed_arc_ids": [
+          "arc-50000"
+        ],
+        "cost_returned": false,
+        "currency": "AUD",
+        "highs_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "highs_status": 2,
+        "node_count": 100001,
+        "open_arc_count": 99999,
+        "plan_returned": false,
+        "rate_count": 100000,
+        "stage_count": 1
+      },
+      "status": "pass"
+    },
+    "open": {
+      "errors": [],
+      "observed": {
+        "allocation_message": "Fixed plan passed its physical audit",
+        "allocation_status": "audited",
+        "arc_count": 100000,
+        "audit_balance_count": 2,
+        "audit_leg_count": 1,
+        "audit_status": "pass",
+        "backend_objective_aud": {
+          "absolute_delta": 0.0,
+          "absolute_tolerance": 1e-08,
+          "expected": 4000.0,
+          "observed": 4000.0
+        },
+        "balance_residuals_dry_t": {
+          "node-0": {
+            "absolute_delta": 0.0,
+            "absolute_tolerance": 1e-09,
+            "expected": 0,
+            "observed": 0.0
+          },
+          "node-100000": {
+            "absolute_delta": 0.0,
+            "absolute_tolerance": 1e-09,
+            "expected": 0,
+            "observed": 0.0
+          }
+        },
+        "closed_arc_ids": [],
+        "cost_aud": {
+          "absolute_delta": 0.0,
+          "absolute_tolerance": 1e-09,
+          "expected": 4000.0,
+          "observed": 4000.0
+        },
+        "currency": "AUD",
+        "highs_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "highs_status": 0,
+        "mass_dry_t": {
+          "absolute_delta": 0.0,
+          "absolute_tolerance": 1e-09,
+          "expected": 20,
+          "observed": 20.0
+        },
+        "node_count": 100001,
+        "open_arc_count": 100000,
+        "path_arc_count": 100000,
+        "path_distance_m": {
+          "absolute_delta": 0.0,
+          "absolute_tolerance": 1e-09,
+          "expected": 100000,
+          "observed": 100000.0
+        },
+        "planned_flow_count": 1,
+        "rate_count": 100000,
+        "stage_count": 1,
+        "work_dry_t_km": {
+          "absolute_delta": 0.0,
+          "absolute_tolerance": 1e-09,
+          "expected": 2000.0,
+          "observed": 2000.0
+        }
+      },
+      "status": "pass"
+    }
+  },
+  "environment": {
+    "dependencies": {
+      "alignment-checker": "27.1.1.1",
+      "numpy": "2.6.0",
+      "scipy": "1.18.1"
+    },
+    "platform": {
+      "machine": "x86_64",
+      "release": "6.18.64",
+      "system": "Linux"
+    },
+    "python": {
+      "implementation": "CPython",
+      "version": "3.14.11"
+    },
+    "runner_sha256": "285359f8d330d2635b87fb36ae2ab84aa00ac22e22f12df0b06c78b21ec66dd0",
+    "source": {
+      "checkout_dirty": true,
+      "commit": "4908a70d30453cd594d2b6cd26a150373a40eb72",
+      "module_sha256": {
+        "allocation.py": "a757b5b48270d3ea4c786003283e0a5f27be2d736bc50118dd009099e051df01",
+        "materials.py": "1febf3a877ca1ed95831e88342de2fdbf489dcf77457144ef5fc9c3bb849c646",
+        "pricing.py": "487c19bc81b28ed96e2859043a23d648ae8e323fc066776fa3c69d3b0c294881"
+      }
+    }
+  },
+  "fixture": {
+    "arc_length_m": 1,
+    "arcs_per_case": 100000,
+    "closed_arc_zero_based_index": 50000,
+    "prescribed_mass_dry_t": 20,
+    "rate_aud_per_dry_t_km": 2
+  },
+  "performance": {
+    "cases": {
+      "blocked": {
+        "allocation_and_audit_wall_s": 1.4529768909997074,
+        "fixture_wall_s": 0.7988509200004046
+      },
+      "open": {
+        "allocation_and_audit_wall_s": 4.186203739999655,
+        "fixture_wall_s": 0.8330018870001368
+      }
+    },
+    "process_peak_rss": {
+      "status": "observed",
+      "unit": "KiB",
+      "value": 369136
+    }
+  },
+  "provenance": "RECONSTRUCTED",
+  "schema_version": 1,
+  "sources": [
+    "https://github.com/Chain-Frost/alignment-checker/pull/71",
+    "https://github.com/Chain-Frost/alignment-checker/issues/14#issuecomment-8287736390",
+    "https://github.com/Chain-Frost/alignment-checker/blob/b718ebce5ebd04ef3ff99a0554dd7489422f0ef5/docs/ALLOCATION.md"
+  ],
+  "status": "pass"
+}

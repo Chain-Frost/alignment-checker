@@ -1,0 +1,115 @@
+name: Python CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTEST_ADDOPTS: ${{ github.event_name == 'pull_request' && '--maxfail=1' || '' }}
+
+jobs:
+  static:
+    name: Ruff and Pyright
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install development tools
+        run: python -m pip install -e ".[dev]"
+      - name: Check Ruff lint and formatting
+        run: |
+          python -m ruff check .
+          python -m ruff format --check .
+      - name: Check strict typing
+        run: python -m pyright
+
+  runtime:
+    name: Python 3.14 (${{ matrix.platform }})
+    needs: static
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include:
+          - platform: Windows
+            runner: windows-latest
+          - platform: Linux
+            runner: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install development tools
+        run: python -m pip install -e ".[dev]"
+      - name: Record test environment
+        run: |
+          python --version
+          python -m pip freeze --all
+      - name: Run tests and report coverage
+        run: python -m pytest --cov=alignment_checker --cov-report=term-missing
+      - name: Build wheel
+        run: python -m build --wheel --verbose
+      - name: Smoke test the installed wheel outside the checkout
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $wheel = (Get-ChildItem -LiteralPath dist -Filter '*.whl' -File).FullName
+          Set-Location -LiteralPath $env:RUNNER_TEMP
+          python -m venv wheel-smoke
+          $venvPython = if ($IsWindows) {
+            Join-Path $env:RUNNER_TEMP 'wheel-smoke/Scripts/python.exe'
+          } else {
+            Join-Path $env:RUNNER_TEMP 'wheel-smoke/bin/python'
+          }
+          & $venvPython -m pip install --no-index $wheel
+          & $venvPython -m pip check
+          @'
+          import sys
+          from importlib.metadata import distribution
+          from importlib.resources import files
+          from pathlib import Path
+
+          import alignment_checker
+          import alignment_checker.formation
+          from alignment_checker.contracts import RevisionRef
+          from alignment_checker.project import AlignmentDomain, DistanceBasis, ProjectSnapshot, SpatialContext
+          from alignment_checker.stationing import StationBranch, StationMap
+
+          line = RevisionRef("P", "road", "1")
+          frame = RevisionRef("P", "frame", "2")
+          context = SpatialContext(frame, "synthetic EN", "local Z", "m", "m", DistanceBasis.GROUND)
+          project = ProjectSnapshot(RevisionRef("P", "snapshot", "1"), (context,), (AlignmentDomain(line, frame, 100),))
+          stations = StationMap(line, frame, (StationBranch("A", 0, 50, 0), StationBranch("B", 50, 100, 40)))
+          project.validate_station_map(stations)
+          assert [m.location.s_m for m in stations.inverse(45)] == [45, 55]
+
+          assert alignment_checker.__file__ is not None
+          assert Path(alignment_checker.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
+          assert files(alignment_checker).joinpath("py.typed").is_file()
+          dist = distribution("alignment-checker")
+          assert dist.metadata["Requires-Python"] == "<3.15,>=3.14"
+          assert dist.metadata["License-Expression"] == "SUL-1.0"
+          assert dist.read_text("licenses/LICENSE")
+          print(f"Imported {dist.metadata['Name']} {dist.version} from {alignment_checker.__file__}")
+          '@ | & $venvPython -I -

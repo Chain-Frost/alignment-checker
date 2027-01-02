@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" date="2027-01-01" time="00:00:00" version="1.2">
+  <Units><Metric linearUnit="meter" areaUnit="squareMeter" volumeUnit="cubicMeter" temperatureUnit="celsius" pressureUnit="milliBars"/></Units>
+  <CoordinateSystem name="frame" horizontalCoordinateSystemName="local EN" verticalDatum="local Z"/>
+  <Alignments>
+    <Alignment name="road" length="100" staStart="0">
+      <CoordGeom><Line name="P1" length="100"><Start>0 0</Start><End>0 100</End></Line></CoordGeom>
+      <StaEquation staInternal="50" staBack="50" staAhead="40"/>
+      <Profile name="centre">
+        <ProfAlign name="centre"><PVI>0 10</PVI><PVI>50 11</PVI><PVI>100 12</PVI></ProfAlign>
+      </Profile>
+    </Alignment>
+  </Alignments>
+</LandXML>

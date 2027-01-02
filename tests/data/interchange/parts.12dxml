@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<string_super_alignment>
+  <name>road</name>
+  <chainage>0</chainage>
+  <spiral_type>natural clothoid</spiral_type>
+  <closed>false</closed>
+  <horizontal_ips_only>true</horizontal_ips_only>
+  <vertical_ips_only>true</vertical_ips_only>
+  <horizontal_parts>
+    <ip><id>100</id><x>0</x><y>0</y></ip>
+    <arc><id>200</id><r>10</r><x>20</x><y>0</y></arc>
+    <spiral><id>300</id><transition_type>natural clothoid</transition_type><r>30</r><l1>3</l1><l2>5</l2><x>35</x><y>20</y></spiral>
+    <ip><id>400</id><x>90</x><y>0</y></ip>
+  </horizontal_parts>
+  <vertical_parts>
+    <ip><id>500</id><x>0</x><y>10</y></ip>
+    <length><id>600</id><l>30</l><x>50</x><y>11</y></length>
+    <ip><id>700</id><x>100</x><y>16</y></ip>
+  </vertical_parts>
+</string_super_alignment>

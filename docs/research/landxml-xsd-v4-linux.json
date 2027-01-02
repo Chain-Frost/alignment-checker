@@ -1,0 +1,109 @@
+{
+  "receipt_version": 4,
+  "input_mode": "generated",
+  "negative_hashes_match": true,
+  "schema_url": "http://www.landxml.org/schema/LandXML-1.2/LandXML-1.2.xsd",
+  "schema_sha256": "f4f732341970a923943f94592a3fde0838534515d564a699761e85420fad4d77",
+  "schema_bytes": 225951,
+  "runner_sha256": "07f481350c3222a16930a67da2d1971f903e586c843962f37745e3d1fa528435",
+  "environment": {
+    "platform": "Linux",
+    "machine": "x86_64",
+    "python_implementation": "CPython",
+    "python": "3.14.11",
+    "numpy": "2.6.0",
+    "scipy": "1.18.1",
+    "lxml": "6.2.1",
+    "libxml2": "2.14.6"
+  },
+  "historical_control_revision": "9ad6b875089ae12117c13918d6eb06cf93601e61",
+  "historical_hashes_match": true,
+  "schema_checks_match": true,
+  "passed": true,
+  "controls": [
+    {
+      "name": "branch-collision-source",
+      "sha256": "e22a6ba31e7c7fcc78192ad55b544d8e1076f9fc5f975f411d8b951a5c3af8ca",
+      "expected_valid": true,
+      "observed_valid": true,
+      "expected_error_types": [],
+      "error_types": [],
+      "expected_sha256": "e22a6ba31e7c7fcc78192ad55b544d8e1076f9fc5f975f411d8b951a5c3af8ca"
+    },
+    {
+      "name": "station-edit-export",
+      "sha256": "9a31fcb9e9a6d813e74bc989fbd140f0e0da15c0c4a3d031e8772b00a7c28bd5",
+      "expected_valid": true,
+      "observed_valid": true,
+      "expected_error_types": [],
+      "error_types": [],
+      "expected_sha256": "9a31fcb9e9a6d813e74bc989fbd140f0e0da15c0c4a3d031e8772b00a7c28bd5"
+    },
+    {
+      "name": "arc-parabola-export",
+      "sha256": "0aaa3a02d550a5cd30cbfc29daf57e8f95c7ad6bb52945a847d1ae2980dced4f",
+      "expected_valid": true,
+      "observed_valid": true,
+      "expected_error_types": [],
+      "error_types": [],
+      "expected_sha256": "0aaa3a02d550a5cd30cbfc29daf57e8f95c7ad6bb52945a847d1ae2980dced4f"
+    },
+    {
+      "name": "clothoid-export",
+      "sha256": "d11deddb149ed85f859d4424f5fe72f4578a44ceb731e3164a2653aa90108e40",
+      "expected_valid": true,
+      "observed_valid": true,
+      "expected_error_types": [],
+      "error_types": [],
+      "expected_sha256": "d11deddb149ed85f859d4424f5fe72f4578a44ceb731e3164a2653aa90108e40"
+    },
+    {
+      "name": "level-native-control-export",
+      "sha256": "4837518c771524c238c1946a216a85f71a3540e992d10b0f134720021135bb5d",
+      "expected_valid": true,
+      "observed_valid": true,
+      "expected_error_types": [],
+      "error_types": [],
+      "expected_sha256": "4837518c771524c238c1946a216a85f71a3540e992d10b0f134720021135bb5d"
+    },
+    {
+      "name": "missing-required-date",
+      "sha256": "685f7ef2538c41230d34975282a86d9a68d0d2ad6c9261f39e7db9a19d62e6b2",
+      "expected_valid": false,
+      "observed_valid": false,
+      "expected_error_types": [
+        "SCHEMAV_CVC_COMPLEX_TYPE_4"
+      ],
+      "error_types": [
+        "SCHEMAV_CVC_COMPLEX_TYPE_4"
+      ],
+      "expected_sha256": "685f7ef2538c41230d34975282a86d9a68d0d2ad6c9261f39e7db9a19d62e6b2"
+    },
+    {
+      "name": "invalid-linear-unit",
+      "sha256": "9e17a36d1443bcb3ef5cf71091ff7323c1d61bded92242923465f0272868b42b",
+      "expected_valid": false,
+      "observed_valid": false,
+      "expected_error_types": [
+        "SCHEMAV_CVC_ENUMERATION_VALID"
+      ],
+      "error_types": [
+        "SCHEMAV_CVC_ENUMERATION_VALID"
+      ],
+      "expected_sha256": "9e17a36d1443bcb3ef5cf71091ff7323c1d61bded92242923465f0272868b42b"
+    },
+    {
+      "name": "undeclared-coordinate-geometry",
+      "sha256": "86f978557bdff140e93a66736d9b57445c366201a1c6462e23627e8165e541ae",
+      "expected_valid": false,
+      "observed_valid": false,
+      "expected_error_types": [
+        "SCHEMAV_ELEMENT_CONTENT"
+      ],
+      "error_types": [
+        "SCHEMAV_ELEMENT_CONTENT"
+      ],
+      "expected_sha256": "86f978557bdff140e93a66736d9b57445c366201a1c6462e23627e8165e541ae"
+    }
+  ]
+}

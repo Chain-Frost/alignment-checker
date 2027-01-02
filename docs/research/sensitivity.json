@@ -1,0 +1,187 @@
+{
+  "classification": "new_sensitivity_on_archived_rounded_options",
+  "settings": 696681,
+  "rate_pairs_per_buffer": 8601,
+  "groups": [
+    {
+      "buffer_min_max_m": [
+        0,
+        35
+      ],
+      "buffer_count": 8,
+      "eligible": [
+        "S900",
+        "S750",
+        "S600",
+        "S450",
+        "S350",
+        "S300",
+        "N300",
+        "N350",
+        "N450",
+        "N600",
+        "N750",
+        "N900"
+      ],
+      "wins_per_buffer_including_ties": {
+        "N300": 4493,
+        "S300": 4109
+      },
+      "ties_per_buffer": 1,
+      "max_regret_cents": {
+        "S900": 584209900,
+        "S750": 467873000,
+        "S600": 355244100,
+        "S450": 246684800,
+        "S350": 176937400,
+        "S300": 142938000,
+        "N300": 135006000,
+        "N350": 146581400,
+        "N450": 169896800,
+        "N600": 211009100,
+        "N750": 263229000,
+        "N900": 324835400
+      },
+      "minimax_regret": [
+        "N300"
+      ],
+      "winner_at_18_and_1000": "S300"
+    },
+    {
+      "buffer_min_max_m": [
+        40,
+        85
+      ],
+      "buffer_count": 10,
+      "eligible": [
+        "S900",
+        "S750",
+        "S600",
+        "S450",
+        "S350",
+        "N350",
+        "N450",
+        "N600",
+        "N750",
+        "N900"
+      ],
+      "wins_per_buffer_including_ties": {
+        "N350": 4831,
+        "S350": 3770
+      },
+      "ties_per_buffer": 0,
+      "max_regret_cents": {
+        "S900": 578766500,
+        "S750": 462429600,
+        "S600": 349800700,
+        "S450": 241241400,
+        "S350": 171494000,
+        "N350": 145978000,
+        "N450": 169293400,
+        "N600": 210405700,
+        "N750": 262625600,
+        "N900": 324232000
+      },
+      "minimax_regret": [
+        "N350"
+      ],
+      "winner_at_18_and_1000": "S350"
+    },
+    {
+      "buffer_min_max_m": [
+        90,
+        185
+      ],
+      "buffer_count": 20,
+      "eligible": [
+        "S900",
+        "S750",
+        "S600",
+        "S450",
+        "N450",
+        "N600",
+        "N750",
+        "N900"
+      ],
+      "wins_per_buffer_including_ties": {
+        "N450": 5315,
+        "S450": 3286
+      },
+      "ties_per_buffer": 0,
+      "max_regret_cents": {
+        "S900": 566287100,
+        "S750": 449950200,
+        "S600": 337321300,
+        "S450": 228762000,
+        "N450": 165894000,
+        "N600": 207006300,
+        "N750": 259226200,
+        "N900": 320832600
+      },
+      "minimax_regret": [
+        "N450"
+      ],
+      "winner_at_18_and_1000": "S450"
+    },
+    {
+      "buffer_min_max_m": [
+        190,
+        335
+      ],
+      "buffer_count": 30,
+      "eligible": [
+        "S900",
+        "S750",
+        "S600",
+        "N600",
+        "N750",
+        "N900"
+      ],
+      "wins_per_buffer_including_ties": {
+        "N600": 5735,
+        "S600": 2866
+      },
+      "ties_per_buffer": 0,
+      "max_regret_cents": {
+        "S900": 543600800,
+        "S750": 427263900,
+        "S600": 314635000,
+        "N600": 196145000,
+        "N750": 248364900,
+        "N900": 309971300
+      },
+      "minimax_regret": [
+        "N600"
+      ],
+      "winner_at_18_and_1000": "S600"
+    },
+    {
+      "buffer_min_max_m": [
+        340,
+        400
+      ],
+      "buffer_count": 13,
+      "eligible": [
+        "S900",
+        "S750",
+        "N750",
+        "N900"
+      ],
+      "wins_per_buffer_including_ties": {
+        "N750": 5918,
+        "S750": 2683
+      },
+      "ties_per_buffer": 0,
+      "max_regret_cents": {
+        "S900": 516418900,
+        "S750": 400082000,
+        "N750": 231934000,
+        "N900": 293540400
+      },
+      "minimax_regret": [
+        "N750"
+      ],
+      "winner_at_18_and_1000": "S750"
+    }
+  ]
+}

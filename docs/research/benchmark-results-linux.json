@@ -1,0 +1,315 @@
+{
+  "metadata": {
+    "dependencies": {
+      "alignment-checker": "27.1.1.1",
+      "geos": "3.14.1",
+      "numpy": "2.6.0",
+      "scipy": "1.18.1",
+      "shapely": "2.2.0"
+    },
+    "platform": {
+      "machine": "x86_64",
+      "release": "6.18.64",
+      "system": "Linux"
+    },
+    "python": {
+      "implementation": "CPython",
+      "version": "3.14.11"
+    },
+    "runner_sha256": "7370af5eaf895c8213e8e2bf5b1a14cc96712daf10b5404d3f95ef841d1b9625",
+    "source": {
+      "commit": "f15bf1d3e5cbef9e986554055e2ead528fd51169",
+      "dirty": true,
+      "status": "recorded"
+    }
+  },
+  "numerical": {
+    "allocation": {
+      "cases_requested": 200,
+      "comparisons": {
+        "objective": {
+          "absolute_tolerance": 1e-09,
+          "comparisons": 200,
+          "expected": 16.0,
+          "failures": 0,
+          "max_absolute_delta": 0.0,
+          "observed": 16.0,
+          "unit": "AUD",
+          "worst_case": 0
+        }
+      },
+      "error": null,
+      "full_case_count": 200,
+      "seed": 15,
+      "status": "pass"
+    },
+    "circle": {
+      "cases_requested": 6000,
+      "comparisons": {
+        "projection_station": {
+          "absolute_tolerance": 1e-09,
+          "comparisons": 6000,
+          "expected": 167.90617027033997,
+          "failures": 0,
+          "max_absolute_delta": 5.684341886080802e-14,
+          "observed": 167.9061702703399,
+          "unit": "m",
+          "worst_case": 132
+        },
+        "signed_left_offset": {
+          "absolute_tolerance": 1e-09,
+          "comparisons": 6000,
+          "expected": -83.03151509824397,
+          "failures": 0,
+          "max_absolute_delta": 5.115907697472721e-13,
+          "observed": -83.03151509824346,
+          "unit": "m",
+          "worst_case": 2335
+        }
+      },
+      "error": null,
+      "full_case_count": 6000,
+      "seed": 51,
+      "status": "pass"
+    },
+    "criteria": {
+      "cases_requested": 22464,
+      "comparisons": {
+        "interval_mismatches": {
+          "absolute_tolerance": 0,
+          "comparisons": 22464,
+          "expected": 0,
+          "failures": 0,
+          "max_absolute_delta": 0,
+          "observed": 0,
+          "unit": "count",
+          "worst_case": 0
+        }
+      },
+      "error": null,
+      "full_case_count": 22464,
+      "seed": null,
+      "status": "pass"
+    },
+    "polygon": {
+      "cases_requested": 500,
+      "comparisons": {
+        "contact_mismatches": {
+          "absolute_tolerance": 0,
+          "comparisons": 1000,
+          "expected": 0,
+          "failures": 0,
+          "max_absolute_delta": 0,
+          "observed": 0,
+          "unit": "count",
+          "worst_case": 0
+        }
+      },
+      "error": null,
+      "full_case_count": 500,
+      "seed": 73,
+      "status": "pass"
+    },
+    "prism": {
+      "cases_requested": 1500,
+      "comparisons": {
+        "gross_cut": {
+          "absolute_tolerance": 0,
+          "comparisons": 1500,
+          "expected": 0,
+          "failures": 0,
+          "max_absolute_delta": 0.0,
+          "observed": 0.0,
+          "unit": "m\u00b3",
+          "worst_case": 0
+        },
+        "gross_fill": {
+          "absolute_tolerance": 1e-09,
+          "comparisons": 1500,
+          "expected": 138.27564953707466,
+          "failures": 0,
+          "max_absolute_delta": 1.1368683772161603e-13,
+          "observed": 138.27564953707477,
+          "unit": "m\u00b3",
+          "worst_case": 32
+        },
+        "sampled_footprint": {
+          "absolute_tolerance": 1e-09,
+          "comparisons": 1500,
+          "expected": 64.26377615638924,
+          "failures": 0,
+          "max_absolute_delta": 4.263256414560601e-14,
+          "observed": 64.2637761563892,
+          "unit": "m\u00b2",
+          "worst_case": 11
+        }
+      },
+      "error": null,
+      "full_case_count": 1500,
+      "seed": 83,
+      "status": "pass"
+    },
+    "raster": {
+      "cases_requested": 10000,
+      "comparisons": {
+        "plane_elevation": {
+          "absolute_tolerance": 1e-09,
+          "comparisons": 10000,
+          "expected": 914.7511529151343,
+          "failures": 0,
+          "max_absolute_delta": 2.2737367544323206e-13,
+          "observed": 914.7511529151345,
+          "unit": "m",
+          "worst_case": 1
+        }
+      },
+      "error": null,
+      "full_case_count": 10000,
+      "seed": 73,
+      "status": "pass"
+    },
+    "tangent": {
+      "cases_requested": 100000,
+      "comparisons": {
+        "station_mismatches": {
+          "absolute_tolerance": 0,
+          "comparisons": 100000,
+          "expected": 0,
+          "failures": 0,
+          "max_absolute_delta": 0,
+          "observed": 0,
+          "unit": "count",
+          "worst_case": 0
+        },
+        "strip_gap": {
+          "absolute_tolerance": 0,
+          "comparisons": 1,
+          "expected": 0,
+          "failures": 0,
+          "max_absolute_delta": 0.0,
+          "observed": 0.0,
+          "unit": "m\u00b2",
+          "worst_case": 0
+        },
+        "strip_mismatches": {
+          "absolute_tolerance": 0,
+          "comparisons": 5,
+          "expected": 0,
+          "failures": 0,
+          "max_absolute_delta": 0,
+          "observed": 0,
+          "unit": "count",
+          "worst_case": 0
+        }
+      },
+      "error": null,
+      "full_case_count": 100000,
+      "seed": null,
+      "status": "pass"
+    },
+    "transition": {
+      "cases_requested": 200,
+      "comparisons": {
+        "east": {
+          "absolute_tolerance": 1e-09,
+          "comparisons": 200,
+          "expected": 194.31681834968006,
+          "failures": 0,
+          "max_absolute_delta": 5.684341886080802e-14,
+          "observed": 194.31681834968,
+          "unit": "m",
+          "worst_case": 8
+        },
+        "north": {
+          "absolute_tolerance": 1e-09,
+          "comparisons": 200,
+          "expected": -15.539926823612422,
+          "failures": 0,
+          "max_absolute_delta": 8.881784197001252e-15,
+          "observed": -15.539926823612431,
+          "unit": "m",
+          "worst_case": 45
+        }
+      },
+      "error": null,
+      "full_case_count": 200,
+      "seed": 51,
+      "status": "pass"
+    },
+    "translated-arc": {
+      "cases_requested": 10000,
+      "comparisons": {
+        "projection_station": {
+          "absolute_tolerance": 1e-09,
+          "comparisons": 10000,
+          "expected": 87294.14524369902,
+          "failures": 0,
+          "max_absolute_delta": 1.4551915228366852e-11,
+          "observed": 87294.14524369904,
+          "unit": "m",
+          "worst_case": 466
+        },
+        "signed_left_offset": {
+          "absolute_tolerance": 1e-09,
+          "comparisons": 10000,
+          "expected": -2.240886587988102,
+          "failures": 0,
+          "max_absolute_delta": 1.156053031081683e-11,
+          "observed": -2.2408865879765414,
+          "unit": "m",
+          "worst_case": 9096
+        }
+      },
+      "error": null,
+      "full_case_count": 10000,
+      "seed": 601,
+      "status": "pass"
+    },
+    "vertical": {
+      "cases_requested": 10000,
+      "comparisons": {
+        "elevation": {
+          "absolute_tolerance": 1e-12,
+          "comparisons": 10000,
+          "expected": 519.0843378851243,
+          "failures": 0,
+          "max_absolute_delta": 1.1368683772161603e-13,
+          "observed": 519.0843378851245,
+          "unit": "m",
+          "worst_case": 1135
+        },
+        "grade": {
+          "absolute_tolerance": 1e-15,
+          "comparisons": 10000,
+          "expected": 0.06532552692653092,
+          "failures": 0,
+          "max_absolute_delta": 1.3877787807814457e-17,
+          "observed": 0.0653255269265309,
+          "unit": "m/m",
+          "worst_case": 109
+        }
+      },
+      "error": null,
+      "full_case_count": 10000,
+      "seed": 702,
+      "status": "pass"
+    }
+  },
+  "performance": {
+    "tangent": {
+      "elapsed_s": {
+        "cold": 0.34173739900006694,
+        "repeat": 0.28809830299996975,
+        "scalar": 0.25609370600022885,
+        "tiled": 0.47300958300002094
+      },
+      "process_peak_rss": {
+        "kib": 161224,
+        "status": "measured"
+      }
+    }
+  },
+  "provenance": "RECONSTRUCTED",
+  "schema_version": 1,
+  "status": "pass"
+}

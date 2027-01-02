@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "source": "Alignment-Screening.html",
+  "source_created_utc": "2027-01-01T08:44:40.793641Z",
+  "recovered_date": "2027-01-02",
+  "classification": "recovered_original",
+  "permission": "Owner requested preservation of their generated synthetic research in this repository.",
+  "extraction": "HTMLParser(convert_charrefs=True): exact text of the first two pre elements; JSON literal from the const rows= line. No listing edits.",
+  "files": {
+    "Alignment-Screening.html": {
+      "sha256": "c8bbb61ddb0499a9fa4eddcf5754cf774f1cf12629ddd8a4f9b0909cfacf63c2",
+      "bytes": 180851
+    },
+    "checks.py.txt": {
+      "sha256": "a1877c91b257b03575fc780bb664688edece52c4247a4ec26e49825224171702",
+      "bytes": 2441
+    },
+    "corridor.py.txt": {
+      "sha256": "27faeb27855be1a6e8d20aca6468170f9e6950263a4375f0d7fe7c665561642e",
+      "bytes": 8585
+    },
+    "original-options.json": {
+      "sha256": "a40f896139004895a24424c192d59ca9184d3d4c7a5d635a96aaec52fe05390e",
+      "bytes": 129587
+    }
+  }
+}
