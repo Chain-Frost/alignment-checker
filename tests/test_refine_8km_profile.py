@@ -5,7 +5,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from alignment_checker.contracts import EngineeringLocation
+from alignment_checker.contracts import EngineeringLocation, RevisionRef
 from alignment_checker.geometry import Approach
 from alignment_checker.vertical import ParabolicCurve
 from examples.benchmark_earthworks import measure
@@ -27,7 +27,7 @@ def test_distinct_feasible_editable_proposals(offset: int) -> None:
     assert tuple(options) == ("original", "gross", "less-cut", "less-fill", "balance")
     assert options["original"] == tuple(base.vip)
     assert proposals(base) == options
-    identities = set()
+    identities: set[RevisionRef] = set()
     tie_ground = ground(np.asarray([0.0, 8000.0]), np.zeros(2))
     for levels in options.values():
         route = materialise(base, levels)
@@ -55,7 +55,7 @@ def test_distinct_feasible_editable_proposals(offset: int) -> None:
             point = plan.evaluate(location)
             assert point.east_m == pytest.approx(float(east), abs=1e-8, rel=0.0)
             assert point.north_m == pytest.approx(offset, abs=1e-8, rel=0.0)
-            ground_level = float(ground(np.asarray([east]), np.asarray([offset]))[0])
+            ground_level = float(ground(np.asarray([east]), np.asarray([offset], dtype=np.float64))[0])
             margins.append(profile.evaluate(float(station), Approach.FROM_HIGHER_S).elevation_m - ground_level - 2.5)
         assert min(margins) >= -1e-7
         assert route.min_actual_margin_m == pytest.approx(min(margins), abs=1e-8, rel=0.0)
