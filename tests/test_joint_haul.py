@@ -273,3 +273,26 @@ def test_common_rate_change_reorders_the_frontier() -> None:
     assert result.frontier_complete
     assert [trial.cost for trial in result.trials] == [288, 258, 296]
     assert [trial.alternative.entity_id for trial in result.frontier] == ["fast"]
+
+
+def test_requires_reference_coverage_and_preflights_catalogue() -> None:
+    """Reject incomplete comparison inputs before the prefix cap is used."""
+    graph, requirements, facilities, rates, alternatives = _control()
+    cheap, fast, _ = alternatives
+    with pytest.raises(ValueError, match="coverage revision"):
+        _run(graph, replace(requirements, coverage=None), facilities, rates, alternatives, 1)
+
+    flows = (replace(fast.plan.flows[0], origin="absent"), *fast.plan.flows[1:])
+    malformed = replace(fast, plan=replace(fast.plan, flows=flows))
+    with pytest.raises(ValueError, match="flow references an absent node"):
+        _run(graph, requirements, facilities, rates, (cheap, malformed), 1)
+
+    transformations = (replace(fast.plan.transformations[0], node_id="absent"),)
+    malformed = replace(fast, plan=replace(fast.plan, transformations=transformations))
+    with pytest.raises(ValueError, match="requires a physical material node"):
+        _run(graph, requirements, facilities, rates, (cheap, malformed), 1)
+
+    accounts = (replace(fast.plan.accounts[0], opening_t=1), *fast.plan.accounts[1:])
+    malformed = replace(fast, plan=replace(fast.plan, accounts=accounts))
+    with pytest.raises(ValueError, match="only be recorded at stockpiles"):
+        _run(graph, requirements, facilities, rates, (cheap, malformed), 1)

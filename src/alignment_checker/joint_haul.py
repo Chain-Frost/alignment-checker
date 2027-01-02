@@ -8,7 +8,16 @@ from alignment_checker._validation import finite_number, validate_identifier
 from alignment_checker.assessment import Stop
 from alignment_checker.contracts import RevisionRef
 from alignment_checker.conversions import ConversionFacility
-from alignment_checker.materials import HaulGraphRevision, HaulPlan, MaterialRef, MaterialState, NodeKind
+from alignment_checker.materials import (
+    HaulGraphRevision,
+    HaulNode,
+    HaulPlan,
+    MaterialRef,
+    MaterialState,
+    NodeKind,
+    _account_key,
+    _validate_accounts,
+)
 from alignment_checker.scheduling import ScheduledPlan, SchedulePolicy, ScheduleSearch, optimise_schedule
 
 
@@ -98,13 +107,12 @@ type _AccountKey = tuple[RevisionRef, str, MaterialRef, MaterialState, str]
 type _Milestone = tuple[RevisionRef, str, MaterialRef, MaterialState, float, int]
 
 
-def _fixed_accounts(plan: HaulPlan, kinds: dict[str, NodeKind]) -> dict[_AccountKey, float | None]:
+def _fixed_accounts(plan: HaulPlan, nodes: dict[str, HaulNode]) -> dict[_AccountKey, float | None]:
+    accounts = {_account_key(account): account for account in plan.accounts}
+    _validate_accounts(accounts, nodes)
     fixed: dict[_AccountKey, float | None] = {}
-    for account in plan.accounts:
-        kind = kinds.get(account.node_id)
-        if kind is None:
-            raise ValueError("Material account references an absent graph node")
-        key = account.stage, account.node_id, account.material, account.state
+    for key, account in accounts.items():
+        kind = nodes[account.node_id].kind
         if kind is not NodeKind.BORROW and account.production_t != 0:
             fixed[(*key, "production")] = account.production_t
         if kind is not NodeKind.DISPOSAL and account.consumption_t != 0:
@@ -244,8 +252,11 @@ def optimise_joint_haul(
         raise ValueError("Expected distinct alternative plan revisions")
     if type(facilities) is not tuple or any(type(facility) is not ConversionFacility for facility in facilities):
         raise TypeError("Expected a tuple of conversion facilities")
-    kinds = {node.node_id: node.kind for node in graph.nodes}
-    fixed = _fixed_accounts(requirements, kinds)
+    if requirements.coverage is None:
+        raise ValueError("Reference requirements need a coverage revision")
+    nodes = {node.node_id: node for node in graph.nodes}
+    kinds = {node_id: node.kind for node_id, node in nodes.items()}
+    fixed = _fixed_accounts(requirements, nodes)
     if None in fixed.values():
         raise ValueError("Fixed boundary quantities require known dry mass")
     if not any(key[-1] == "consumption" and kinds[key[1]] is NodeKind.FILL for key in fixed):
@@ -266,9 +277,13 @@ def optimise_joint_haul(
             plan.graph != graph.revision
             or plan.scenario != requirements.scenario
             or tuple(stage.revision for stage in plan.stages) != stages
-            or _fixed_accounts(plan, kinds) != fixed
+            or _fixed_accounts(plan, nodes) != fixed
         ):
             raise ValueError("Alternatives must preserve the fixed scenario, graph, stages and boundary accounts")
+        if any(flow.origin not in nodes or flow.destination not in nodes for flow in plan.flows):
+            raise ValueError("Haul flow references an absent node")
+        if any(kinds.get(event.node_id) in (None, NodeKind.JUNCTION) for event in plan.transformations):
+            raise ValueError("A transformation requires a physical material node")
         if alternative.timing.tick_unit != tick_unit or _milestones(alternative, kinds) != milestones:
             raise ValueError("Alternatives must share the timing unit and weighted delivery milestones")
         if any(

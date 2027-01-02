@@ -9,7 +9,7 @@ under [#13](https://github.com/Chain-Frost/alignment-checker/issues/13), using
 
 | Input | Basis |
 | --- | --- |
-| Reference haul plan | Pin the scenario, graph, stage order and evidenced accounts. Fixed quantities include excavation, placed demand by stage, node, material and state, and horizon opening and closing inventory. The reference event lists are unused. |
+| Reference haul plan | Pin the scenario, graph, stage order, account coverage revision and evidenced accounts. Fixed quantities include excavation, placed demand by stage, node, material and state, and horizon opening and closing inventory. The reference event lists are unused. |
 | Common graph and facilities | Provide directed distances in metres, route access, capacity, facility approvals and authorised yields. The same evidence applies to all alternatives. |
 | Alternative plans | Author the full combinations to compare, including dry tonnes, production and consumption, recipes, routing and intermediate stocks. Alternatives may vary borrow, disposal and intermediate stage stock. |
 | Timing policies | Provide project-sourced positive integer durations in one tick unit and any hard precedence. Declare the same named weighted fill deliveries in every alternative, including stage, destination, commodity, dry tonnes and weight. Ancillary events have zero weight and still consume time. |
