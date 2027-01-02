@@ -76,9 +76,7 @@ def _winner(eligible: tuple[TreatmentRule, ...], side: Side, station: float) -> 
     return treatments.pop()
 
 
-def _side_runs(
-    rules: tuple[TreatmentRule, ...], side: Side, length_m: float
-) -> tuple[tuple[float, RevisionRef], ...]:
+def _side_runs(rules: tuple[TreatmentRule, ...], side: Side, length_m: float) -> tuple[tuple[float, RevisionRef], ...]:
     family = tuple(rule for rule in rules if rule.side is side)
     if any(rule.stations.end_m > length_m for rule in family):
         raise ValueError(f"{side} selector extends beyond the alignment")
