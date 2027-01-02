@@ -51,3 +51,20 @@ def test_interior_change() -> None:
     check()
     valid[:, 45] = False
     check()
+
+
+def test_triangle() -> None:
+    """A bilinear raster ridge splits once before the panel changes fall below 1 m³ each."""
+    levels = np.full((21, 101), 10.0)
+    levels[:, 30:61] += 0.5 - np.abs(np.arange(-15, 16)) / 30
+    tile = RasterTile(ref("ridge-tile"), 0, 0, levels, np.ones_like(levels, dtype=bool))
+    terrain = Terrain(replace(_surface("ridge", 1, 10), tiles=(tile,)))
+    result = refine_quantities(
+        round_trip().geometry, terrain, _plan(), tolerance_m3=2, max_stations=5, max_spacing_m=30
+    )
+    assert result.stations_m == (30, 37.5, 45, 52.5, 60)
+    assert [p.accepted for p in result.history] == [False, True, True]
+    assert result.result is not None
+    assert result.result.volumes is not None
+    gross = sum(v.volume_m3 for v in result.result.volumes if not v.key.layer)
+    assert gross == pytest.approx(125.625, abs=1e-9, rel=0)

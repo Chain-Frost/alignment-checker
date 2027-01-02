@@ -1,5 +1,6 @@
 """VER-04 independent nine-pair local hydraulic screening control."""
 
+from collections.abc import Callable
 from dataclasses import replace
 from itertools import permutations
 
@@ -50,7 +51,8 @@ def _resolve(g: AlignmentGeometry) -> HydraulicInventory:
     rule = replace(SUB, ref=_ref("clearance"), limit=1.2)
     flow = DesignFlow(key, _ref("base"), _ref("event"), _ref("flow"), 1, _ref("boundary"), 9.9, "local Z", (rule,))
     options = tuple(replace(p, ref=_ref(p.ref.entity_id), crossing=key, generated_for=levels) for p in PIPES)
-    return HydraulicInventory(((key, ((flow.event, flow.case),)),), (HydraulicSite(s, levels, (flow,), options),))
+    site = HydraulicSite(s, levels, (flow,), options)
+    return HydraulicInventory(fixture.SCOPE.basis, ((key, ((flow.event, flow.case),)),), (site,))
 
 
 def _value(g: AlignmentGeometry, choices: tuple[OptionAssessment, ...]) -> Evidence:
@@ -63,13 +65,16 @@ def _value(g: AlignmentGeometry, choices: tuple[OptionAssessment, ...]) -> Evide
     return replace(row, checks=checks, values=(Interval(fill.objective, amount, amount), length))
 
 
-def _search(options: tuple[LocalPlanOption, ...], *, missing: bool = False) -> HydraulicSearch:
+def _search(
+    options: tuple[LocalPlanOption, ...],
+    resolve: Callable[[AlignmentGeometry], HydraulicInventory | None] = _resolve,
+) -> HydraulicSearch:
     return search_hydraulic_corridors(
         fixture.PROBLEM,
         options,
         fixture.SCOPE,
         _bind,
-        lambda g: None if missing else _resolve(g),
+        resolve,
         _value,
         plan_rule=fixture.PLAN,
         profile_rule=fixture.PROFILE,
@@ -103,7 +108,27 @@ def test_oracle() -> None:
 
 def test_unknown() -> None:
     """An unresolved occurrence inventory cannot release a candidate for pricing."""
-    result = _search(fixture.OPTIONS, missing=True)
+    result = _search(fixture.OPTIONS, lambda _: None)
     assert not result.search.frontier
     assert len(result.trials) == 9
     assert all(t.status is RuleStatus.UNVERIFIED for t in result.trials)
+
+
+@pytest.mark.parametrize("defect", ["level", "event", "site", "basis"])
+def test_stale_inventory(defect: str) -> None:
+    """Reject lost events, duplicate occurrences and stale physical levels."""
+
+    def stale(g: AlignmentGeometry) -> HydraulicInventory:
+        original = _resolve(g)
+        (site,) = original.sites
+        if defect == "basis":
+            return replace(original, basis=_ref("old-basis"))
+        if defect == "site":
+            return replace(original, sites=(site, site))
+        if defect == "event":
+            return replace(original, sites=(replace(site, flows=()),))
+        levels = replace(site.levels, levels_m=(("subgrade", 999),))
+        return replace(original, sites=(replace(site, levels=levels),))
+
+    with pytest.raises(ValueError, match="subgrade|event inventory|duplicate|comparison basis"):
+        _search(fixture.OPTIONS, stale)

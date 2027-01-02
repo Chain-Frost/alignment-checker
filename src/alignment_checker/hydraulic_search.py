@@ -33,6 +33,7 @@ class HydraulicSite:
 class HydraulicInventory:
     """Independent occurrence and event manifest paired with candidate inputs."""
 
+    basis: RevisionRef
     required: tuple[tuple[CrossingKey, tuple[tuple[RevisionRef, RevisionRef], ...]], ...]
     sites: tuple[HydraulicSite, ...]
 
@@ -54,10 +55,12 @@ class HydraulicSearch:
     trials: tuple[HydraulicTrial, ...]
 
 
-def _screen(geometry: AlignmentGeometry, inventory: HydraulicInventory | None) -> HydraulicTrial:
+def _screen(geometry: AlignmentGeometry, inventory: HydraulicInventory | None, basis: RevisionRef) -> HydraulicTrial:
     profile = geometry.profile
     if inventory is None or not inventory.required:
         return HydraulicTrial(profile.level_model, (), RuleStatus.UNVERIFIED)
+    if inventory.basis != basis:
+        raise ValueError("Stale hydraulic comparison basis")
     required = dict(inventory.required)
     sites = {site.levels.key: site for site in inventory.sites}
     duplicate = len(required) != len(inventory.required) or len(sites) != len(inventory.sites)
@@ -133,7 +136,7 @@ def search_hydraulic_corridors(
     trials: list[HydraulicTrial] = []
 
     def evaluate(geometry: AlignmentGeometry) -> Evidence:
-        trial = _screen(geometry, resolve(geometry))
+        trial = _screen(geometry, resolve(geometry), scope.basis)
         trials.append(trial)
         result = Evidence(trial.profile, scope.basis, (), ())
         if trial.status is RuleStatus.PASS:
