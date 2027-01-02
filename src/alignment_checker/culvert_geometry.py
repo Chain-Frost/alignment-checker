@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
+from itertools import pairwise
 from math import atan, hypot, pi
 from typing import TYPE_CHECKING
 
@@ -15,7 +16,7 @@ from alignment_checker.geometry import Approach, ReferenceKind, SampleQuery
 from alignment_checker.horizontal import HorizontalKind
 from alignment_checker.moving_daylight import MovingDaylightCell, discover_moving_daylight
 from alignment_checker.sections import SideTreatment
-from alignment_checker.survey_daylight import SurveyMesh, survey_witnesses
+from alignment_checker.survey_daylight import SurveyMesh, survey_section, survey_witnesses
 from alignment_checker.vertical import GradeLine, ReferenceOffset
 from alignment_checker.waterways import ContactType, CrossingInventory, CrossingKey, CrossingOccurrence, DrainageBasis
 
@@ -229,6 +230,68 @@ def _supplementary(levels: tuple[SiteLevel, ...], ref: RevisionRef, datum: str) 
     return tuple(named)
 
 
+def _normal_toe(
+    section: tuple[tuple[Fraction, Fraction], ...],
+    treatment: SideTreatment,
+    pivot: Fraction,
+    fall: Fraction,
+) -> tuple[Fraction, Fraction]:
+    width = Fraction(treatment.width_m)
+    leg = treatment.legs[0]
+    tip = width + Fraction(leg.run_m)
+    knots: list[tuple[Fraction, Fraction]] = []
+    for (a, z), (b, w) in pairwise(section):
+        for offset in (a, *(u for u in (Fraction(0), width) if a < u < b)):
+            if offset >= 0:
+                knots.append((offset, z + (w - z) * (offset - a) / (b - a)))
+    knots.append(section[-1])
+
+    def difference(u: Fraction, ground: Fraction) -> Fraction:
+        design = pivot + min(u, width) * fall + max(u - width, 0) * Fraction(leg.rise_m) / Fraction(leg.run_m)
+        return ground - design
+
+    differences = tuple((u, difference(u, ground)) for u, ground in knots)
+    for i, ((a, za), (b, zb)) in enumerate(pairwise(differences)):
+        if za >= 0:
+            break
+        if zb >= 0:
+            toe = a - za * (b - a) / (zb - za)
+            if not width < toe < tip or (zb == 0 and differences[i + 2][1] <= 0):
+                break
+            ground_a, ground_b = knots[i][1], knots[i + 1][1]
+            return toe, ground_a + (ground_b - ground_a) * (toe - a) / (b - a)
+    raise ValueError("Expected first daylight as a transverse contact in the interior of the fill batter")
+
+
+def _normal_ends(
+    scope: WitnessScope,
+    mesh: SurveyMesh,
+    station: Fraction,
+    pivot: Fraction,
+    fall: Fraction,
+    treatments: dict[Side, SideTreatment],
+    recesses: dict[Side, Fraction],
+) -> dict[Side, CulvertEnd]:
+    geometry = scope.geometry
+    if (mesh.terrain, mesh.alignment, mesh.frame, mesh.datum) != (
+        scope.terrain,
+        geometry.plan.domain.ref,
+        geometry.plan.domain.spatial_context,
+        geometry.profile.vertical_datum,
+    ) or type(mesh.faces) is not tuple:
+        raise ValueError("Survey scope, frame or datum mismatch")
+    left, right = treatments[Side.LEFT], treatments[Side.RIGHT]
+    section = survey_section(
+        mesh, float(station), -(right.width_m + right.legs[0].run_m), left.width_m + left.legs[0].run_m
+    )
+    ends: dict[Side, CulvertEnd] = {}
+    for side, sign in ((Side.LEFT, 1), (Side.RIGHT, -1)):
+        oriented = section if sign == 1 else tuple((-u, z) for u, z in reversed(section))
+        toe, ground = _normal_toe(oriented, treatments[side], pivot, sign * fall)
+        ends[side] = CulvertEnd(side, float(station), float(sign * toe), float(ground), float(ground - recesses[side]))
+    return ends
+
+
 def derive_culvert_geometry(
     crossing: CrossingOccurrence,
     scope: WitnessScope,
@@ -283,21 +346,16 @@ def derive_culvert_geometry(
     ------
     ValueError
         Evidence is inconsistent, incomplete, or outside the supported tangent,
-        single-grade, bounded fill-batter and affine daylight scope.
+        bounded fill-batter scope. Skewed barrels additionally require a
+        single tangent, one grade line and affine daylight.
     """
     geometry = scope.geometry
     profile = geometry.profile
     domain = geometry.plan.domain
     grade, *other_grades = profile.elements
     plan, *other_plans = geometry.plan.elements
-    if (
-        other_plans
-        or plan.kind is not HorizontalKind.TANGENT
-        or other_grades
-        or not isinstance(grade, GradeLine)
-        or profile.kind is not ReferenceKind.SUBGRADE
-    ):
-        raise ValueError("Expected a single tangent and linear native subgrade")
+    if profile.kind is not ReferenceKind.SUBGRADE:
+        raise ValueError("Expected a native subgrade profile")
     if (
         type(invert_policy) is not ToeInvertPolicy
         or type(invert_policy.inlet_side) is not Side
@@ -393,37 +451,26 @@ def derive_culvert_geometry(
             raise ValueError("Invert recess must be nonnegative")
     fall = Fraction(finite_number(crossfall, "crossfall"))
     treatments = _fixed_treatments(scope)
-    witnesses = survey_witnesses(
-        scope, mesh, source=ref, left=treatments[Side.LEFT].ref, right=treatments[Side.RIGHT].ref, crossfall=float(fall)
-    )
-    partition = discover_moving_daylight(scope, witnesses)
-    ends: dict[Side, CulvertEnd] = {}
-    offsets: dict[Side, Fraction] = {}
-    for side, direction in ((Side.LEFT, 1), (Side.RIGHT, -1)):
-        treatment = treatments[side]
-        cells = tuple(cell for cell in partition.cells if cell.side is side)
-        s, outward = _end_position(
-            cells, treatment, Fraction(station_m), direction * Fraction(skew), Fraction(domain.length_m)
-        )
-        offset = direction * outward
-        width = Fraction(treatment.width_m)
-        leg = treatment.legs[0]
-        ground = (
-            Fraction(grade.z_start_m)
-            + Fraction(grade.grade_start_dz_ds) * s
-            + direction * width * fall
-            + (outward - width) * Fraction(leg.rise_m) / Fraction(leg.run_m)
-        )
-        offsets[side] = offset
-        ends[side] = CulvertEnd(side, float(s), float(offset), float(ground), float(ground - recesses[side]))
+    if skew == 0 and (other_plans or other_grades or not isinstance(grade, GradeLine)):
+        if not any(
+            element.kind is HorizontalKind.TANGENT and element.start_s_m < station_m < element.end_s_m
+            for element in geometry.plan.elements
+        ):
+            raise ValueError("Expected a normal barrel strictly inside a plan tangent")
+        other = profile.evaluate(station_m, Approach.FROM_LOWER_S)
+        if sample.elevation_m != other.elevation_m:
+            raise ValueError("Discontinuous subgrade RL at the crossing")
+        ends = _normal_ends(scope, mesh, Fraction(station_m), Fraction(sample.elevation_m), fall, treatments, recesses)
+        left, right = ends[Side.LEFT], ends[Side.RIGHT]
+        length = finite_number(left.offset_m - right.offset_m, "length")
+    else:
+        if other_plans or plan.kind is not HorizontalKind.TANGENT or other_grades or not isinstance(grade, GradeLine):
+            raise ValueError("Skewed barrels require a single tangent and linear native subgrade")
+        ends, length = _legacy_ends(scope, mesh, ref, Fraction(station_m), Fraction(skew), fall, treatments, recesses)
     inlet_side = invert_policy.inlet_side
     inlet, outlet = ends[inlet_side], ends[Side.RIGHT if inlet_side is Side.LEFT else Side.LEFT]
     if inlet.invert_rl_m <= outlet.invert_rl_m:
         raise ValueError("Tentative barrel requires a positive downstream invert fall")
-    total_width = float(offsets[Side.LEFT] - offsets[Side.RIGHT])
-    length = finite_number(
-        hypot(total_width, float(Fraction(skew) * (offsets[Side.LEFT] - offsets[Side.RIGHT]))), "length"
-    )
     return CulvertGeometry(
         ref,
         crossing.key,
@@ -443,3 +490,44 @@ def derive_culvert_geometry(
         levels,
         supplementary_levels,
     )
+
+
+def _legacy_ends(
+    scope: WitnessScope,
+    mesh: SurveyMesh,
+    ref: RevisionRef,
+    station: Fraction,
+    skew: Fraction,
+    fall: Fraction,
+    treatments: dict[Side, SideTreatment],
+    recesses: dict[Side, Fraction],
+) -> tuple[dict[Side, CulvertEnd], float]:
+    witnesses = survey_witnesses(
+        scope, mesh, source=ref, left=treatments[Side.LEFT].ref, right=treatments[Side.RIGHT].ref, crossfall=float(fall)
+    )
+    partition = discover_moving_daylight(scope, witnesses)
+    geometry = scope.geometry
+    domain = geometry.plan.domain
+    (grade,) = geometry.profile.elements
+    if not isinstance(grade, GradeLine):
+        raise ValueError("Expected a linear native subgrade")
+    ends: dict[Side, CulvertEnd] = {}
+    offsets: dict[Side, Fraction] = {}
+    for side, direction in ((Side.LEFT, 1), (Side.RIGHT, -1)):
+        treatment = treatments[side]
+        cells = tuple(cell for cell in partition.cells if cell.side is side)
+        s, outward = _end_position(cells, treatment, station, direction * skew, Fraction(domain.length_m))
+        offset = direction * outward
+        width = Fraction(treatment.width_m)
+        leg = treatment.legs[0]
+        ground = (
+            Fraction(grade.z_start_m)
+            + Fraction(grade.grade_start_dz_ds) * s
+            + direction * width * fall
+            + (outward - width) * Fraction(leg.rise_m) / Fraction(leg.run_m)
+        )
+        offsets[side] = offset
+        ends[side] = CulvertEnd(side, float(s), float(offset), float(ground), float(ground - recesses[side]))
+    total_width = float(offsets[Side.LEFT] - offsets[Side.RIGHT])
+    length = finite_number(hypot(total_width, float(skew * (offsets[Side.LEFT] - offsets[Side.RIGHT]))), "length")
+    return ends, length
