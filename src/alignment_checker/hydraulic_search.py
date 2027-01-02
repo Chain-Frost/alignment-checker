@@ -19,6 +19,8 @@ from alignment_checker.local_plan import LocalPlanOption, LocalPlanProblem, Loca
 from alignment_checker.provider import AlignmentGeometry
 from alignment_checker.waterways import CrossingKey
 
+type _Manifest = tuple[tuple[CrossingKey, tuple[DesignFlow, ...]], ...]
+
 
 @dataclass(frozen=True, slots=True)
 class HydraulicSite:
@@ -35,7 +37,7 @@ class HydraulicInventory:
     """Approved occurrence, ordered design flows and mandatory checks paired with candidate inputs."""
 
     basis: RevisionRef
-    required: tuple[tuple[CrossingKey, tuple[DesignFlow, ...]], ...]
+    required: _Manifest
     sites: tuple[HydraulicSite, ...]
 
 
@@ -61,12 +63,15 @@ def _screen(
     inventory: HydraulicInventory | None,
     basis: RevisionRef,
     criteria: dict[RevisionRef, Criterion],
+    manifests: dict[RevisionRef, _Manifest],
 ) -> HydraulicTrial:
     profile = geometry.profile
     if inventory is None or not inventory.required:
         return HydraulicTrial(profile.level_model, (), RuleStatus.UNVERIFIED)
     if inventory.basis != basis:
         raise ValueError("Stale hydraulic comparison basis")
+    if manifests.setdefault(profile.alignment, inventory.required) != inventory.required:
+        raise ValueError("Hydraulic manifest changed between profiles on the same plan")
     required = dict(inventory.required)
     sites = {site.levels.key: site for site in inventory.sites}
     duplicate = len(required) != len(inventory.required) or len(sites) != len(inventory.sites)
@@ -147,9 +152,10 @@ def search_hydraulic_corridors(
         raise ValueError("Require a distinct hydraulic rule")
     trials: list[HydraulicTrial] = []
     criteria: dict[RevisionRef, Criterion] = {}
+    manifests: dict[RevisionRef, _Manifest] = {}
 
     def evaluate(geometry: AlignmentGeometry) -> Evidence:
-        trial = _screen(geometry, resolve(geometry), scope.basis, criteria)
+        trial = _screen(geometry, resolve(geometry), scope.basis, criteria, manifests)
         trials.append(trial)
         result = Evidence(trial.profile, scope.basis, (), ())
         if trial.status is RuleStatus.PASS:

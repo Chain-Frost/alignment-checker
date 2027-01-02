@@ -14,6 +14,11 @@ cases, tailwater and catalogue to each occurrence. Set each option’s
 rejects missing or stale bindings before solving. A criterion revision must
 have the same definition at every site across all candidate profiles in
 one search, even if the resolver changes the site and manifest together.
+For a given plan revision, all resolved profiles must share the same
+ordered occurrence and event manifest, including discharge, tailwater and
+mandatory criteria. Different plans can have distinct crossing inventories.
+Use separate comparison bases for different design scenarios. An unknown
+inventory still withholds the candidate.
 The project resolver remains responsible for supplying the independently
 approved set of applicable rules and event inputs. The search verifies the
 interior subgrade station and runs ryan-culverts on the current levels.

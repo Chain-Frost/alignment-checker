@@ -171,10 +171,33 @@ def test_conflicting_rule_revision_across_candidates() -> None:
         (site,) = inventory.sites
         (flow,) = site.flows
         (rule,) = flow.requirements
-        if dict(site.levels.levels_m)["subgrade"] == 11:
+        if g.profile.alignment.entity_id.endswith("/120"):
             flows = (replace(flow, requirements=(replace(rule, limit=0),)),)
             return replace(inventory, required=((flow.crossing, flows),), sites=(replace(site, flows=flows),))
         return inventory
 
     with pytest.raises(ValueError, match="Conflicting hydraulic criterion"):
         _search(fixture.OPTIONS, changed)
+
+
+@pytest.mark.parametrize("change", ["rule", "flow", "tailwater"])
+def test_same_plan_keeps_approved_manifest(change: str) -> None:
+    """A lift cannot quietly change both copies of the approved design case."""
+
+    def drift(g: AlignmentGeometry) -> HydraulicInventory:
+        inventory = _resolve(g)
+        (site,) = inventory.sites
+        (flow,) = site.flows
+        (rule,) = flow.requirements
+        extra = replace(rule, ref=_ref("other-clearance"), limit=0)
+        flow = replace(flow, requirements=(rule, extra))
+        if dict(site.levels.levels_m)["subgrade"] == 11:
+            flow = {
+                "rule": replace(flow, requirements=(extra,)),
+                "flow": replace(flow, discharge_m3_s=0.5),
+                "tailwater": replace(flow, tailwater_rl_m=9.8),
+            }[change]
+        return replace(inventory, required=((flow.crossing, (flow,)),), sites=(replace(site, flows=(flow,)),))
+
+    with pytest.raises(ValueError, match="manifest changed"):
+        _search(fixture.OPTIONS, drift)
