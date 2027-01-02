@@ -17,6 +17,7 @@ from alignment_checker.events import (
     PointTrack,
     ProbeTrack,
     UnresolvedEvents,
+    WitnessScope,
     discover_formation_events,
 )
 from alignment_checker.formation import (
@@ -76,14 +77,21 @@ def test_independent_signed_thresholds_authored_events_and_rule_reversals() -> N
     )
     record = round_trip()
     profile = replace(record.geometry.profile, elements=(GradeLine("a", 0, 80, 11, 0), GradeLine("b", 80, 100, 11, 0)))
+    geometry = replace(record.geometry, profile=profile)
     result = discover_formation_events(
-        replace(record.geometry, profile=profile),
+        geometry,
         model,
         ASSET,
         terrain=DEM,
         zone_catalogue=_CATALOGUE,
         witnesses=(
-            AffineWitness(ref("ramps"), 0, 100, (ProbeTrack(probe.ref, (-2, 6)), ProbeTrack(right_probe.ref, (2, -6)))),
+            AffineWitness(
+                ref("ramps"),
+                WitnessScope(geometry, model, ASSET, DEM, _CATALOGUE),
+                0,
+                100,
+                (ProbeTrack(probe.ref, (-2, 6)), ProbeTrack(right_probe.ref, (2, -6))),
+            ),
         ),
         declared_stations_m=(50, 95),
     )
@@ -112,7 +120,13 @@ def test_partition_threshold_matches_independent_section_treatment_checks() -> N
     shallow = replace(left, height_band=HeightBand(0, 2))
     deep = replace(left, ref=ref("deep left"), treatment=wide.ref, height_band=HeightBand(2, None))
     model = replace(original, treatments=(baseline, wide), rules=(shallow, deep, right))
-    witness = AffineWitness(ref("uniform ground"), 0, 100, (ProbeTrack(left.height_probe, (-1, -3)),))
+    witness = AffineWitness(
+        ref("uniform ground"),
+        WitnessScope(record.geometry, model, ASSET, DEM, _CATALOGUE),
+        0,
+        100,
+        (ProbeTrack(left.height_probe, (-1, -3)),),
+    )
     result = discover_formation_events(
         record.geometry, model, ASSET, terrain=DEM, zone_catalogue=_CATALOGUE, witnesses=(witness,)
     )
@@ -143,10 +157,16 @@ def test_zone_hole_thin_island_and_survey_gap() -> None:
     coverage = FramedPolygon(ref("fragmented survey"), FRAME, MultiPolygon((_box(0, -5, 45, 5), _box(60, -5, 100, 5))))
     binding = ZoneBinding(_CATALOGUE, zone, coverage)
     left = replace(left, zone=ZoneCondition(zone.ref, FRAME.ref, ZoneScope.CENTRELINE, ZonePredicate.STRICTLY_WITHIN))
+    model = replace(model, rules=(left, right))
     witness = AffineWitness(
-        ref("axis"), 0, 100, (ProbeTrack(left.height_probe, (-1, -1)),), PointTrack((0, 0), (100, 0))
+        ref("axis"),
+        WitnessScope(round_trip().geometry, model, ASSET, DEM, _CATALOGUE),
+        0,
+        100,
+        (ProbeTrack(left.height_probe, (-1, -1)),),
+        PointTrack((0, 0), (100, 0)),
     )
-    result = _discover(replace(model, rules=(left, right)), (witness,), (binding,))
+    result = _discover(model, (witness,), (binding,))
     assert [event.s_m for event in result.events if event.kind is EventKind.ZONE_BOUNDARY] == [
         10,
         20,
@@ -187,15 +207,17 @@ def test_grazing_collinear_and_probe_only_contacts(direction: int) -> None:
         plan = replace(geometry.plan, elements=(HorizontalElement("west", HorizontalKind.TANGENT, 0, 100, 100, 0, pi),))
         geometry = replace(geometry, plan=plan)
         expected = [75, 80, 95]
+    model = replace(model, probes=(*model.probes, probe), rules=(left, right))
     witness = AffineWitness(
         ref("offset track"),
+        WitnessScope(geometry, model, ASSET, DEM, _CATALOGUE),
         0,
         100,
         (ProbeTrack(probe.ref, (-1, -1), PointTrack(start, end)), ProbeTrack(right.height_probe, (-1, -1))),
     )
     partition = discover_formation_events(
         geometry,
-        replace(model, probes=(*model.probes, probe), rules=(left, right)),
+        model,
         ASSET,
         terrain=DEM,
         zone_catalogue=_CATALOGUE,
@@ -210,7 +232,13 @@ def test_unrepresentable_roots_are_distinct_and_never_snapped() -> None:
     """Detect and retain the exact root at 100/3 m."""
     model = model_for()
     left, right = model.rules
-    witness = AffineWitness(ref("rational"), 0, 100, (ProbeTrack(left.height_probe, (-1, 2)),))
+    witness = AffineWitness(
+        ref("rational"),
+        WitnessScope(round_trip().geometry, model, ASSET, DEM, _CATALOGUE),
+        0,
+        100,
+        (ProbeTrack(left.height_probe, (-1, 2)),),
+    )
     partition = _discover(model, (witness,))
     assert partition.status is RuleStatus.UNVERIFIED
     assert partition.exact_stations_m == (Fraction(0), Fraction(100, 3), Fraction(100))
@@ -229,9 +257,10 @@ def test_unknowns_and_discontinuous_witness_limits() -> None:
     zone = ref("unknown zone")
     left = replace(left, zone=ZoneCondition(zone, FRAME.ref, ZoneScope.SWEPT_FOOTPRINT, ZonePredicate.COVERED_BY))
     right = replace(right, zone=ZoneCondition(zone, FRAME.ref, ZoneScope.CENTRELINE, ZonePredicate.COVERED_BY))
-    a = AffineWitness(ref("below"), 0, 25, (ProbeTrack(left.height_probe, (-1, -1)),))
-    b = AffineWitness(ref("above"), 25, 50, (ProbeTrack(left.height_probe, (1, 1)),))
     scope = replace(model, rules=(left, right))
+    basis = WitnessScope(round_trip().geometry, scope, ASSET, DEM, _CATALOGUE)
+    a = AffineWitness(ref("below"), basis, 0, 25, (ProbeTrack(left.height_probe, (-1, -1)),))
+    b = AffineWitness(ref("above"), basis, 25, 50, (ProbeTrack(left.height_probe, (1, 1)),))
     result = _discover(scope, (a, b))
     assert result.status is RuleStatus.UNVERIFIED
     assert result.split_stations_m == (0, 25, 50, 100)
@@ -252,3 +281,49 @@ def test_unknowns_and_discontinuous_witness_limits() -> None:
     assert EventIssue.MISSING_POINT_TRACK in {item.issue for item in _discover(scope, (a, b), (binding,)).unresolved}
     with pytest.raises(ValueError, match="requested catalogue"):
         _discover(scope, (a, b), (replace(binding, catalogue=ref("other catalogue")),))
+
+
+def test_witness_scope_rejects_stale_terrain_model_catalogue_and_geometry() -> None:
+    """Revised terrain changes the split while retaining the probe and alignment identities."""
+    geometry = round_trip().geometry
+    original = model_for()
+    left, right = original.rules
+    model = replace(
+        original,
+        rules=(
+            replace(left, height_band=HeightBand(0, 2)),
+            replace(left, ref=ref("deep"), height_band=HeightBand(2, None)),
+            right,
+        ),
+    )
+    basis = WitnessScope(geometry, model, ASSET, DEM, _CATALOGUE)
+    original_witness = AffineWitness(ref("flat"), basis, 0, 100, (ProbeTrack(left.height_probe, (-1, -1)),))
+    assert _discover(model, (original_witness,)).split_stations_m == (0, 100)
+    terrain_changed = replace(DEM, revision_id="2")
+    catalogue_changed = replace(_CATALOGUE, revision_id="2")
+    model_changed = replace(model, rules=(replace(model.rules[0], height_band=HeightBand(0, 1.5)), *model.rules[1:]))
+    profile_changed = replace(geometry.profile, elements=(GradeLine("level", 0, 100, 12, 0),))
+    geometry_changed = replace(geometry, profile=profile_changed)
+    for current, rules, terrain, catalogue in (
+        (geometry, model, terrain_changed, _CATALOGUE),
+        (geometry, model, DEM, catalogue_changed),
+        (geometry, model_changed, DEM, _CATALOGUE),
+        (geometry_changed, model, DEM, _CATALOGUE),
+    ):
+        with pytest.raises(ValueError, match="witness scope conflicts"):
+            discover_formation_events(
+                current, rules, ASSET, terrain=terrain, zone_catalogue=catalogue, witnesses=(original_witness,)
+            )
+
+    revised_witness = AffineWitness(
+        ref("falling terrain"),
+        replace(basis, terrain=terrain_changed),
+        0,
+        100,
+        (ProbeTrack(left.height_probe, (-1, -3)),),
+    )
+    result = discover_formation_events(
+        geometry, model, ASSET, terrain=terrain_changed, zone_catalogue=_CATALOGUE, witnesses=(revised_witness,)
+    )
+    assert result.split_stations_m == (0, 50, 100)
+    assert result.status is RuleStatus.PASS

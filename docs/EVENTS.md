@@ -14,7 +14,11 @@ heights in metres, defined as terrain minus the declared design reference
 plane in the pinned datum. Supply a `PointTrack` for each required centreline
 or side probe, with east and north in the pinned metre frame. Endpoint pairs
 are inward limits. The witness revision must identify the source and basis
-for the complete intervening support. For instance, a constant crossfall on
+for the complete intervening support. Bind the witness to the original
+`WitnessScope(geometry, model, asset, terrain, zone_catalogue)`. Discovery
+rejects a stale binding when any of those inputs changes, including changes
+to plan or profile elements that keep the same domain and level references.
+For instance, a constant crossfall on
 a tangent, a grade line and a single compatible planar terrain patch can
 support an affine signed probe height. Two observed sections alone cannot
 establish this evidence. Split evidence where the affine expressions change,
@@ -76,6 +80,10 @@ in each subspan. Dense catalogue performance has yet to be qualified.
   endpoints are outside the zone. A separate survey gap from 45 to 60 m
   remains unverified. Additional controls cover point-only contact and
   travel along a polygon boundary.
+- Replacing a flat terrain revision with one producing a signed probe
+  height of `-1 - 0.02s` rejects the old witness. A witness bound to the new
+  terrain identifies the previously absent 50 m threshold. Changes to the
+  geometry, resolved rules and zone catalogue also reject the old witness.
 - The threshold at `100/3` m is retained exactly and cannot be exported as
   an exact binary64 split.
 

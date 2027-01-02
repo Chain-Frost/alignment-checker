@@ -59,6 +59,22 @@ class ProbeTrack:
 
 
 @dataclass(frozen=True, slots=True)
+class WitnessScope:
+    """Resolved inputs from which the supplier established affine witnesses.
+
+    Keep the original geometry and model bindings as well as terrain and zone
+    revisions. Candidate bindings can differ even inside the same project
+    snapshot and reference level model.
+    """
+
+    geometry: AlignmentGeometry
+    model: SectionModel
+    asset: AssetKind
+    terrain: RevisionRef
+    zone_catalogue: RevisionRef
+
+
+@dataclass(frozen=True, slots=True)
 class AffineWitness:
     """Approved affine supports and coverage throughout one open canonical span.
 
@@ -69,6 +85,7 @@ class AffineWitness:
     """
 
     ref: RevisionRef
+    scope: WitnessScope
     start_m: float
     end_m: float
     probes: tuple[ProbeTrack, ...]
@@ -358,6 +375,7 @@ def discover_formation_events(
     witnesses
         Ordered, disjoint spans of independently established affine values
         covering each applicable probe or centreline track as needed.
+        Each witness must retain the exact request scope used to derive it.
     zones
         Pinned point-predicate polygons and their affirmative survey areas.
     declared_stations_m
@@ -405,6 +423,9 @@ def discover_formation_events(
         for rule in rules
     ):
         raise ValueError("Rule station bounds and zone context must match the alignment domain")
+    scope = WitnessScope(geometry, model, asset, terrain, zone_catalogue)
+    if any(witness.scope != scope for witness in witnesses):
+        raise ValueError("Affine witness scope conflicts with the resolved formation inputs")
     probes = {probe.ref for probe in model.probes}
     if len({witness.ref for witness in witnesses}) != len(witnesses) or any(
         witness.ref.project_id != project or not {track.probe for track in witness.probes} <= probes
