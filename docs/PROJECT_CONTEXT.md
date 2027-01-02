@@ -59,3 +59,8 @@ Pin the complete grade and installation product with the independence approval.
 Reassess all combinations when adding constraints. The [compound model](COMPOUND_QUANTITIES.md)
 and [stripping balance](STRIPPING.md) have separate input domains. Neither
 automatically changes the tangent search quantities or its installed rates.
+
+For section edits, use the [6 km refinement control](SECTION_REFINEMENT_CONTROL.md).
+Preserve world-space ties and rebind downstream stations. Rebuild drainage
+and recheck full survey support. Keep the vertical search windows, survey
+priority masks and quantities charged to a trench explicitly separate.

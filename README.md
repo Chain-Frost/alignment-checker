@@ -38,6 +38,7 @@ for review status. Development packaging and CI are tracked under #1.
 - [Compare road grades, culvert sizes and installed costs](docs/CROSSING_SEARCH.md) for a routed catchment.
 - [Route catchments and check external cover across multiple streams](docs/INTEGRATED_DRAINAGE.md).
 - [Measure compound transitions](docs/COMPOUND_QUANTITIES.md) and [classify stripping and replacement](docs/STRIPPING.md).
+- [Refine selected sections of a 6 km road and check survey effects](docs/SECTION_REFINEMENT_CONTROL.md).
 - [Check curved earthworks](docs/CURVED_QUANTITIES.md) across independent treatment seams.
 
 ## Verify the foundation
