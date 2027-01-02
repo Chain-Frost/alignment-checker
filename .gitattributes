@@ -8,3 +8,5 @@ examples/replay_sparse_haul.py text eol=lf
 examples/replay_landxml_xsd.py text eol=lf
 # The XML replay records digests of this source and mutations derived from it.
 tests/data/interchange/branch-collision.xml text eol=lf
+# Historical refinement log is compared byte for byte in the production study.
+docs/research/historical-8km-checks.txt text eol=lf

@@ -1,0 +1,5758 @@
+{
+  "schema": "synthetic-8km-v1",
+  "limits": {
+    "pricing": "Archive reserve rule only, 50 m in ranked lists",
+    "search": "Precomputed geometry, quantities and spatial evidence. Budgets count finite assessments",
+    "scope": "Synthetic subgrade screening, sampled sections and uniform spatial envelope"
+  },
+  "environment": {
+    "platform": "win32",
+    "python": "3.14.11",
+    "numpy": "2.6.0",
+    "scipy": "1.18.1",
+    "shapely": "2.2.0"
+  },
+  "sources_sha256_lf": {
+    "examples/benchmark_8km.py": "7092700dd609f6426e851749d538f5b7d383bd15ccc80d210b03ef53bc8e8151",
+    "examples/benchmark_decisions.py": "16870264e075e92aecb44b4ae17eb371c0dfc9f143ffdb101c2bc1e7f4c2875a",
+    "examples/benchmark_earthworks.py": "f1e8969e01c5a78c6c0264d3ac933a2560ae8a8a972a91d199cb3b7eb1433afd",
+    "examples/benchmark_geometry.py": "70d50f846d40cc71db8e38304c8e4ae09f5904fc418427512babcc86ee09798b",
+    "examples/benchmark_spatial.py": "b85df902132bcfe6a92a60a854cd50cbf333578a2bd3dfcd69fdd2af42aa31f0",
+    "examples/research_sensitivity.py": "525b1424a0a08d81f450a73a9876e237c8afe1763b092b74c12b98114fd98721",
+    "examples/replay_historical_8km.py": "96ad6f4a34c8844f655ff910bea2bccb45a8af98841a6e3eb1ebe32565623ce6",
+    "src/alignment_checker": "1f60734219296133c214474b54c068fce78bc56ba1c78bdee9fab9e15febd7c8"
+  },
+  "archive_sha256": {
+    "Alignment-Screening.html": "c8bbb61ddb0499a9fa4eddcf5754cf774f1cf12629ddd8a4f9b0909cfacf63c2",
+    "corridor.py.txt": "27faeb27855be1a6e8d20aca6468170f9e6950263a4375f0d7fe7c665561642e",
+    "checks.py.txt": "a1877c91b257b03575fc780bb664688edece52c4247a4ec26e49825224171702",
+    "original-options.json": "a40f896139004895a24424c192d59ca9184d3d4c7a5d635a96aaec52fe05390e"
+  },
+  "checks_sha256": "def1a1c0c2ee4712effae227811f7e909ea515715936fee3c0ad79287cb602d2",
+  "coarse": {
+    "longitudinal_m": 10,
+    "lateral_m": 0.5,
+    "rows": [
+      {
+        "name": "S900",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 2075972666,
+          "4000": 2368772666
+        },
+        "offset_m": -900,
+        "length_m": 8482.218771190566,
+        "samples": 854,
+        "peak_pct": 0.9900385226391787,
+        "min_k_m_per_pct": 238.1907128074659,
+        "objective_m": 75.37783230650133,
+        "floor_margin_m": 0.5728837908012565,
+        "analytic_margin_m": 0.5830992619082735,
+        "earthworks": {
+          "cut_m3": 7768.597761270372,
+          "fill_m3": 12945.03367191468,
+          "sampled_width_m": 14.0,
+          "daylight_m": 13.772960196652347,
+          "left_daylight_m": 13.635915801430324,
+          "right_daylight_m": 13.772960196652347,
+          "mean_width_m": 12.86221337961947,
+          "footprint_area_m2": 109100.01242027286,
+          "curvature_cut_m3": 7768.916963434876,
+          "curvature_fill_m3": 12945.05893508609,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 4.547473508864641e-12,
+          "footprint_area_error_m2": 2.342858351767063e-09
+        },
+        "spatial": {
+          "wet_m": 976.0,
+          "reserve_m": 636.0,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5245.484487752264
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -900.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 640.9999999999999,
+          "reserve_difference_m": 4.999999999999886,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 37088.0
+        }
+      },
+      {
+        "name": "S750",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 2036336325,
+          "4000": 2291336325
+        },
+        "offset_m": -750,
+        "length_m": 8352.396502453603,
+        "samples": 839,
+        "peak_pct": 1.0279426966988712,
+        "min_k_m_per_pct": 214.47309508021218,
+        "objective_m": 79.54304323009615,
+        "floor_margin_m": 0.4754693631316229,
+        "analytic_margin_m": 0.48097635128749516,
+        "earthworks": {
+          "cut_m3": 8396.922404814857,
+          "fill_m3": 13163.685581376656,
+          "sampled_width_m": 14.0,
+          "daylight_m": 13.524472630906686,
+          "left_daylight_m": 13.389900749916006,
+          "right_daylight_m": 13.524472630906686,
+          "mean_width_m": 12.922806292756299,
+          "footprint_area_m2": 107936.32019811071,
+          "curvature_cut_m3": 8397.171069224105,
+          "curvature_fill_m3": 13163.741033104847,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 2.9103830456733704e-11
+        },
+        "spatial": {
+          "wet_m": 850.0,
+          "reserve_m": 486.0,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5189.582239399523
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -750.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 490.99999999999994,
+          "reserve_difference_m": 4.999999999999943,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 32300.0
+        }
+      },
+      {
+        "name": "S600",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 2001041772,
+          "4000": 2218241772
+        },
+        "offset_m": -600,
+        "length_m": 8238.325103027148,
+        "samples": 829,
+        "peak_pct": 1.0659935817576858,
+        "min_k_m_per_pct": 200.0966223829014,
+        "objective_m": 85.40294384629735,
+        "floor_margin_m": 0.3456614820610753,
+        "analytic_margin_m": 0.3509511863031065,
+        "earthworks": {
+          "cut_m3": 9224.496512128166,
+          "fill_m3": 13670.086403681858,
+          "sampled_width_m": 13.5,
+          "daylight_m": 13.199415325991147,
+          "left_daylight_m": 13.068077846403982,
+          "right_daylight_m": 13.199415325991147,
+          "mean_width_m": 13.006662919426901,
+          "footprint_area_m2": 107152.9910235486,
+          "curvature_cut_m3": 9224.655096736005,
+          "curvature_fill_m3": 13670.13578733119,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 5.966285243630409e-10
+        },
+        "spatial": {
+          "wet_m": 724.0,
+          "reserve_m": 336.5,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5141.757064220795
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -600.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 341.5,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 26788.0
+        }
+      },
+      {
+        "name": "S450",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1970140716,
+          "4000": 2149540716
+        },
+        "offset_m": -450,
+        "length_m": 8142.186253188393,
+        "samples": 820,
+        "peak_pct": 1.0860650451607479,
+        "min_k_m_per_pct": 182.66639286118826,
+        "objective_m": 91.37256678577533,
+        "floor_margin_m": 0.24939845812937733,
+        "analytic_margin_m": 0.2590123898790182,
+        "earthworks": {
+          "cut_m3": 10105.177530413888,
+          "fill_m3": 14372.456174120282,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.972156968056192,
+          "left_daylight_m": 12.843080765232386,
+          "right_daylight_m": 12.972156968056192,
+          "mean_width_m": 13.092994516779589,
+          "footprint_area_m2": 106605.43579137739,
+          "curvature_cut_m3": 10105.254582629972,
+          "curvature_fill_m3": 14372.48906333438,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 1.0913936421275139e-11,
+          "footprint_area_error_m2": 1.3387762010097504e-09
+        },
+        "spatial": {
+          "wet_m": 598.0,
+          "reserve_m": 187.0,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5102.9323553110335
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -450.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 192.0,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 21528.0
+        }
+      },
+      {
+        "name": "S350",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1952427483,
+          "4000": 2106627483
+        },
+        "offset_m": -350,
+        "length_m": 8089.565628494572,
+        "samples": 817,
+        "peak_pct": 1.1011972185562693,
+        "min_k_m_per_pct": 163.61146612229558,
+        "objective_m": 95.75801337853697,
+        "floor_margin_m": 0.2189188706509384,
+        "analytic_margin_m": 0.22846343329422325,
+        "earthworks": {
+          "cut_m3": 10717.577579953422,
+          "fill_m3": 15017.447154504565,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.88532886312662,
+          "left_daylight_m": 12.757116620666647,
+          "right_daylight_m": 12.88532886312662,
+          "mean_width_m": 13.155242300276813,
+          "footprint_area_m2": 106420.01627456819,
+          "curvature_cut_m3": 10717.606736534803,
+          "curvature_fill_m3": 15017.461798938917,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 1.6589183360338211e-09
+        },
+        "spatial": {
+          "wet_m": 514.0,
+          "reserve_m": 87.0,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5082.527178408115
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -350.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 91.99999999999999,
+          "reserve_difference_m": 4.999999999999986,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 18504.0
+        }
+      },
+      {
+        "name": "S300",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1944495013,
+          "4000": 2086095013
+        },
+        "offset_m": -300,
+        "length_m": 8067.149758896122,
+        "samples": 812,
+        "peak_pct": 1.1245647684381472,
+        "min_k_m_per_pct": 154.2199004412434,
+        "objective_m": 98.20858968831232,
+        "floor_margin_m": 0.1832309792487905,
+        "analytic_margin_m": 0.18643470977002607,
+        "earthworks": {
+          "cut_m3": 11199.281708402017,
+          "fill_m3": 15201.866263006672,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.784782175857256,
+          "left_daylight_m": 12.65757039988214,
+          "right_daylight_m": 12.784782175857256,
+          "mean_width_m": 13.188683267461094,
+          "footprint_area_m2": 106394.85457703024,
+          "curvature_cut_m3": 11199.275142551523,
+          "curvature_fill_m3": 15201.85077789915,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 1.0913936421275139e-11,
+          "footprint_area_error_m2": 9.604264050722122e-10
+        },
+        "spatial": {
+          "wet_m": 472.0,
+          "reserve_m": 37.0,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5074.075992725841
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -300.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 42.0,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 16992.0
+        }
+      },
+      {
+        "name": "S250",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1937330702,
+          "4000": 2066330702
+        },
+        "offset_m": -250,
+        "length_m": 8047.576710710455,
+        "samples": 811,
+        "peak_pct": 1.1142658940101342,
+        "min_k_m_per_pct": 148.73555813801366,
+        "objective_m": 100.62208412237723,
+        "floor_margin_m": 0.13591808425718455,
+        "analytic_margin_m": 0.14637075331934568,
+        "earthworks": {
+          "cut_m3": 11481.582531826702,
+          "fill_m3": 15664.987479745345,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.687663638290388,
+          "left_daylight_m": 12.561418214807082,
+          "right_daylight_m": 12.687663638290388,
+          "mean_width_m": 13.22322433002897,
+          "footprint_area_m2": 106414.695116394,
+          "curvature_cut_m3": 11481.562351018374,
+          "curvature_fill_m3": 15664.97049011165,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 1.0913936421275139e-11,
+          "footprint_area_error_m2": 3.7834979593753815e-10
+        },
+        "spatial": {
+          "wet_m": 430.0,
+          "reserve_m": -13.0,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5066.839279235667
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -250.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": -8.0,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "fail",
+          "heritage_overlap_m2": 6400.0,
+          "floodplain_area_m2": 15480.0
+        }
+      },
+      {
+        "name": "Direct",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1914300509,
+          "4000": 1980300509
+        },
+        "offset_m": 0,
+        "length_m": 8000.0,
+        "samples": 801,
+        "peak_pct": 1.1499209404593596,
+        "min_k_m_per_pct": 120.35494848167971,
+        "objective_m": 115.3855384769234,
+        "floor_margin_m": 0.11408956699928297,
+        "analytic_margin_m": 0.11408956699928297,
+        "earthworks": {
+          "cut_m3": 13871.47272317089,
+          "fill_m3": 17962.143458293394,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.598214998853305,
+          "left_daylight_m": 12.516733970489867,
+          "right_daylight_m": 12.598214998853305,
+          "mean_width_m": 13.422223446316542,
+          "footprint_area_m2": 107377.7875705324,
+          "curvature_cut_m3": 13871.47272317089,
+          "curvature_fill_m3": 17962.143458293394,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 0.0
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": -23.0,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5050.0
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              0.0
+            ]
+          ],
+          "crossing_contacts": [
+            "ambiguous"
+          ],
+          "geometric_reserve_m": -18.0,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "fail",
+          "heritage_overlap_m2": 28800.0,
+          "floodplain_area_m2": 6231.600000000013
+        }
+      },
+      {
+        "name": "N250",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1968871289,
+          "4000": 2034871289
+        },
+        "offset_m": 250,
+        "length_m": 8047.576710710455,
+        "samples": 811,
+        "peak_pct": 1.1597031487133935,
+        "min_k_m_per_pct": 105.79588676105652,
+        "objective_m": 149.6940149531576,
+        "floor_margin_m": 2.842170943040401e-14,
+        "analytic_margin_m": 0.010465920524950434,
+        "earthworks": {
+          "cut_m3": 15631.407186063205,
+          "fill_m3": 26815.488861812635,
+          "sampled_width_m": 13.5,
+          "daylight_m": 13.129677447579054,
+          "left_daylight_m": 13.019915599698244,
+          "right_daylight_m": 13.129677447579054,
+          "mean_width_m": 13.799689420507834,
+          "footprint_area_m2": 111054.0587978557,
+          "curvature_cut_m3": 15631.520118910805,
+          "curvature_fill_m3": 26815.489568232442,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 1.1350493878126144e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": -13.5,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4946.839279235667,
+            5186.839279235667
+          ],
+          "crossing_xy_m": [
+            [
+              4930.0,
+              250.0
+            ],
+            [
+              5170.0,
+              250.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": -8.5,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "fail",
+          "heritage_overlap_m2": 6800.0,
+          "floodplain_area_m2": 8140.0
+        }
+      },
+      {
+        "name": "N300",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1974756957,
+          "4000": 2040756957
+        },
+        "offset_m": 300,
+        "length_m": 8067.149758896122,
+        "samples": 812,
+        "peak_pct": 1.2237488442634834,
+        "min_k_m_per_pct": 102.19496628624316,
+        "objective_m": 152.53513591959103,
+        "floor_margin_m": -2.842170943040401e-14,
+        "analytic_margin_m": 0.010459965072470823,
+        "earthworks": {
+          "cut_m3": 16850.926063393876,
+          "fill_m3": 26473.52368463376,
+          "sampled_width_m": 13.5,
+          "daylight_m": 13.081234939287372,
+          "left_daylight_m": 12.968745936152342,
+          "right_daylight_m": 13.081234939287372,
+          "mean_width_m": 13.831826025237646,
+          "footprint_area_m2": 111583.42384511161,
+          "curvature_cut_m3": 16851.0678944485,
+          "curvature_fill_m3": 26473.52866813535,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 1.0913936421275139e-11,
+          "footprint_area_error_m2": 8.440110832452774e-10
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 36.5,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4930.075992725841,
+            5218.075992725841
+          ],
+          "crossing_xy_m": [
+            [
+              4906.0,
+              300.0
+            ],
+            [
+              5194.0,
+              300.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 41.5,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8140.0
+        }
+      },
+      {
+        "name": "N350",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1981528644,
+          "4000": 2047528644
+        },
+        "offset_m": 350,
+        "length_m": 8089.565628494572,
+        "samples": 817,
+        "peak_pct": 1.3089155347767858,
+        "min_k_m_per_pct": 95.25365498105238,
+        "objective_m": 155.5635186533272,
+        "floor_margin_m": 1.4210854715202004e-14,
+        "analytic_margin_m": 0.010439299878910901,
+        "earthworks": {
+          "cut_m3": 17101.2264890888,
+          "fill_m3": 27245.554693289683,
+          "sampled_width_m": 13.5,
+          "daylight_m": 13.000854544590828,
+          "left_daylight_m": 12.885112081432679,
+          "right_daylight_m": 13.000854544590828,
+          "mean_width_m": 13.864582257695025,
+          "footprint_area_m2": 112158.42803859082,
+          "curvature_cut_m3": 17101.38579983376,
+          "curvature_fill_m3": 27245.52929946195,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 1.0913936421275139e-11,
+          "footprint_area_error_m2": 1.6443664208054543e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 86.5,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4914.527178408116,
+            5250.527178408116
+          ],
+          "crossing_xy_m": [
+            [
+              4882.0,
+              350.0
+            ],
+            [
+              5218.0,
+              350.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 91.49999999999999,
+          "reserve_difference_m": 4.999999999999986,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8140.0
+        }
+      },
+      {
+        "name": "N450",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1996356850,
+          "4000": 2062356850
+        },
+        "offset_m": 450,
+        "length_m": 8142.186253188393,
+        "samples": 820,
+        "peak_pct": 1.4264554833508,
+        "min_k_m_per_pct": 87.59667305340196,
+        "objective_m": 161.22052322485618,
+        "floor_margin_m": -2.842170943040401e-14,
+        "analytic_margin_m": 0.0013553207439542803,
+        "earthworks": {
+          "cut_m3": 19102.41724224797,
+          "fill_m3": 27050.84614496645,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.578494587764068,
+          "left_daylight_m": 12.432447791308647,
+          "right_daylight_m": 12.578494587764068,
+          "mean_width_m": 13.92401666060972,
+          "footprint_area_m2": 113371.76637720579,
+          "curvature_cut_m3": 19102.579234933382,
+          "curvature_fill_m3": 27050.725553537708,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 1.0913936421275139e-11,
+          "footprint_area_error_m2": 6.693881005048752e-10
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 187.0,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4886.9323553110335,
+            5318.9323553110335
+          ],
+          "crossing_xy_m": [
+            [
+              4834.0,
+              450.0
+            ],
+            [
+              5266.0,
+              450.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 192.0,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 7920.0
+        }
+      },
+      {
+        "name": "N600",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 2023034764,
+          "4000": 2089034764
+        },
+        "offset_m": 600,
+        "length_m": 8238.325103027148,
+        "samples": 829,
+        "peak_pct": 1.5940788836911568,
+        "min_k_m_per_pct": 78.21811067316634,
+        "objective_m": 169.27513766314252,
+        "floor_margin_m": -4.263256414560601e-14,
+        "analytic_margin_m": 0.00864596169853371,
+        "earthworks": {
+          "cut_m3": 19756.71183995241,
+          "fill_m3": 29467.31123344181,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.540522890748548,
+          "left_daylight_m": 12.49188450177867,
+          "right_daylight_m": 12.540522890748548,
+          "mean_width_m": 14.001386762030727,
+          "footprint_area_m2": 115347.59653742,
+          "curvature_cut_m3": 19756.896561860423,
+          "curvature_fill_m3": 29467.014526320356,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 1.4551915228366852e-11,
+          "footprint_area_error_m2": 1.4551915228366852e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 337.0,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4853.757064220795,
+            5429.757064220795
+          ],
+          "crossing_xy_m": [
+            [
+              4762.0,
+              600.0
+            ],
+            [
+              5338.0,
+              600.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 342.0,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 7920.0
+        }
+      },
+      {
+        "name": "N750",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 2055641445,
+          "4000": 2121641445
+        },
+        "offset_m": 750,
+        "length_m": 8352.396502453603,
+        "samples": 839,
+        "peak_pct": 1.7402375385533277,
+        "min_k_m_per_pct": 71.07438241173381,
+        "objective_m": 178.23725726141637,
+        "floor_margin_m": 1.4210854715202004e-14,
+        "analytic_margin_m": 0.004590137640192893,
+        "earthworks": {
+          "cut_m3": 21133.145260028185,
+          "fill_m3": 32263.640702310742,
+          "sampled_width_m": 13.5,
+          "daylight_m": 13.348799475563444,
+          "left_daylight_m": 13.256778145650996,
+          "right_daylight_m": 13.348799475563444,
+          "mean_width_m": 14.078946016750692,
+          "footprint_area_m2": 117592.5237447427,
+          "curvature_cut_m3": 21133.44230214241,
+          "curvature_fill_m3": 32263.23066681727,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 7.275957614183426e-11
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 486.5,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4829.582239399523,
+            5549.582239399523
+          ],
+          "crossing_xy_m": [
+            [
+              4690.0,
+              750.0
+            ],
+            [
+              5410.0,
+              750.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 491.49999999999994,
+          "reserve_difference_m": 4.999999999999943,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8140.0
+        }
+      },
+      {
+        "name": "N900",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 2093354687,
+          "4000": 2159354687
+        },
+        "offset_m": 900,
+        "length_m": 8482.218771190566,
+        "samples": 854,
+        "peak_pct": 1.9021679692673914,
+        "min_k_m_per_pct": 64.53683087128887,
+        "objective_m": 190.62256413032293,
+        "floor_margin_m": 1.4210854715202004e-14,
+        "analytic_margin_m": 0.00695697152475816,
+        "earthworks": {
+          "cut_m3": 23161.22908984433,
+          "fill_m3": 35320.1915039231,
+          "sampled_width_m": 13.5,
+          "daylight_m": 13.397840323795451,
+          "left_daylight_m": 13.270523462077248,
+          "right_daylight_m": 13.397840323795451,
+          "mean_width_m": 14.195204415625364,
+          "footprint_area_m2": 120406.29715332438,
+          "curvature_cut_m3": 23161.559659288887,
+          "curvature_fill_m3": 35319.633037587635,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 1.7462298274040222e-10
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 636.5,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4813.484487752264,
+            5677.484487752264
+          ],
+          "crossing_xy_m": [
+            [
+              4618.0,
+              900.0
+            ],
+            [
+              5482.0,
+              900.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 641.4999999999999,
+          "reserve_difference_m": 4.999999999999886,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8140.0
+        }
+      }
+    ],
+    "max_archive_errors": {
+      "s": 0.004996792200017808,
+      "x": 0.004992312519789266,
+      "y": 0.00499093545931828,
+      "terrain": 0.004997781058833084,
+      "design": 0.004999136453022857,
+      "vip": 4.999039128961158e-05,
+      "length": 0.004896972852293402,
+      "peak": 0.00045548335080014546
+    },
+    "probes": [
+      {
+        "name": "S325",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1948364432,
+          "4000": 2096264432
+        },
+        "offset_m": -325,
+        "length_m": 8078.014655231385,
+        "samples": 812,
+        "peak_pct": 1.117401602691184,
+        "min_k_m_per_pct": 156.9303514902534,
+        "objective_m": 96.99211199951517,
+        "floor_margin_m": 0.1996215531106884,
+        "analytic_margin_m": 0.20942778703785336,
+        "earthworks": {
+          "cut_m3": 10616.372878200264,
+          "fill_m3": 15439.853975127355,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.848243704371683,
+          "left_daylight_m": 12.720400469433308,
+          "right_daylight_m": 12.848243704371683,
+          "mean_width_m": 13.171633552042394,
+          "footprint_area_m2": 106400.43152547914,
+          "curvature_cut_m3": 10616.381657677519,
+          "curvature_fill_m3": 15439.851205813851,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 5.4569682106375694e-12,
+          "footprint_area_error_m2": 1.7316779121756554e-09
+        },
+        "spatial": {
+          "wet_m": 493.0,
+          "reserve_m": 62.0,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5078.151940685354
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -325.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 66.99999999999999,
+          "reserve_difference_m": 4.999999999999986,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 17748.0
+        }
+      },
+      {
+        "name": "S312",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1946343367,
+          "4000": 2090967367
+        },
+        "offset_m": -312,
+        "length_m": 8072.2777751401,
+        "samples": 814,
+        "peak_pct": 1.120018146927953,
+        "min_k_m_per_pct": 156.59389537744528,
+        "objective_m": 97.63454346369889,
+        "floor_margin_m": 0.18969560698222665,
+        "analytic_margin_m": 0.1982340423944322,
+        "earthworks": {
+          "cut_m3": 11172.126026200815,
+          "fill_m3": 15069.1277440557,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.804927441788815,
+          "left_daylight_m": 12.677515213340541,
+          "right_daylight_m": 12.804927441788815,
+          "mean_width_m": 13.180484984046606,
+          "footprint_area_m2": 106396.31682233146,
+          "curvature_cut_m3": 11172.126366688035,
+          "curvature_fill_m3": 15069.11747696125,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 9.094947017729282e-12,
+          "footprint_area_error_m2": 1.4551915228366852e-10
+        },
+        "spatial": {
+          "wet_m": 482.0799999999999,
+          "reserve_m": 49.0,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5075.994820165785
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -312.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 54.0,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 17354.879999999997
+        }
+      },
+      {
+        "name": "S318",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1947258246,
+          "4000": 2093394246
+        },
+        "offset_m": -318,
+        "length_m": 8074.902302676353,
+        "samples": 813,
+        "peak_pct": 1.1231988151188264,
+        "min_k_m_per_pct": 155.0202406702243,
+        "objective_m": 97.33918742272708,
+        "floor_margin_m": 0.19769568695068074,
+        "analytic_margin_m": 0.20184288982154897,
+        "earthworks": {
+          "cut_m3": 10667.025529926525,
+          "fill_m3": 15481.718819457394,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.810049372530562,
+          "left_daylight_m": 12.682586182214171,
+          "right_daylight_m": 12.810049372530562,
+          "mean_width_m": 13.176579106284127,
+          "footprint_area_m2": 106399.35992031351,
+          "curvature_cut_m3": 10667.02677681387,
+          "curvature_fill_m3": 15481.709527383178,
+          "max_daylight_error_m": 1.509903313490213e-14,
+          "max_volume_error_m3": 9.094947017729282e-12,
+          "footprint_area_error_m2": 1.2369127944111824e-09
+        },
+        "spatial": {
+          "wet_m": 487.1200000000008,
+          "reserve_m": 55.0,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5076.9803188243595
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -318.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 60.0,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 17536.319999999996
+        }
+      },
+      {
+        "name": "S315",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1946815869,
+          "4000": 2092195869
+        },
+        "offset_m": -315,
+        "length_m": 8073.585030772895,
+        "samples": 814,
+        "peak_pct": 1.1175963080668923,
+        "min_k_m_per_pct": 157.40255638256988,
+        "objective_m": 97.48548456492712,
+        "floor_margin_m": 0.194734495045239,
+        "analytic_margin_m": 0.20138398386562528,
+        "earthworks": {
+          "cut_m3": 11140.242264089018,
+          "fill_m3": 15063.736597935265,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.80526551238755,
+          "left_daylight_m": 12.67784991975189,
+          "right_daylight_m": 12.80526551238755,
+          "mean_width_m": 13.178456901635549,
+          "footprint_area_m2": 106397.16585017218,
+          "curvature_cut_m3": 11140.24223284074,
+          "curvature_fill_m3": 15063.725218181318,
+          "max_daylight_error_m": 1.509903313490213e-14,
+          "max_volume_error_m3": 1.0913936421275139e-11,
+          "footprint_area_error_m2": 1.9063008949160576e-09
+        },
+        "spatial": {
+          "wet_m": 484.60000000000036,
+          "reserve_m": 52.0,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5076.485402004724
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -315.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 57.0,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 17445.59999999998
+        }
+      },
+      {
+        "name": "S313",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1946500283,
+          "4000": 2091376283
+        },
+        "offset_m": -313,
+        "length_m": 8072.712411511477,
+        "samples": 814,
+        "peak_pct": 1.1192090278319031,
+        "min_k_m_per_pct": 156.86287533286932,
+        "objective_m": 97.58468802372163,
+        "floor_margin_m": 0.1912996068478492,
+        "analytic_margin_m": 0.19927699030151302,
+        "earthworks": {
+          "cut_m3": 11160.810000239275,
+          "fill_m3": 15067.83048323901,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.80519692096655,
+          "left_daylight_m": 12.677782011033543,
+          "right_daylight_m": 12.80519692096655,
+          "mean_width_m": 13.179803223574746,
+          "footprint_area_m2": 106396.53954486497,
+          "curvature_cut_m3": 11160.810186472456,
+          "curvature_fill_m3": 15067.819814951246,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 9.094947017729282e-12,
+          "footprint_area_error_m2": 1.775333657860756e-09
+        },
+        "spatial": {
+          "wet_m": 482.9200000000001,
+          "reserve_m": 50.0,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5076.157865316741
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -313.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 55.0,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 17385.120000000003
+        }
+      },
+      {
+        "name": "N325",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1978115783,
+          "4000": 2044115783
+        },
+        "offset_m": 325,
+        "length_m": 8078.014655231385,
+        "samples": 812,
+        "peak_pct": 1.2449378993828941,
+        "min_k_m_per_pct": 100.12958760426841,
+        "objective_m": 153.94203258324387,
+        "floor_margin_m": 2.842170943040401e-14,
+        "analytic_margin_m": 4.776404692563574e-05,
+        "earthworks": {
+          "cut_m3": 17647.462200324,
+          "fill_m3": 26215.07032163963,
+          "sampled_width_m": 13.5,
+          "daylight_m": 13.051972332079833,
+          "left_daylight_m": 12.93942233451891,
+          "right_daylight_m": 13.051972332079833,
+          "mean_width_m": 13.846637578027503,
+          "footprint_area_m2": 111853.33588358268,
+          "curvature_cut_m3": 17647.6135303207,
+          "curvature_fill_m3": 26215.068240950008,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 3.637978807091713e-12,
+          "footprint_area_error_m2": 5.820766091346741e-11
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 61.5,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4922.151940685354,
+            5234.151940685354
+          ],
+          "crossing_xy_m": [
+            [
+              4894.0,
+              325.0
+            ],
+            [
+              5206.0,
+              325.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 66.49999999999999,
+          "reserve_difference_m": 4.999999999999986,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8140.0
+        }
+      },
+      {
+        "name": "N312",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1976464258,
+          "4000": 2042464258
+        },
+        "offset_m": 312,
+        "length_m": 8072.2777751401,
+        "samples": 814,
+        "peak_pct": 1.2378555132919817,
+        "min_k_m_per_pct": 100.67160709293513,
+        "objective_m": 153.31085735047014,
+        "floor_margin_m": -1.4210854715202004e-14,
+        "analytic_margin_m": 0.00851584401655714,
+        "earthworks": {
+          "cut_m3": 17482.53557948272,
+          "fill_m3": 26163.65763990673,
+          "sampled_width_m": 13.5,
+          "daylight_m": 13.094363263818947,
+          "left_daylight_m": 12.983222185942992,
+          "right_daylight_m": 13.094363263818947,
+          "mean_width_m": 13.839552815360355,
+          "footprint_area_m2": 111716.72336452489,
+          "curvature_cut_m3": 17482.682634641962,
+          "curvature_fill_m3": 26163.660801033944,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 1.0913936421275139e-11,
+          "footprint_area_error_m2": 1.6007106751203537e-10
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 48.5,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4926.234820165785,
+            5225.7548201657855
+          ],
+          "crossing_xy_m": [
+            [
+              4900.24,
+              312.0
+            ],
+            [
+              5199.76,
+              312.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 53.5,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8140.0
+        }
+      },
+      {
+        "name": "N318",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1977241300,
+          "4000": 2043241300
+        },
+        "offset_m": 318,
+        "length_m": 8074.902302676353,
+        "samples": 813,
+        "peak_pct": 1.2411202597980964,
+        "min_k_m_per_pct": 100.4208528008361,
+        "objective_m": 153.65322292818104,
+        "floor_margin_m": 0.0,
+        "analytic_margin_m": 0.00673346917562867,
+        "earthworks": {
+          "cut_m3": 17549.801418628438,
+          "fill_m3": 26207.306196179154,
+          "sampled_width_m": 13.5,
+          "daylight_m": 13.08614169287607,
+          "left_daylight_m": 12.966601753264674,
+          "right_daylight_m": 13.08614169287607,
+          "mean_width_m": 13.843024866955414,
+          "footprint_area_m2": 111781.07079767573,
+          "curvature_cut_m3": 17549.950057783317,
+          "curvature_fill_m3": 26207.306740835007,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 3.7834979593753815e-10
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 54.5,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4924.340318824358,
+            5229.620318824359
+          ],
+          "crossing_xy_m": [
+            [
+              4897.36,
+              318.0
+            ],
+            [
+              5202.64,
+              318.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 59.5,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8140.0
+        }
+      },
+      {
+        "name": "N315",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1976791386,
+          "4000": 2042791386
+        },
+        "offset_m": 315,
+        "length_m": 8073.585030772895,
+        "samples": 814,
+        "peak_pct": 1.23949033721948,
+        "min_k_m_per_pct": 100.54588971371466,
+        "objective_m": 153.40360580386317,
+        "floor_margin_m": 1.4210854715202004e-14,
+        "analytic_margin_m": 0.0016359660641569462,
+        "earthworks": {
+          "cut_m3": 17527.202065114132,
+          "fill_m3": 26140.952982945564,
+          "sampled_width_m": 13.5,
+          "daylight_m": 13.081299975890442,
+          "left_daylight_m": 12.96633013218919,
+          "right_daylight_m": 13.081299975890442,
+          "mean_width_m": 13.840434829254013,
+          "footprint_area_m2": 111741.92953018175,
+          "curvature_cut_m3": 17527.349464872037,
+          "curvature_fill_m3": 26140.954546458473,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 2.954038791358471e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 51.5,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4925.285402004724,
+            5227.685402004723
+          ],
+          "crossing_xy_m": [
+            [
+              4898.8,
+              315.0
+            ],
+            [
+              5201.2,
+              315.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 56.5,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8140.0
+        }
+      },
+      {
+        "name": "N313",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1976578522,
+          "4000": 2042578522
+        },
+        "offset_m": 313,
+        "length_m": 8072.712411511477,
+        "samples": 814,
+        "peak_pct": 1.2384010316979985,
+        "min_k_m_per_pct": 100.62962208820183,
+        "objective_m": 153.34893498808344,
+        "floor_margin_m": 4.263256414560601e-14,
+        "analytic_margin_m": 0.006767803497922387,
+        "earthworks": {
+          "cut_m3": 17494.151816266556,
+          "fill_m3": 26162.39901360879,
+          "sampled_width_m": 13.5,
+          "daylight_m": 13.090828457511321,
+          "left_daylight_m": 12.978384188996214,
+          "right_daylight_m": 13.090828457511321,
+          "mean_width_m": 13.83994731958784,
+          "footprint_area_m2": 111725.92013932187,
+          "curvature_cut_m3": 17494.29865052105,
+          "curvature_fill_m3": 26162.4013720604,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 2.1827872842550278e-11,
+          "footprint_area_error_m2": 2.051820047199726e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 49.5,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4925.917865316741,
+            5226.3978653167405
+          ],
+          "crossing_xy_m": [
+            [
+              4899.76,
+              313.0
+            ],
+            [
+              5200.24,
+              313.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 54.5,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8140.0
+        }
+      },
+      {
+        "name": "N314",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1976687496,
+          "4000": 2042687496
+        },
+        "offset_m": 314,
+        "length_m": 8073.148163907541,
+        "samples": 814,
+        "peak_pct": 1.2389459667930445,
+        "min_k_m_per_pct": 100.5877168234135,
+        "objective_m": 153.37984947633947,
+        "floor_margin_m": -1.4210854715202004e-14,
+        "analytic_margin_m": 0.004473156122699606,
+        "earthworks": {
+          "cut_m3": 17508.032123052883,
+          "fill_m3": 26155.801055579133,
+          "sampled_width_m": 13.5,
+          "daylight_m": 13.086438624093505,
+          "left_daylight_m": 12.972719035828923,
+          "right_daylight_m": 13.086438624093505,
+          "mean_width_m": 13.840244517581224,
+          "footprint_area_m2": 111734.348207737,
+          "curvature_cut_m3": 17508.179097886037,
+          "curvature_fill_m3": 26155.802942617018,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 1.0913936421275139e-11,
+          "footprint_area_error_m2": 6.257323548197746e-10
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 50.5,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4925.601392689168,
+            5227.04139268917
+          ],
+          "crossing_xy_m": [
+            [
+              4899.28,
+              314.0
+            ],
+            [
+              5200.72,
+              314.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 55.5,
+          "reserve_difference_m": 5.0,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8140.0
+        }
+      }
+    ],
+    "analytic_floors": [
+      {
+        "name": "S350",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1952427483,
+          "4000": 2106627483
+        },
+        "offset_m": -350,
+        "length_m": 8089.565628494572,
+        "samples": 817,
+        "peak_pct": 1.1011972185562693,
+        "min_k_m_per_pct": 163.61146612229558,
+        "objective_m": 95.75801337853697,
+        "floor_margin_m": 0.22846343329422325,
+        "analytic_margin_m": 0.22846343329422325,
+        "earthworks": {
+          "cut_m3": 10717.577579953422,
+          "fill_m3": 15017.447154504565,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.88532886312662,
+          "left_daylight_m": 12.757116620666647,
+          "right_daylight_m": 12.88532886312662,
+          "mean_width_m": 13.155242300276813,
+          "footprint_area_m2": 106420.01627456819,
+          "curvature_cut_m3": 10717.606736534803,
+          "curvature_fill_m3": 15017.461798938917,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 1.6589183360338211e-09
+        },
+        "spatial": {
+          "wet_m": 514.0,
+          "reserve_m": 87.0,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5082.527178408115
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -350.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 91.99999999999999,
+          "reserve_difference_m": 4.999999999999986,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 18504.0
+        }
+      },
+      {
+        "name": "N350",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1981431893,
+          "4000": 2047431893
+        },
+        "offset_m": 350,
+        "length_m": 8089.565628494572,
+        "samples": 817,
+        "peak_pct": 1.3089155347767858,
+        "min_k_m_per_pct": 95.25365498105238,
+        "objective_m": 155.4229874675516,
+        "floor_margin_m": 0.0,
+        "analytic_margin_m": 0.0,
+        "earthworks": {
+          "cut_m3": 17106.333795972885,
+          "fill_m3": 27186.696725628593,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.98456508446821,
+          "left_daylight_m": 12.869431708622457,
+          "right_daylight_m": 12.98456508446821,
+          "mean_width_m": 13.863227346176132,
+          "footprint_area_m2": 112147.46220995847,
+          "curvature_cut_m3": 17106.490567012712,
+          "curvature_fill_m3": 27186.66969774606,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 1.0913936421275139e-11,
+          "footprint_area_error_m2": 5.820766091346741e-10
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 87.0,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4914.527178408116,
+            5250.527178408116
+          ],
+          "crossing_xy_m": [
+            [
+              4882.0,
+              350.0
+            ],
+            [
+              5218.0,
+              350.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 91.99999999999999,
+          "reserve_difference_m": 4.999999999999986,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 7920.0
+        }
+      }
+    ],
+    "search": {
+      "1000": [
+        {
+          "budget": 1,
+          "stop": "capped",
+          "examined": [
+            "Direct"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 5,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 6,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N350"
+          ],
+          "eligible": 1,
+          "best": [
+            "N350"
+          ],
+          "cost_cents": 1981528644
+        },
+        {
+          "budget": 7,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N350",
+            "S350"
+          ],
+          "eligible": 2,
+          "best": [
+            "S350"
+          ],
+          "cost_cents": 1952427483
+        },
+        {
+          "budget": 15,
+          "stop": "complete",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N350",
+            "S350",
+            "N450",
+            "S450",
+            "N600",
+            "S600",
+            "N750",
+            "S750",
+            "N900",
+            "S900"
+          ],
+          "eligible": 10,
+          "best": [
+            "S350"
+          ],
+          "cost_cents": 1952427483
+        }
+      ],
+      "4000": [
+        {
+          "budget": 1,
+          "stop": "capped",
+          "examined": [
+            "Direct"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 5,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 6,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N350"
+          ],
+          "eligible": 1,
+          "best": [
+            "N350"
+          ],
+          "cost_cents": 2047528644
+        },
+        {
+          "budget": 7,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N350",
+            "S350"
+          ],
+          "eligible": 2,
+          "best": [
+            "N350"
+          ],
+          "cost_cents": 2047528644
+        },
+        {
+          "budget": 15,
+          "stop": "complete",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N350",
+            "S350",
+            "N450",
+            "S450",
+            "N600",
+            "S600",
+            "N750",
+            "S750",
+            "N900",
+            "S900"
+          ],
+          "eligible": 10,
+          "best": [
+            "N350"
+          ],
+          "cost_cents": 2047528644
+        }
+      ]
+    },
+    "expanded_search": {
+      "1000": [
+        {
+          "budget": 1,
+          "stop": "capped",
+          "examined": [
+            "Direct"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 5,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 6,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N312"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 7,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N312",
+            "S312"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 26,
+          "stop": "complete",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N312",
+            "S312",
+            "N313",
+            "S313",
+            "N314",
+            "S315",
+            "N315",
+            "S318",
+            "N318",
+            "S325",
+            "N325",
+            "S350",
+            "N350",
+            "S450",
+            "N450",
+            "S600",
+            "N600",
+            "S750",
+            "N750",
+            "S900",
+            "N900"
+          ],
+          "eligible": 18,
+          "best": [
+            "S313"
+          ],
+          "cost_cents": 1946500283
+        }
+      ],
+      "4000": [
+        {
+          "budget": 1,
+          "stop": "capped",
+          "examined": [
+            "Direct"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 5,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 6,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N312"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 7,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N312",
+            "S312"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 26,
+          "stop": "complete",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N312",
+            "S312",
+            "N313",
+            "S313",
+            "N314",
+            "S315",
+            "N315",
+            "S318",
+            "N318",
+            "S325",
+            "N325",
+            "S350",
+            "N350",
+            "S450",
+            "N450",
+            "S600",
+            "N600",
+            "S750",
+            "N750",
+            "S900",
+            "N900"
+          ],
+          "eligible": 18,
+          "best": [
+            "N314"
+          ],
+          "cost_cents": 2042687496
+        }
+      ]
+    },
+    "elapsed_s": {
+      "original": 39.10008389999996,
+      "bracket": 28.963955300000066,
+      "analytic_floors": 5.440074999999979,
+      "screens": 0.05476139999996121
+    }
+  },
+  "refined": {
+    "longitudinal_m": 5,
+    "lateral_m": 0.25,
+    "rows": [
+      {
+        "name": "S900",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 2075971108,
+          "4000": 2368771108
+        },
+        "offset_m": -900,
+        "length_m": 8482.218771190566,
+        "samples": 1702,
+        "peak_pct": 0.990043951784805,
+        "min_k_m_per_pct": 238.17894924136408,
+        "objective_m": 75.39419928797433,
+        "floor_margin_m": 0.5815695958344378,
+        "analytic_margin_m": 0.5830561560910326,
+        "earthworks": {
+          "cut_m3": 7767.340102701296,
+          "fill_m3": 12945.425492315542,
+          "sampled_width_m": 14.0,
+          "daylight_m": 13.772850940919529,
+          "left_daylight_m": 13.635807632819349,
+          "right_daylight_m": 13.772850940919529,
+          "mean_width_m": 12.862193389418806,
+          "footprint_area_m2": 109100.22342059712,
+          "curvature_cut_m3": 7767.659387549816,
+          "curvature_fill_m3": 12945.450841091184,
+          "max_daylight_error_m": 2.1316282072803006e-14,
+          "max_volume_error_m3": 4.547473508864641e-12,
+          "footprint_area_error_m2": 8.469214662909508e-09
+        },
+        "spatial": {
+          "wet_m": 976.0,
+          "reserve_m": 638.5,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5245.484487752264
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -900.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 641.0,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 37088.0
+        }
+      },
+      {
+        "name": "S750",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 2036338885,
+          "4000": 2291338885
+        },
+        "offset_m": -750,
+        "length_m": 8352.396502453603,
+        "samples": 1673,
+        "peak_pct": 1.028025785208682,
+        "min_k_m_per_pct": 214.4479455818891,
+        "objective_m": 79.55727004199356,
+        "floor_margin_m": 0.47980543507448203,
+        "analytic_margin_m": 0.48205963811854247,
+        "earthworks": {
+          "cut_m3": 8389.810681076773,
+          "fill_m3": 13172.21933613593,
+          "sampled_width_m": 13.75,
+          "daylight_m": 13.527183741492006,
+          "left_daylight_m": 13.392584884273782,
+          "right_daylight_m": 13.527183741492006,
+          "mean_width_m": 12.922797799150302,
+          "footprint_area_m2": 107936.5817889679,
+          "curvature_cut_m3": 8390.058875029401,
+          "curvature_fill_m3": 13172.274346141665,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 5.4569682106375694e-12,
+          "footprint_area_error_m2": 5.340552888810635e-09
+        },
+        "spatial": {
+          "wet_m": 850.0,
+          "reserve_m": 488.75,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5189.582239399523
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -750.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 491.24999999999994,
+          "reserve_difference_m": 2.499999999999943,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 31875.0
+        }
+      },
+      {
+        "name": "S600",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 2001042060,
+          "4000": 2218242060
+        },
+        "offset_m": -600,
+        "length_m": 8238.325103027148,
+        "samples": 1653,
+        "peak_pct": 1.0660120662513584,
+        "min_k_m_per_pct": 200.09367355132423,
+        "objective_m": 85.41053607799292,
+        "floor_margin_m": 0.34831246757950396,
+        "analytic_margin_m": 0.3509177677503459,
+        "earthworks": {
+          "cut_m3": 9224.311045650964,
+          "fill_m3": 13670.431868615251,
+          "sampled_width_m": 13.25,
+          "daylight_m": 13.200829750552872,
+          "left_daylight_m": 13.069478196678055,
+          "right_daylight_m": 13.200829750552872,
+          "mean_width_m": 13.006673532287497,
+          "footprint_area_m2": 107153.35700447038,
+          "curvature_cut_m3": 9224.47031542027,
+          "curvature_fill_m3": 13670.481956276097,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 4.030880518257618e-09
+        },
+        "spatial": {
+          "wet_m": 724.0,
+          "reserve_m": 339.25,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5141.757064220795
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -600.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 341.75,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 26426.0
+        }
+      },
+      {
+        "name": "S450",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1970143956,
+          "4000": 2149543956
+        },
+        "offset_m": -450,
+        "length_m": 8142.186253188393,
+        "samples": 1632,
+        "peak_pct": 1.0861044714023285,
+        "min_k_m_per_pct": 182.65260126990057,
+        "objective_m": 91.39414494658921,
+        "floor_margin_m": 0.25927769105373955,
+        "analytic_margin_m": 0.25940276055906963,
+        "earthworks": {
+          "cut_m3": 10100.582375686608,
+          "fill_m3": 14378.85127259368,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.96978056750738,
+          "left_daylight_m": 12.840728010014836,
+          "right_daylight_m": 12.96978056750738,
+          "mean_width_m": 13.09313118186538,
+          "footprint_area_m2": 106606.76086230842,
+          "curvature_cut_m3": 10100.659294193638,
+          "curvature_fill_m3": 14378.884028518598,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 6.83940015733242e-10
+        },
+        "spatial": {
+          "wet_m": 598.0,
+          "reserve_m": 189.5,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5102.9323553110335
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -450.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 191.99999999999997,
+          "reserve_difference_m": 2.4999999999999716,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 21528.0
+        }
+      },
+      {
+        "name": "S350",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1952432173,
+          "4000": 2106632173
+        },
+        "offset_m": -350,
+        "length_m": 8089.565628494572,
+        "samples": 1625,
+        "peak_pct": 1.1012651033778522,
+        "min_k_m_per_pct": 163.59361990767275,
+        "objective_m": 95.78866392506505,
+        "floor_margin_m": 0.2289027835152666,
+        "analytic_margin_m": 0.23110917314441792,
+        "earthworks": {
+          "cut_m3": 10708.330243610648,
+          "fill_m3": 15029.300350524554,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.899907416761888,
+          "left_daylight_m": 12.77155011568104,
+          "right_daylight_m": 12.899907416761888,
+          "mean_width_m": 13.155222147817089,
+          "footprint_area_m2": 106420.01721674378,
+          "curvature_cut_m3": 10708.359694341209,
+          "curvature_fill_m3": 15029.315238428588,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 5.4569682106375694e-12,
+          "footprint_area_error_m2": 1.5425030142068863e-09
+        },
+        "spatial": {
+          "wet_m": 514.0,
+          "reserve_m": 89.5,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5082.527178408115
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -350.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 91.99999999999999,
+          "reserve_difference_m": 2.499999999999986,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 18504.0
+        }
+      },
+      {
+        "name": "S300",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1944493179,
+          "4000": 2086093179
+        },
+        "offset_m": -300,
+        "length_m": 8067.149758896122,
+        "samples": 1619,
+        "peak_pct": 1.1246277969430123,
+        "min_k_m_per_pct": 154.204589035184,
+        "objective_m": 98.23126374120463,
+        "floor_margin_m": 0.18376746846136882,
+        "analytic_margin_m": 0.18637869515279704,
+        "earthworks": {
+          "cut_m3": 11198.677988245052,
+          "fill_m3": 15201.45076762975,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.789560215293289,
+          "left_daylight_m": 12.66230089619369,
+          "right_daylight_m": 12.789560215293289,
+          "mean_width_m": 13.188630332798251,
+          "footprint_area_m2": 106394.56901819372,
+          "curvature_cut_m3": 11198.670522713892,
+          "curvature_fill_m3": 15201.43436722932,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 9.094947017729282e-12,
+          "footprint_area_error_m2": 2.9103830456733704e-10
+        },
+        "spatial": {
+          "wet_m": 472.0,
+          "reserve_m": 39.5,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5074.075992725841
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -300.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 41.99999999999999,
+          "reserve_difference_m": 2.499999999999993,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 16992.0
+        }
+      },
+      {
+        "name": "S250",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1937326502,
+          "4000": 2066326502
+        },
+        "offset_m": -250,
+        "length_m": 8047.576710710455,
+        "samples": 1615,
+        "peak_pct": 1.1143301925297369,
+        "min_k_m_per_pct": 148.72520543947385,
+        "objective_m": 100.65185510970483,
+        "floor_margin_m": 0.14624353306518856,
+        "analytic_margin_m": 0.14814859715788486,
+        "earthworks": {
+          "cut_m3": 11456.437247145426,
+          "fill_m3": 15687.799030789822,
+          "sampled_width_m": 12.75,
+          "daylight_m": 12.690116700236437,
+          "left_daylight_m": 12.563846869283541,
+          "right_daylight_m": 12.690116700236437,
+          "mean_width_m": 13.223055311563234,
+          "footprint_area_m2": 106413.45683251835,
+          "curvature_cut_m3": 11456.417628538351,
+          "curvature_fill_m3": 15687.782597399457,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 9.094947017729282e-12,
+          "footprint_area_error_m2": 1.0913936421275139e-09
+        },
+        "spatial": {
+          "wet_m": 430.0,
+          "reserve_m": -10.25,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5066.839279235667
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -250.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": -7.75,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "fail",
+          "heritage_overlap_m2": 6200.0,
+          "floodplain_area_m2": 15265.0
+        }
+      },
+      {
+        "name": "Direct",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1914299210,
+          "4000": 1980299210
+        },
+        "offset_m": 0,
+        "length_m": 8000.0,
+        "samples": 1601,
+        "peak_pct": 1.1499209404593596,
+        "min_k_m_per_pct": 120.35494848167971,
+        "objective_m": 115.3855384769234,
+        "floor_margin_m": 0.11408956699928297,
+        "analytic_margin_m": 0.11408956699928297,
+        "earthworks": {
+          "cut_m3": 13870.934710446425,
+          "fill_m3": 17961.95969055938,
+          "sampled_width_m": 12.75,
+          "daylight_m": 12.601970819023776,
+          "left_daylight_m": 12.516734963734537,
+          "right_daylight_m": 12.601970819023776,
+          "mean_width_m": 13.422026653003362,
+          "footprint_area_m2": 107376.2132240272,
+          "curvature_cut_m3": 13870.934710446425,
+          "curvature_fill_m3": 17961.95969055938,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 3.637978807091713e-12,
+          "footprint_area_error_m2": 3.4924596548080444e-10
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": -20.25,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5050.0
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              0.0
+            ]
+          ],
+          "crossing_contacts": [
+            "ambiguous"
+          ],
+          "geometric_reserve_m": -17.75,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "fail",
+          "heritage_overlap_m2": 28400.0,
+          "floodplain_area_m2": 6141.056250000007
+        }
+      },
+      {
+        "name": "N250",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1968775820,
+          "4000": 2034775820
+        },
+        "offset_m": 250,
+        "length_m": 8047.576710710455,
+        "samples": 1615,
+        "peak_pct": 1.1599461193511038,
+        "min_k_m_per_pct": 105.78001061331437,
+        "objective_m": 149.62969541054616,
+        "floor_margin_m": -1.4210854715202004e-14,
+        "analytic_margin_m": 0.0019218457639311737,
+        "earthworks": {
+          "cut_m3": 15649.552148477267,
+          "fill_m3": 26744.305489084785,
+          "sampled_width_m": 13.25,
+          "daylight_m": 13.113532799662456,
+          "left_daylight_m": 13.01260540433872,
+          "right_daylight_m": 13.113532799662456,
+          "mean_width_m": 13.798278350251346,
+          "footprint_area_m2": 111042.82753588907,
+          "curvature_cut_m3": 15649.66500184865,
+          "curvature_fill_m3": 26744.306177809205,
+          "max_daylight_error_m": 1.509903313490213e-14,
+          "max_volume_error_m3": 5.4569682106375694e-12,
+          "footprint_area_error_m2": 1.7025740817189217e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": -10.75,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4946.839279235667,
+            5186.839279235667
+          ],
+          "crossing_xy_m": [
+            [
+              4930.0,
+              250.0
+            ],
+            [
+              5170.0,
+              250.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": -8.25,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "fail",
+          "heritage_overlap_m2": 6600.0,
+          "floodplain_area_m2": 8030.0
+        }
+      },
+      {
+        "name": "N300",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1974665050,
+          "4000": 2040665050
+        },
+        "offset_m": 300,
+        "length_m": 8067.149758896122,
+        "samples": 1619,
+        "peak_pct": 1.2239300456513735,
+        "min_k_m_per_pct": 102.18406631036184,
+        "objective_m": 152.48124122792464,
+        "floor_margin_m": 0.0,
+        "analytic_margin_m": 0.0019900881161305506,
+        "earthworks": {
+          "cut_m3": 16848.833878199464,
+          "fill_m3": 26424.55678789884,
+          "sampled_width_m": 13.25,
+          "daylight_m": 13.071252304473596,
+          "left_daylight_m": 12.952198523853973,
+          "right_daylight_m": 13.071252304473596,
+          "mean_width_m": 13.83050899554028,
+          "footprint_area_m2": 111572.94758814383,
+          "curvature_cut_m3": 16848.975713253913,
+          "curvature_fill_m3": 26424.562546527493,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 3.637978807091713e-12,
+          "footprint_area_error_m2": 1.8917489796876907e-10
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 39.25,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4930.075992725841,
+            5218.075992725841
+          ],
+          "crossing_xy_m": [
+            [
+              4906.0,
+              300.0
+            ],
+            [
+              5194.0,
+              300.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 41.74999999999999,
+          "reserve_difference_m": 2.499999999999993,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8030.0
+        }
+      },
+      {
+        "name": "N350",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1981437316,
+          "4000": 2047437316
+        },
+        "offset_m": 350,
+        "length_m": 8089.565628494572,
+        "samples": 1625,
+        "peak_pct": 1.3090881342378509,
+        "min_k_m_per_pct": 95.24186352836614,
+        "objective_m": 155.5056968334167,
+        "floor_margin_m": -1.4210854715202004e-14,
+        "analytic_margin_m": 0.0005105725038418996,
+        "earthworks": {
+          "cut_m3": 17104.40133267748,
+          "fill_m3": 27191.64190952698,
+          "sampled_width_m": 13.25,
+          "daylight_m": 13.006095543677384,
+          "left_daylight_m": 12.870225881341774,
+          "right_daylight_m": 13.006095543677384,
+          "mean_width_m": 13.86324869260448,
+          "footprint_area_m2": 112147.8040043133,
+          "curvature_cut_m3": 17104.55768768821,
+          "curvature_fill_m3": 27191.614601165667,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 3.7834979593753815e-10
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 89.25,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4914.527178408116,
+            5250.527178408116
+          ],
+          "crossing_xy_m": [
+            [
+              4882.0,
+              350.0
+            ],
+            [
+              5218.0,
+              350.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 91.74999999999999,
+          "reserve_difference_m": 2.499999999999986,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8030.0
+        }
+      },
+      {
+        "name": "N450",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1996364070,
+          "4000": 2062364070
+        },
+        "offset_m": 450,
+        "length_m": 8142.186253188393,
+        "samples": 1632,
+        "peak_pct": 1.426698502635739,
+        "min_k_m_per_pct": 87.57835384525478,
+        "objective_m": 161.25911394718412,
+        "floor_margin_m": 0.0,
+        "analytic_margin_m": 0.0019938835029336133,
+        "earthworks": {
+          "cut_m3": 19096.137171352155,
+          "fill_m3": 27061.13725447186,
+          "sampled_width_m": 12.75,
+          "daylight_m": 12.596910867100807,
+          "left_daylight_m": 12.438098191007596,
+          "right_daylight_m": 12.596910867100807,
+          "mean_width_m": 13.924131903396995,
+          "footprint_area_m2": 113372.92629805321,
+          "curvature_cut_m3": 19096.29874454028,
+          "curvature_fill_m3": 27061.016382866997,
+          "max_daylight_error_m": 1.509903313490213e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 3.2014213502407074e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 189.75,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4886.9323553110335,
+            5318.9323553110335
+          ],
+          "crossing_xy_m": [
+            [
+              4834.0,
+              450.0
+            ],
+            [
+              5266.0,
+              450.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 192.24999999999997,
+          "reserve_difference_m": 2.4999999999999716,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 7810.0
+        }
+      },
+      {
+        "name": "N600",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 2023010024,
+          "4000": 2089010024
+        },
+        "offset_m": 600,
+        "length_m": 8238.325103027148,
+        "samples": 1653,
+        "peak_pct": 1.5943432938581692,
+        "min_k_m_per_pct": 78.20510118128374,
+        "objective_m": 169.27328667865484,
+        "floor_margin_m": 0.0,
+        "analytic_margin_m": 0.0004886763383638026,
+        "earthworks": {
+          "cut_m3": 19793.203453982474,
+          "fill_m3": 29417.07516905182,
+          "sampled_width_m": 12.75,
+          "daylight_m": 12.545102979356402,
+          "left_daylight_m": 12.493607476454288,
+          "right_daylight_m": 12.545102979356402,
+          "mean_width_m": 14.001104019887432,
+          "footprint_area_m2": 115345.5619157841,
+          "curvature_cut_m3": 19793.387738699632,
+          "curvature_fill_m3": 29416.778109545714,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 3.637978807091713e-12,
+          "footprint_area_error_m2": 1.1350493878126144e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 339.75,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4853.757064220795,
+            5429.757064220795
+          ],
+          "crossing_xy_m": [
+            [
+              4762.0,
+              600.0
+            ],
+            [
+              5338.0,
+              600.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 342.25,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 7810.0
+        }
+      },
+      {
+        "name": "N750",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 2055623391,
+          "4000": 2121623391
+        },
+        "offset_m": 750,
+        "length_m": 8352.396502453603,
+        "samples": 1673,
+        "peak_pct": 1.740380435195349,
+        "min_k_m_per_pct": 71.07024899076224,
+        "objective_m": 178.2411084949311,
+        "floor_margin_m": 2.842170943040401e-14,
+        "analytic_margin_m": 0.001973843383325402,
+        "earthworks": {
+          "cut_m3": 21133.35242060391,
+          "fill_m3": 32253.403373883775,
+          "sampled_width_m": 13.5,
+          "daylight_m": 13.362038861583793,
+          "left_daylight_m": 13.260546369634989,
+          "right_daylight_m": 13.362038861583793,
+          "mean_width_m": 14.078558609731793,
+          "footprint_area_m2": 117589.64879672599,
+          "curvature_cut_m3": 21133.650340206426,
+          "curvature_fill_m3": 32252.99443209728,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 1.4551915228366852e-11,
+          "footprint_area_error_m2": 1.0622898116707802e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 489.0,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4829.582239399523,
+            5549.582239399523
+          ],
+          "crossing_xy_m": [
+            [
+              4690.0,
+              750.0
+            ],
+            [
+              5410.0,
+              750.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 491.49999999999994,
+          "reserve_difference_m": 2.499999999999943,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8140.0
+        }
+      },
+      {
+        "name": "N900",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 2093321284,
+          "4000": 2159321284
+        },
+        "offset_m": 900,
+        "length_m": 8482.218771190566,
+        "samples": 1702,
+        "peak_pct": 1.9023455183583255,
+        "min_k_m_per_pct": 64.53199462643583,
+        "objective_m": 190.60329339751678,
+        "floor_margin_m": 0.0,
+        "analytic_margin_m": 0.0025627195936834823,
+        "earthworks": {
+          "cut_m3": 23159.369128457653,
+          "fill_m3": 35303.4943107274,
+          "sampled_width_m": 13.5,
+          "daylight_m": 13.403623372614254,
+          "left_daylight_m": 13.282583059561441,
+          "right_daylight_m": 13.403623372614254,
+          "mean_width_m": 14.19450391993923,
+          "footprint_area_m2": 120400.78046774279,
+          "curvature_cut_m3": 23159.701198489267,
+          "curvature_fill_m3": 35302.93642035622,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 4.511093720793724e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 639.0,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4813.484487752264,
+            5677.484487752264
+          ],
+          "crossing_xy_m": [
+            [
+              4618.0,
+              900.0
+            ],
+            [
+              5482.0,
+              900.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 641.5,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8140.0
+        }
+      }
+    ],
+    "max_archive_errors": {},
+    "probes": [
+      {
+        "name": "S325",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1948369260,
+          "4000": 2096269260
+        },
+        "offset_m": -325,
+        "length_m": 8078.014655231385,
+        "samples": 1621,
+        "peak_pct": 1.1174604460738327,
+        "min_k_m_per_pct": 156.916083450229,
+        "objective_m": 97.02425187999843,
+        "floor_margin_m": 0.20733682769396466,
+        "analytic_margin_m": 0.20932892065187048,
+        "earthworks": {
+          "cut_m3": 10616.872119811344,
+          "fill_m3": 15442.036502867928,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.847995160652687,
+          "left_daylight_m": 12.720154398786399,
+          "right_daylight_m": 12.847995160652687,
+          "mean_width_m": 13.171724216435663,
+          "footprint_area_m2": 106401.32624195205,
+          "curvature_cut_m3": 10616.88142295044,
+          "curvature_fill_m3": 15442.034248739157,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 5.4569682106375694e-12,
+          "footprint_area_error_m2": 4.3655745685100555e-11
+        },
+        "spatial": {
+          "wet_m": 493.0,
+          "reserve_m": 64.5,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5078.151940685354
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -325.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 66.99999999999999,
+          "reserve_difference_m": 2.499999999999986,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 17748.0
+        }
+      },
+      {
+        "name": "S312",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1946343246,
+          "4000": 2090967246
+        },
+        "offset_m": -312,
+        "length_m": 8072.2777751401,
+        "samples": 1620,
+        "peak_pct": 1.1200930348455136,
+        "min_k_m_per_pct": 156.57983742328827,
+        "objective_m": 97.65504638519286,
+        "floor_margin_m": 0.19563137582555612,
+        "analytic_margin_m": 0.19820639714835409,
+        "earthworks": {
+          "cut_m3": 11172.021479606068,
+          "fill_m3": 15069.165090869863,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.81902135028033,
+          "left_daylight_m": 12.691468885564493,
+          "right_daylight_m": 12.81902135028033,
+          "mean_width_m": 13.180518219323934,
+          "footprint_area_m2": 106396.73349531995,
+          "curvature_cut_m3": 11172.022608696134,
+          "curvature_fill_m3": 15069.155602479022,
+          "max_daylight_error_m": 1.509903313490213e-14,
+          "max_volume_error_m3": 5.4569682106375694e-12,
+          "footprint_area_error_m2": 1.178705133497715e-09
+        },
+        "spatial": {
+          "wet_m": 482.0799999999999,
+          "reserve_m": 51.5,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5075.994820165785
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -312.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 54.0,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 17354.879999999997
+        }
+      },
+      {
+        "name": "S306",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1945409339,
+          "4000": 2088521339
+        },
+        "offset_m": -306,
+        "length_m": 8069.693480914135,
+        "samples": 1619,
+        "peak_pct": 1.1249594200035726,
+        "min_k_m_per_pct": 154.98767187376038,
+        "objective_m": 97.94475736345741,
+        "floor_margin_m": 0.1904698066253303,
+        "analytic_margin_m": 0.19215204657231766,
+        "earthworks": {
+          "cut_m3": 11159.890485051568,
+          "fill_m3": 15158.316642160753,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.804459500062181,
+          "left_daylight_m": 12.677051928808831,
+          "right_daylight_m": 12.804459500062181,
+          "mean_width_m": 13.184647564903903,
+          "footprint_area_m2": 106395.97781367805,
+          "curvature_cut_m3": 11159.884735263799,
+          "curvature_fill_m3": 15158.300383685488,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 5.4569682106375694e-12,
+          "footprint_area_error_m2": 8.003553375601768e-10
+        },
+        "spatial": {
+          "wet_m": 477.0400000000009,
+          "reserve_m": 45.5,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5075.026691478021
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -306.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 48.0,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 17173.44
+        }
+      },
+      {
+        "name": "S309",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1945874756,
+          "4000": 2089742756
+        },
+        "offset_m": -309,
+        "length_m": 8070.98057777357,
+        "samples": 1621,
+        "peak_pct": 1.12252662365407,
+        "min_k_m_per_pct": 155.7787688015739,
+        "objective_m": 97.80214017303537,
+        "floor_margin_m": 0.19312593688771074,
+        "analytic_margin_m": 0.19513783581747646,
+        "earthworks": {
+          "cut_m3": 11191.836984417738,
+          "fill_m3": 15087.623684097556,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.80865109883651,
+          "left_daylight_m": 12.681201820978545,
+          "right_daylight_m": 12.80865109883651,
+          "mean_width_m": 13.18257230079096,
+          "footprint_area_m2": 106396.21368841933,
+          "curvature_cut_m3": 11191.83702537899,
+          "curvature_fill_m3": 15087.613598970085,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 5.4569682106375694e-12,
+          "footprint_area_error_m2": 1.9063008949160576e-09
+        },
+        "spatial": {
+          "wet_m": 479.5599999999995,
+          "reserve_m": 48.5,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5075.5085808227905
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -309.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 51.0,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 17264.160000000014
+        }
+      },
+      {
+        "name": "S310",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1946030685,
+          "4000": 2090150685
+        },
+        "offset_m": -310,
+        "length_m": 8071.411856708176,
+        "samples": 1621,
+        "peak_pct": 1.121714195510892,
+        "min_k_m_per_pct": 156.0451615989061,
+        "objective_m": 97.75314448372006,
+        "floor_margin_m": 0.1938842199079147,
+        "analytic_margin_m": 0.1961538460294321,
+        "earthworks": {
+          "cut_m3": 11185.606416591829,
+          "fill_m3": 15081.10258114655,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.81225946744983,
+          "left_daylight_m": 12.68477428533484,
+          "right_daylight_m": 12.81225946744983,
+          "mean_width_m": 13.18188948337462,
+          "footprint_area_m2": 106396.38801475703,
+          "curvature_cut_m3": 11185.60685099701,
+          "curvature_fill_m3": 15081.092731256163,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 9.094947017729282e-12,
+          "footprint_area_error_m2": 2.0372681319713593e-10
+        },
+        "spatial": {
+          "wet_m": 480.39999999999964,
+          "reserve_m": 49.5,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5075.670177640865
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -310.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 52.0,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 17294.40000000002
+        }
+      },
+      {
+        "name": "S311",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1946186977,
+          "4000": 2090558977
+        },
+        "offset_m": -311,
+        "length_m": 8071.844256351847,
+        "samples": 1621,
+        "peak_pct": 1.1209035583081794,
+        "min_k_m_per_pct": 156.31212697715472,
+        "objective_m": 97.70418400869801,
+        "floor_margin_m": 0.19471938319678372,
+        "analytic_margin_m": 0.19717668639766828,
+        "earthworks": {
+          "cut_m3": 11179.362999570834,
+          "fill_m3": 15074.659546803397,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.815716074664548,
+          "left_daylight_m": 12.688196498355857,
+          "right_daylight_m": 12.815716074664548,
+          "mean_width_m": 13.18120308356211,
+          "footprint_area_m2": 106396.54760459404,
+          "curvature_cut_m3": 11179.363827609606,
+          "curvature_fill_m3": 15074.649931593369,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 1.0913936421275139e-11,
+          "footprint_area_error_m2": 8.003553375601768e-10
+        },
+        "spatial": {
+          "wet_m": 481.2399999999998,
+          "reserve_m": 50.5,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5075.832257514485
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -311.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 53.0,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 17324.640000000025
+        }
+      },
+      {
+        "name": "N325",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1978114670,
+          "4000": 2044114670
+        },
+        "offset_m": 325,
+        "length_m": 8078.014655231385,
+        "samples": 1621,
+        "peak_pct": 1.2450994411003191,
+        "min_k_m_per_pct": 100.11424401185002,
+        "objective_m": 154.02110908582364,
+        "floor_margin_m": 1.4210854715202004e-14,
+        "analytic_margin_m": 2.397540764320638e-05,
+        "earthworks": {
+          "cut_m3": 17646.774984165622,
+          "fill_m3": 26215.13926808349,
+          "sampled_width_m": 13.25,
+          "daylight_m": 13.06130634541085,
+          "left_daylight_m": 12.939393302440571,
+          "right_daylight_m": 13.06130634541085,
+          "mean_width_m": 13.846753449430972,
+          "footprint_area_m2": 111854.43708669988,
+          "curvature_cut_m3": 17646.925815544164,
+          "curvature_fill_m3": 26215.13678036172,
+          "max_daylight_error_m": 1.509903313490213e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 1.3096723705530167e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 64.25,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4922.151940685354,
+            5234.151940685354
+          ],
+          "crossing_xy_m": [
+            [
+              4894.0,
+              325.0
+            ],
+            [
+              5206.0,
+              325.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 66.74999999999999,
+          "reserve_difference_m": 2.499999999999986,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8030.0
+        }
+      },
+      {
+        "name": "N312",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1976404906,
+          "4000": 2042404906
+        },
+        "offset_m": 312,
+        "length_m": 8072.2777751401,
+        "samples": 1620,
+        "peak_pct": 1.2379444696772917,
+        "min_k_m_per_pct": 100.6647920183896,
+        "objective_m": 153.26621250716505,
+        "floor_margin_m": 1.4210854715202004e-14,
+        "analytic_margin_m": 0.0025701023816964153,
+        "earthworks": {
+          "cut_m3": 17486.55950133965,
+          "fill_m3": 26126.66036379408,
+          "sampled_width_m": 13.25,
+          "daylight_m": 13.089043937611088,
+          "left_daylight_m": 12.973827373562502,
+          "right_daylight_m": 13.089043937611088,
+          "mean_width_m": 13.83858428358385,
+          "footprint_area_m2": 111709.05470955595,
+          "curvature_cut_m3": 17486.705188539145,
+          "curvature_fill_m3": 26126.662576331775,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 7.275957614183426e-11
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 51.25,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4926.234820165785,
+            5225.7548201657855
+          ],
+          "crossing_xy_m": [
+            [
+              4900.24,
+              312.0
+            ],
+            [
+              5199.76,
+              312.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 53.75,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8030.0
+        }
+      },
+      {
+        "name": "N306",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1975429321,
+          "4000": 2041429321
+        },
+        "offset_m": 306,
+        "length_m": 8069.693480914135,
+        "samples": 1619,
+        "peak_pct": 1.2307932977502682,
+        "min_k_m_per_pct": 101.82489069684466,
+        "objective_m": 152.89658343331027,
+        "floor_margin_m": 0.0,
+        "analytic_margin_m": 0.0018337790257874076,
+        "earthworks": {
+          "cut_m3": 17008.526214543126,
+          "fill_m3": 26378.559881542173,
+          "sampled_width_m": 13.25,
+          "daylight_m": 13.055051259745397,
+          "left_daylight_m": 12.941627460252548,
+          "right_daylight_m": 13.055051259745397,
+          "mean_width_m": 13.834672656166086,
+          "footprint_area_m2": 111641.7275020869,
+          "curvature_cut_m3": 17008.670250566665,
+          "curvature_fill_m3": 26378.564457762637,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 1.673470251262188e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 45.25,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4928.146691478022,
+            5221.906691478022
+          ],
+          "crossing_xy_m": [
+            [
+              4903.12,
+              306.0
+            ],
+            [
+              5196.88,
+              306.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 47.75,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8030.0
+        }
+      },
+      {
+        "name": "N309",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1975802849,
+          "4000": 2041802849
+        },
+        "offset_m": 309,
+        "length_m": 8070.98057777357,
+        "samples": 1621,
+        "peak_pct": 1.2342377999707748,
+        "min_k_m_per_pct": 101.64472178389379,
+        "objective_m": 153.07197224039814,
+        "floor_margin_m": 1.4210854715202004e-14,
+        "analytic_margin_m": 0.0005517228463816082,
+        "earthworks": {
+          "cut_m3": 17084.046508471325,
+          "fill_m3": 26353.24353875999,
+          "sampled_width_m": 13.25,
+          "daylight_m": 13.050841283947843,
+          "left_daylight_m": 12.930717725391077,
+          "right_daylight_m": 13.050841283947843,
+          "mean_width_m": 13.83657842120291,
+          "footprint_area_m2": 111674.91614366717,
+          "curvature_cut_m3": 17084.1913004971,
+          "curvature_fill_m3": 26353.247272555654,
+          "max_daylight_error_m": 1.509903313490213e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 5.427864380180836e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 48.25,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4927.188580822791,
+            5223.82858082279
+          ],
+          "crossing_xy_m": [
+            [
+              4901.68,
+              309.0
+            ],
+            [
+              5198.32,
+              309.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 50.75,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8030.0
+        }
+      },
+      {
+        "name": "N310",
+        "eligible_50m": false,
+        "price_cents": {
+          "1000": 1975936572,
+          "4000": 2041936572
+        },
+        "offset_m": 310,
+        "length_m": 8071.411856708176,
+        "samples": 1621,
+        "peak_pct": 1.2353689490012527,
+        "min_k_m_per_pct": 101.5853968587646,
+        "objective_m": 153.1352263150639,
+        "floor_margin_m": -1.4210854715202004e-14,
+        "analytic_margin_m": 0.0009972577030623597,
+        "earthworks": {
+          "cut_m3": 17109.473815671525,
+          "fill_m3": 26349.394678598685,
+          "sampled_width_m": 13.25,
+          "daylight_m": 13.048800964748262,
+          "left_daylight_m": 12.929586599015286,
+          "right_daylight_m": 13.048800964748262,
+          "mean_width_m": 13.837371592918704,
+          "footprint_area_m2": 111687.28530819846,
+          "curvature_cut_m3": 17109.61906560616,
+          "curvature_fill_m3": 26349.398266551,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 3.055902197957039e-10
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 49.25,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4926.870177640865,
+            5224.470177640866
+          ],
+          "crossing_xy_m": [
+            [
+              4901.2,
+              310.0
+            ],
+            [
+              5198.8,
+              310.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 51.75,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8030.0
+        }
+      },
+      {
+        "name": "N311",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1976268262,
+          "4000": 2042268262
+        },
+        "offset_m": 311,
+        "length_m": 8071.844256351847,
+        "samples": 1621,
+        "peak_pct": 1.237380220826288,
+        "min_k_m_per_pct": 100.70836814018406,
+        "objective_m": 153.20490698694277,
+        "floor_margin_m": 2.842170943040401e-14,
+        "analytic_margin_m": 0.0020598732558738675,
+        "earthworks": {
+          "cut_m3": 17471.676155838337,
+          "fill_m3": 26118.61557121233,
+          "sampled_width_m": 13.25,
+          "daylight_m": 13.090949520804788,
+          "left_daylight_m": 12.974849439691246,
+          "right_daylight_m": 13.090949520804788,
+          "mean_width_m": 13.837843510795798,
+          "footprint_area_m2": 111697.07681298726,
+          "curvature_cut_m3": 17471.821564913484,
+          "curvature_fill_m3": 26118.618403573928,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 3.637978807091713e-12,
+          "footprint_area_error_m2": 2.0227162167429924e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 50.25,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4926.552257514485,
+            5225.112257514484
+          ],
+          "crossing_xy_m": [
+            [
+              4900.72,
+              311.0
+            ],
+            [
+              5199.28,
+              311.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 52.75,
+          "reserve_difference_m": 2.5,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8030.0
+        }
+      }
+    ],
+    "analytic_floors": [
+      {
+        "name": "S350",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1952432173,
+          "4000": 2106632173
+        },
+        "offset_m": -350,
+        "length_m": 8089.565628494572,
+        "samples": 1625,
+        "peak_pct": 1.1012651033778522,
+        "min_k_m_per_pct": 163.59361990767275,
+        "objective_m": 95.78866392506505,
+        "floor_margin_m": 0.23110917314441792,
+        "analytic_margin_m": 0.23110917314441792,
+        "earthworks": {
+          "cut_m3": 10708.330243610648,
+          "fill_m3": 15029.300350524554,
+          "sampled_width_m": 13.0,
+          "daylight_m": 12.899907416761888,
+          "left_daylight_m": 12.77155011568104,
+          "right_daylight_m": 12.899907416761888,
+          "mean_width_m": 13.155222147817089,
+          "footprint_area_m2": 106420.01721674378,
+          "curvature_cut_m3": 10708.359694341209,
+          "curvature_fill_m3": 15029.315238428588,
+          "max_daylight_error_m": 1.4210854715202004e-14,
+          "max_volume_error_m3": 5.4569682106375694e-12,
+          "footprint_area_error_m2": 1.5425030142068863e-09
+        },
+        "spatial": {
+          "wet_m": 514.0,
+          "reserve_m": 89.5,
+          "areas_km2": [
+            20.0
+          ],
+          "crossing_stations_m": [
+            5082.527178408115
+          ],
+          "crossing_xy_m": [
+            [
+              5050.0,
+              -350.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse"
+          ],
+          "geometric_reserve_m": 91.99999999999999,
+          "reserve_difference_m": 2.499999999999986,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 18504.0
+        }
+      },
+      {
+        "name": "N350",
+        "eligible_50m": true,
+        "price_cents": {
+          "1000": 1981432644,
+          "4000": 2047432644
+        },
+        "offset_m": 350,
+        "length_m": 8089.565628494572,
+        "samples": 1625,
+        "peak_pct": 1.3090881342378509,
+        "min_k_m_per_pct": 95.24186352836614,
+        "objective_m": 155.49882363691643,
+        "floor_margin_m": -1.4210854715202004e-14,
+        "analytic_margin_m": -1.4210854715202004e-14,
+        "earthworks": {
+          "cut_m3": 17104.666502299213,
+          "fill_m3": 27188.781300389463,
+          "sampled_width_m": 13.25,
+          "daylight_m": 13.005281394066126,
+          "left_daylight_m": 12.869459020450314,
+          "right_daylight_m": 13.005281394066126,
+          "mean_width_m": 13.863182488316927,
+          "footprint_area_m2": 112147.26821457232,
+          "curvature_cut_m3": 17104.822728332405,
+          "curvature_fill_m3": 27188.753906653623,
+          "max_daylight_error_m": 1.5987211554602254e-14,
+          "max_volume_error_m3": 7.275957614183426e-12,
+          "footprint_area_error_m2": 1.7316779121756554e-09
+        },
+        "spatial": {
+          "wet_m": 220.0,
+          "reserve_m": 89.25,
+          "areas_km2": [
+            8.0,
+            12.0
+          ],
+          "crossing_stations_m": [
+            4914.527178408116,
+            5250.527178408116
+          ],
+          "crossing_xy_m": [
+            [
+              4882.0,
+              350.0
+            ],
+            [
+              5218.0,
+              350.0
+            ]
+          ],
+          "crossing_contacts": [
+            "transverse",
+            "transverse"
+          ],
+          "geometric_reserve_m": 91.74999999999999,
+          "reserve_difference_m": 2.499999999999986,
+          "heritage_status": "pass",
+          "heritage_overlap_m2": 0.0,
+          "floodplain_area_m2": 8030.0
+        }
+      }
+    ],
+    "search": {
+      "1000": [
+        {
+          "budget": 1,
+          "stop": "capped",
+          "examined": [
+            "Direct"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 5,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 6,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N350"
+          ],
+          "eligible": 1,
+          "best": [
+            "N350"
+          ],
+          "cost_cents": 1981437316
+        },
+        {
+          "budget": 7,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N350",
+            "S350"
+          ],
+          "eligible": 2,
+          "best": [
+            "S350"
+          ],
+          "cost_cents": 1952432173
+        },
+        {
+          "budget": 15,
+          "stop": "complete",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N350",
+            "S350",
+            "N450",
+            "S450",
+            "N600",
+            "S600",
+            "N750",
+            "S750",
+            "N900",
+            "S900"
+          ],
+          "eligible": 10,
+          "best": [
+            "S350"
+          ],
+          "cost_cents": 1952432173
+        }
+      ],
+      "4000": [
+        {
+          "budget": 1,
+          "stop": "capped",
+          "examined": [
+            "Direct"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 5,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 6,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N350"
+          ],
+          "eligible": 1,
+          "best": [
+            "N350"
+          ],
+          "cost_cents": 2047437316
+        },
+        {
+          "budget": 7,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N350",
+            "S350"
+          ],
+          "eligible": 2,
+          "best": [
+            "N350"
+          ],
+          "cost_cents": 2047437316
+        },
+        {
+          "budget": 15,
+          "stop": "complete",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N350",
+            "S350",
+            "N450",
+            "S450",
+            "N600",
+            "S600",
+            "N750",
+            "S750",
+            "N900",
+            "S900"
+          ],
+          "eligible": 10,
+          "best": [
+            "N350"
+          ],
+          "cost_cents": 2047437316
+        }
+      ]
+    },
+    "expanded_search": {
+      "1000": [
+        {
+          "budget": 1,
+          "stop": "capped",
+          "examined": [
+            "Direct"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 5,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 6,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N306"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 7,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N306",
+            "S306"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 27,
+          "stop": "complete",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N306",
+            "S306",
+            "N309",
+            "S309",
+            "N310",
+            "S310",
+            "N311",
+            "S311",
+            "N312",
+            "S312",
+            "N325",
+            "S325",
+            "N350",
+            "S350",
+            "N450",
+            "S450",
+            "N600",
+            "S600",
+            "N750",
+            "S750",
+            "N900",
+            "S900"
+          ],
+          "eligible": 16,
+          "best": [
+            "S311"
+          ],
+          "cost_cents": 1946186977
+        }
+      ],
+      "4000": [
+        {
+          "budget": 1,
+          "stop": "capped",
+          "examined": [
+            "Direct"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 5,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 6,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N306"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 7,
+          "stop": "capped",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N306",
+            "S306"
+          ],
+          "eligible": 0,
+          "best": [],
+          "cost_cents": null
+        },
+        {
+          "budget": 27,
+          "stop": "complete",
+          "examined": [
+            "Direct",
+            "N250",
+            "S250",
+            "N300",
+            "S300",
+            "N306",
+            "S306",
+            "N309",
+            "S309",
+            "N310",
+            "S310",
+            "N311",
+            "S311",
+            "N312",
+            "S312",
+            "N325",
+            "S325",
+            "N350",
+            "S350",
+            "N450",
+            "S450",
+            "N600",
+            "S600",
+            "N750",
+            "S750",
+            "N900",
+            "S900"
+          ],
+          "eligible": 16,
+          "best": [
+            "N311"
+          ],
+          "cost_cents": 2042268262
+        }
+      ]
+    },
+    "elapsed_s": {
+      "original": 157.31304450000005,
+      "bracket": 120.05192009999996,
+      "analytic_floors": 20.06480309999995,
+      "screens": 0.02874420000000555
+    }
+  },
+  "pricing": {
+    "published": {
+      "excluded": [
+        "S300",
+        "S250",
+        "Direct",
+        "N250",
+        "N300"
+      ],
+      "break_even_aud_per_m": 1989.8503401360545,
+      "ranked_cents": {
+        "0": [
+          [
+            1901028400,
+            "S350"
+          ],
+          [
+            1910340400,
+            "S450"
+          ],
+          [
+            1928641800,
+            "S600"
+          ],
+          [
+            1951337800,
+            "S750"
+          ],
+          [
+            1959530000,
+            "N350"
+          ],
+          [
+            1974357200,
+            "N450"
+          ],
+          [
+            1978373600,
+            "S900"
+          ],
+          [
+            2001035800,
+            "N600"
+          ],
+          [
+            2033642600,
+            "N750"
+          ],
+          [
+            2071354200,
+            "N900"
+          ]
+        ],
+        "1000": [
+          [
+            1952428400,
+            "S350"
+          ],
+          [
+            1970140400,
+            "S450"
+          ],
+          [
+            1981530000,
+            "N350"
+          ],
+          [
+            1996357200,
+            "N450"
+          ],
+          [
+            2001041800,
+            "S600"
+          ],
+          [
+            2023035800,
+            "N600"
+          ],
+          [
+            2036337800,
+            "S750"
+          ],
+          [
+            2055642600,
+            "N750"
+          ],
+          [
+            2075973600,
+            "S900"
+          ],
+          [
+            2093354200,
+            "N900"
+          ]
+        ],
+        "2000": [
+          [
+            2003530000,
+            "N350"
+          ],
+          [
+            2003828400,
+            "S350"
+          ],
+          [
+            2018357200,
+            "N450"
+          ],
+          [
+            2029940400,
+            "S450"
+          ],
+          [
+            2045035800,
+            "N600"
+          ],
+          [
+            2073441800,
+            "S600"
+          ],
+          [
+            2077642600,
+            "N750"
+          ],
+          [
+            2115354200,
+            "N900"
+          ],
+          [
+            2121337800,
+            "S750"
+          ],
+          [
+            2173573600,
+            "S900"
+          ]
+        ],
+        "4000": [
+          [
+            2047530000,
+            "N350"
+          ],
+          [
+            2062357200,
+            "N450"
+          ],
+          [
+            2089035800,
+            "N600"
+          ],
+          [
+            2106628400,
+            "S350"
+          ],
+          [
+            2121642600,
+            "N750"
+          ],
+          [
+            2149540400,
+            "S450"
+          ],
+          [
+            2159354200,
+            "N900"
+          ],
+          [
+            2218241800,
+            "S600"
+          ],
+          [
+            2291337800,
+            "S750"
+          ],
+          [
+            2368773600,
+            "S900"
+          ]
+        ],
+        "5000": [
+          [
+            2069530000,
+            "N350"
+          ],
+          [
+            2084357200,
+            "N450"
+          ],
+          [
+            2111035800,
+            "N600"
+          ],
+          [
+            2143642600,
+            "N750"
+          ],
+          [
+            2158028400,
+            "S350"
+          ],
+          [
+            2181354200,
+            "N900"
+          ],
+          [
+            2209340400,
+            "S450"
+          ],
+          [
+            2290641800,
+            "S600"
+          ],
+          [
+            2376337800,
+            "S750"
+          ],
+          [
+            2466373600,
+            "S900"
+          ]
+        ],
+        "10000": [
+          [
+            2179530000,
+            "N350"
+          ],
+          [
+            2194357200,
+            "N450"
+          ],
+          [
+            2221035800,
+            "N600"
+          ],
+          [
+            2253642600,
+            "N750"
+          ],
+          [
+            2291354200,
+            "N900"
+          ],
+          [
+            2415028400,
+            "S350"
+          ],
+          [
+            2508340400,
+            "S450"
+          ],
+          [
+            2652641800,
+            "S600"
+          ],
+          [
+            2801337800,
+            "S750"
+          ],
+          [
+            2954373600,
+            "S900"
+          ]
+        ]
+      }
+    },
+    "raw": {
+      "excluded": [
+        "S300",
+        "S250",
+        "Direct",
+        "N250",
+        "N300"
+      ],
+      "break_even_aud_per_m": 1989.8354081632654,
+      "ranked_cents": {
+        "0": [
+          [
+            1901027483,
+            "S350"
+          ],
+          [
+            1910340716,
+            "S450"
+          ],
+          [
+            1928641772,
+            "S600"
+          ],
+          [
+            1951336325,
+            "S750"
+          ],
+          [
+            1959528644,
+            "N350"
+          ],
+          [
+            1974356850,
+            "N450"
+          ],
+          [
+            1978372666,
+            "S900"
+          ],
+          [
+            2001034764,
+            "N600"
+          ],
+          [
+            2033641445,
+            "N750"
+          ],
+          [
+            2071354687,
+            "N900"
+          ]
+        ],
+        "1000": [
+          [
+            1952427483,
+            "S350"
+          ],
+          [
+            1970140716,
+            "S450"
+          ],
+          [
+            1981528644,
+            "N350"
+          ],
+          [
+            1996356850,
+            "N450"
+          ],
+          [
+            2001041772,
+            "S600"
+          ],
+          [
+            2023034764,
+            "N600"
+          ],
+          [
+            2036336325,
+            "S750"
+          ],
+          [
+            2055641445,
+            "N750"
+          ],
+          [
+            2075972666,
+            "S900"
+          ],
+          [
+            2093354687,
+            "N900"
+          ]
+        ],
+        "2000": [
+          [
+            2003528644,
+            "N350"
+          ],
+          [
+            2003827483,
+            "S350"
+          ],
+          [
+            2018356850,
+            "N450"
+          ],
+          [
+            2029940716,
+            "S450"
+          ],
+          [
+            2045034764,
+            "N600"
+          ],
+          [
+            2073441772,
+            "S600"
+          ],
+          [
+            2077641445,
+            "N750"
+          ],
+          [
+            2115354687,
+            "N900"
+          ],
+          [
+            2121336325,
+            "S750"
+          ],
+          [
+            2173572666,
+            "S900"
+          ]
+        ],
+        "4000": [
+          [
+            2047528644,
+            "N350"
+          ],
+          [
+            2062356850,
+            "N450"
+          ],
+          [
+            2089034764,
+            "N600"
+          ],
+          [
+            2106627483,
+            "S350"
+          ],
+          [
+            2121641445,
+            "N750"
+          ],
+          [
+            2149540716,
+            "S450"
+          ],
+          [
+            2159354687,
+            "N900"
+          ],
+          [
+            2218241772,
+            "S600"
+          ],
+          [
+            2291336325,
+            "S750"
+          ],
+          [
+            2368772666,
+            "S900"
+          ]
+        ],
+        "5000": [
+          [
+            2069528644,
+            "N350"
+          ],
+          [
+            2084356850,
+            "N450"
+          ],
+          [
+            2111034764,
+            "N600"
+          ],
+          [
+            2143641445,
+            "N750"
+          ],
+          [
+            2158027483,
+            "S350"
+          ],
+          [
+            2181354687,
+            "N900"
+          ],
+          [
+            2209340716,
+            "S450"
+          ],
+          [
+            2290641772,
+            "S600"
+          ],
+          [
+            2376336325,
+            "S750"
+          ],
+          [
+            2466372666,
+            "S900"
+          ]
+        ],
+        "10000": [
+          [
+            2179528644,
+            "N350"
+          ],
+          [
+            2194356850,
+            "N450"
+          ],
+          [
+            2221034764,
+            "N600"
+          ],
+          [
+            2253641445,
+            "N750"
+          ],
+          [
+            2291354687,
+            "N900"
+          ],
+          [
+            2415027483,
+            "S350"
+          ],
+          [
+            2508340716,
+            "S450"
+          ],
+          [
+            2652641772,
+            "S600"
+          ],
+          [
+            2801336325,
+            "S750"
+          ],
+          [
+            2954372666,
+            "S900"
+          ]
+        ]
+      }
+    },
+    "refined_published": {
+      "excluded": [
+        "S300",
+        "S250",
+        "Direct",
+        "N250",
+        "N300"
+      ],
+      "break_even_aud_per_m": 1986.6054421768708,
+      "ranked_cents": {
+        "0": [
+          [
+            1901032000,
+            "S350"
+          ],
+          [
+            1910345800,
+            "S450"
+          ],
+          [
+            1928641800,
+            "S600"
+          ],
+          [
+            1951339600,
+            "S750"
+          ],
+          [
+            1959438200,
+            "N350"
+          ],
+          [
+            1974364400,
+            "N450"
+          ],
+          [
+            1978370000,
+            "S900"
+          ],
+          [
+            2001010600,
+            "N600"
+          ],
+          [
+            2033622800,
+            "N750"
+          ],
+          [
+            2071320000,
+            "N900"
+          ]
+        ],
+        "1000": [
+          [
+            1952432000,
+            "S350"
+          ],
+          [
+            1970145800,
+            "S450"
+          ],
+          [
+            1981438200,
+            "N350"
+          ],
+          [
+            1996364400,
+            "N450"
+          ],
+          [
+            2001041800,
+            "S600"
+          ],
+          [
+            2023010600,
+            "N600"
+          ],
+          [
+            2036339600,
+            "S750"
+          ],
+          [
+            2055622800,
+            "N750"
+          ],
+          [
+            2075970000,
+            "S900"
+          ],
+          [
+            2093320000,
+            "N900"
+          ]
+        ],
+        "2000": [
+          [
+            2003438200,
+            "N350"
+          ],
+          [
+            2003832000,
+            "S350"
+          ],
+          [
+            2018364400,
+            "N450"
+          ],
+          [
+            2029945800,
+            "S450"
+          ],
+          [
+            2045010600,
+            "N600"
+          ],
+          [
+            2073441800,
+            "S600"
+          ],
+          [
+            2077622800,
+            "N750"
+          ],
+          [
+            2115320000,
+            "N900"
+          ],
+          [
+            2121339600,
+            "S750"
+          ],
+          [
+            2173570000,
+            "S900"
+          ]
+        ],
+        "4000": [
+          [
+            2047438200,
+            "N350"
+          ],
+          [
+            2062364400,
+            "N450"
+          ],
+          [
+            2089010600,
+            "N600"
+          ],
+          [
+            2106632000,
+            "S350"
+          ],
+          [
+            2121622800,
+            "N750"
+          ],
+          [
+            2149545800,
+            "S450"
+          ],
+          [
+            2159320000,
+            "N900"
+          ],
+          [
+            2218241800,
+            "S600"
+          ],
+          [
+            2291339600,
+            "S750"
+          ],
+          [
+            2368770000,
+            "S900"
+          ]
+        ],
+        "5000": [
+          [
+            2069438200,
+            "N350"
+          ],
+          [
+            2084364400,
+            "N450"
+          ],
+          [
+            2111010600,
+            "N600"
+          ],
+          [
+            2143622800,
+            "N750"
+          ],
+          [
+            2158032000,
+            "S350"
+          ],
+          [
+            2181320000,
+            "N900"
+          ],
+          [
+            2209345800,
+            "S450"
+          ],
+          [
+            2290641800,
+            "S600"
+          ],
+          [
+            2376339600,
+            "S750"
+          ],
+          [
+            2466370000,
+            "S900"
+          ]
+        ],
+        "10000": [
+          [
+            2179438200,
+            "N350"
+          ],
+          [
+            2194364400,
+            "N450"
+          ],
+          [
+            2221010600,
+            "N600"
+          ],
+          [
+            2253622800,
+            "N750"
+          ],
+          [
+            2291320000,
+            "N900"
+          ],
+          [
+            2415032000,
+            "S350"
+          ],
+          [
+            2508345800,
+            "S450"
+          ],
+          [
+            2652641800,
+            "S600"
+          ],
+          [
+            2801339600,
+            "S750"
+          ],
+          [
+            2954370000,
+            "S900"
+          ]
+        ]
+      }
+    },
+    "refined": {
+      "excluded": [
+        "S300",
+        "S250",
+        "Direct",
+        "N250",
+        "N300"
+      ],
+      "break_even_aud_per_m": 1986.5694897959183,
+      "ranked_cents": {
+        "0": [
+          [
+            1901032173,
+            "S350"
+          ],
+          [
+            1910343956,
+            "S450"
+          ],
+          [
+            1928642060,
+            "S600"
+          ],
+          [
+            1951338885,
+            "S750"
+          ],
+          [
+            1959437316,
+            "N350"
+          ],
+          [
+            1974364070,
+            "N450"
+          ],
+          [
+            1978371108,
+            "S900"
+          ],
+          [
+            2001010024,
+            "N600"
+          ],
+          [
+            2033623391,
+            "N750"
+          ],
+          [
+            2071321284,
+            "N900"
+          ]
+        ],
+        "1000": [
+          [
+            1952432173,
+            "S350"
+          ],
+          [
+            1970143956,
+            "S450"
+          ],
+          [
+            1981437316,
+            "N350"
+          ],
+          [
+            1996364070,
+            "N450"
+          ],
+          [
+            2001042060,
+            "S600"
+          ],
+          [
+            2023010024,
+            "N600"
+          ],
+          [
+            2036338885,
+            "S750"
+          ],
+          [
+            2055623391,
+            "N750"
+          ],
+          [
+            2075971108,
+            "S900"
+          ],
+          [
+            2093321284,
+            "N900"
+          ]
+        ],
+        "2000": [
+          [
+            2003437316,
+            "N350"
+          ],
+          [
+            2003832173,
+            "S350"
+          ],
+          [
+            2018364070,
+            "N450"
+          ],
+          [
+            2029943956,
+            "S450"
+          ],
+          [
+            2045010024,
+            "N600"
+          ],
+          [
+            2073442060,
+            "S600"
+          ],
+          [
+            2077623391,
+            "N750"
+          ],
+          [
+            2115321284,
+            "N900"
+          ],
+          [
+            2121338885,
+            "S750"
+          ],
+          [
+            2173571108,
+            "S900"
+          ]
+        ],
+        "4000": [
+          [
+            2047437316,
+            "N350"
+          ],
+          [
+            2062364070,
+            "N450"
+          ],
+          [
+            2089010024,
+            "N600"
+          ],
+          [
+            2106632173,
+            "S350"
+          ],
+          [
+            2121623391,
+            "N750"
+          ],
+          [
+            2149543956,
+            "S450"
+          ],
+          [
+            2159321284,
+            "N900"
+          ],
+          [
+            2218242060,
+            "S600"
+          ],
+          [
+            2291338885,
+            "S750"
+          ],
+          [
+            2368771108,
+            "S900"
+          ]
+        ],
+        "5000": [
+          [
+            2069437316,
+            "N350"
+          ],
+          [
+            2084364070,
+            "N450"
+          ],
+          [
+            2111010024,
+            "N600"
+          ],
+          [
+            2143623391,
+            "N750"
+          ],
+          [
+            2158032173,
+            "S350"
+          ],
+          [
+            2181321284,
+            "N900"
+          ],
+          [
+            2209343956,
+            "S450"
+          ],
+          [
+            2290642060,
+            "S600"
+          ],
+          [
+            2376338885,
+            "S750"
+          ],
+          [
+            2466371108,
+            "S900"
+          ]
+        ],
+        "10000": [
+          [
+            2179437316,
+            "N350"
+          ],
+          [
+            2194364070,
+            "N450"
+          ],
+          [
+            2221010024,
+            "N600"
+          ],
+          [
+            2253623391,
+            "N750"
+          ],
+          [
+            2291321284,
+            "N900"
+          ],
+          [
+            2415032173,
+            "S350"
+          ],
+          [
+            2508343956,
+            "S450"
+          ],
+          [
+            2652642060,
+            "S600"
+          ],
+          [
+            2801338885,
+            "S750"
+          ],
+          [
+            2954371108,
+            "S900"
+          ]
+        ]
+      }
+    },
+    "curvature": {
+      "excluded": [
+        "S300",
+        "S250",
+        "Direct",
+        "N250",
+        "N300"
+      ],
+      "break_even_aud_per_m": 1989.8409183673468,
+      "ranked_cents": {
+        "0": [
+          [
+            1901027562,
+            "S350"
+          ],
+          [
+            1910340914,
+            "S450"
+          ],
+          [
+            1928642146,
+            "S600"
+          ],
+          [
+            1951336872,
+            "S750"
+          ],
+          [
+            1959528885,
+            "N350"
+          ],
+          [
+            1974356924,
+            "N450"
+          ],
+          [
+            1978373286,
+            "S900"
+          ],
+          [
+            2001034563,
+            "N600"
+          ],
+          [
+            2033641242,
+            "N750"
+          ],
+          [
+            2071354277,
+            "N900"
+          ]
+        ],
+        "1000": [
+          [
+            1952427562,
+            "S350"
+          ],
+          [
+            1970140914,
+            "S450"
+          ],
+          [
+            1981528885,
+            "N350"
+          ],
+          [
+            1996356924,
+            "N450"
+          ],
+          [
+            2001042146,
+            "S600"
+          ],
+          [
+            2023034563,
+            "N600"
+          ],
+          [
+            2036336872,
+            "S750"
+          ],
+          [
+            2055641242,
+            "N750"
+          ],
+          [
+            2075973286,
+            "S900"
+          ],
+          [
+            2093354277,
+            "N900"
+          ]
+        ],
+        "2000": [
+          [
+            2003528885,
+            "N350"
+          ],
+          [
+            2003827562,
+            "S350"
+          ],
+          [
+            2018356924,
+            "N450"
+          ],
+          [
+            2029940914,
+            "S450"
+          ],
+          [
+            2045034563,
+            "N600"
+          ],
+          [
+            2073442146,
+            "S600"
+          ],
+          [
+            2077641242,
+            "N750"
+          ],
+          [
+            2115354277,
+            "N900"
+          ],
+          [
+            2121336872,
+            "S750"
+          ],
+          [
+            2173573286,
+            "S900"
+          ]
+        ],
+        "4000": [
+          [
+            2047528885,
+            "N350"
+          ],
+          [
+            2062356924,
+            "N450"
+          ],
+          [
+            2089034563,
+            "N600"
+          ],
+          [
+            2106627562,
+            "S350"
+          ],
+          [
+            2121641242,
+            "N750"
+          ],
+          [
+            2149540914,
+            "S450"
+          ],
+          [
+            2159354277,
+            "N900"
+          ],
+          [
+            2218242146,
+            "S600"
+          ],
+          [
+            2291336872,
+            "S750"
+          ],
+          [
+            2368773286,
+            "S900"
+          ]
+        ],
+        "5000": [
+          [
+            2069528885,
+            "N350"
+          ],
+          [
+            2084356924,
+            "N450"
+          ],
+          [
+            2111034563,
+            "N600"
+          ],
+          [
+            2143641242,
+            "N750"
+          ],
+          [
+            2158027562,
+            "S350"
+          ],
+          [
+            2181354277,
+            "N900"
+          ],
+          [
+            2209340914,
+            "S450"
+          ],
+          [
+            2290642146,
+            "S600"
+          ],
+          [
+            2376336872,
+            "S750"
+          ],
+          [
+            2466373286,
+            "S900"
+          ]
+        ],
+        "10000": [
+          [
+            2179528885,
+            "N350"
+          ],
+          [
+            2194356924,
+            "N450"
+          ],
+          [
+            2221034563,
+            "N600"
+          ],
+          [
+            2253641242,
+            "N750"
+          ],
+          [
+            2291354277,
+            "N900"
+          ],
+          [
+            2415027562,
+            "S350"
+          ],
+          [
+            2508340914,
+            "S450"
+          ],
+          [
+            2652642146,
+            "S600"
+          ],
+          [
+            2801336872,
+            "S750"
+          ],
+          [
+            2954373286,
+            "S900"
+          ]
+        ]
+      }
+    },
+    "refined_curvature": {
+      "excluded": [
+        "S300",
+        "S250",
+        "Direct",
+        "N250",
+        "N300"
+      ],
+      "break_even_aud_per_m": 1986.5746598639455,
+      "ranked_cents": {
+        "0": [
+          [
+            1901032253,
+            "S350"
+          ],
+          [
+            1910344154,
+            "S450"
+          ],
+          [
+            1928642437,
+            "S600"
+          ],
+          [
+            1951339430,
+            "S750"
+          ],
+          [
+            1959437548,
+            "N350"
+          ],
+          [
+            1974364143,
+            "N450"
+          ],
+          [
+            1978371728,
+            "S900"
+          ],
+          [
+            2001009821,
+            "N600"
+          ],
+          [
+            2033623191,
+            "N750"
+          ],
+          [
+            2071320877,
+            "N900"
+          ]
+        ],
+        "1000": [
+          [
+            1952432253,
+            "S350"
+          ],
+          [
+            1970144154,
+            "S450"
+          ],
+          [
+            1981437548,
+            "N350"
+          ],
+          [
+            1996364143,
+            "N450"
+          ],
+          [
+            2001042437,
+            "S600"
+          ],
+          [
+            2023009821,
+            "N600"
+          ],
+          [
+            2036339430,
+            "S750"
+          ],
+          [
+            2055623191,
+            "N750"
+          ],
+          [
+            2075971728,
+            "S900"
+          ],
+          [
+            2093320877,
+            "N900"
+          ]
+        ],
+        "2000": [
+          [
+            2003437548,
+            "N350"
+          ],
+          [
+            2003832253,
+            "S350"
+          ],
+          [
+            2018364143,
+            "N450"
+          ],
+          [
+            2029944154,
+            "S450"
+          ],
+          [
+            2045009821,
+            "N600"
+          ],
+          [
+            2073442437,
+            "S600"
+          ],
+          [
+            2077623191,
+            "N750"
+          ],
+          [
+            2115320877,
+            "N900"
+          ],
+          [
+            2121339430,
+            "S750"
+          ],
+          [
+            2173571728,
+            "S900"
+          ]
+        ],
+        "4000": [
+          [
+            2047437548,
+            "N350"
+          ],
+          [
+            2062364143,
+            "N450"
+          ],
+          [
+            2089009821,
+            "N600"
+          ],
+          [
+            2106632253,
+            "S350"
+          ],
+          [
+            2121623191,
+            "N750"
+          ],
+          [
+            2149544154,
+            "S450"
+          ],
+          [
+            2159320877,
+            "N900"
+          ],
+          [
+            2218242437,
+            "S600"
+          ],
+          [
+            2291339430,
+            "S750"
+          ],
+          [
+            2368771728,
+            "S900"
+          ]
+        ],
+        "5000": [
+          [
+            2069437548,
+            "N350"
+          ],
+          [
+            2084364143,
+            "N450"
+          ],
+          [
+            2111009821,
+            "N600"
+          ],
+          [
+            2143623191,
+            "N750"
+          ],
+          [
+            2158032253,
+            "S350"
+          ],
+          [
+            2181320877,
+            "N900"
+          ],
+          [
+            2209344154,
+            "S450"
+          ],
+          [
+            2290642437,
+            "S600"
+          ],
+          [
+            2376339430,
+            "S750"
+          ],
+          [
+            2466371728,
+            "S900"
+          ]
+        ],
+        "10000": [
+          [
+            2179437548,
+            "N350"
+          ],
+          [
+            2194364143,
+            "N450"
+          ],
+          [
+            2221009821,
+            "N600"
+          ],
+          [
+            2253623191,
+            "N750"
+          ],
+          [
+            2291320877,
+            "N900"
+          ],
+          [
+            2415032253,
+            "S350"
+          ],
+          [
+            2508344154,
+            "S450"
+          ],
+          [
+            2652642437,
+            "S600"
+          ],
+          [
+            2801339430,
+            "S750"
+          ],
+          [
+            2954371728,
+            "S900"
+          ]
+        ]
+      }
+    }
+  },
+  "grid_vs_published": {
+    "raw": {
+      "changed_buffers": 0,
+      "changed_winner_sets": 8,
+      "settings": 696681
+    },
+    "refined_published": {
+      "changed_buffers": 0,
+      "changed_winner_sets": 163,
+      "settings": 696681
+    },
+    "refined": {
+      "changed_buffers": 0,
+      "changed_winner_sets": 163,
+      "settings": 696681
+    },
+    "curvature": {
+      "changed_buffers": 0,
+      "changed_winner_sets": 8,
+      "settings": 696681
+    },
+    "refined_curvature": {
+      "changed_buffers": 0,
+      "changed_winner_sets": 163,
+      "settings": 696681
+    }
+  },
+  "maximum_change_pct": {
+    "cut_m3": 0.2269553072625774,
+    "fill_m3": 0.2654801076876989
+  },
+  "elapsed_s": 371.31383660000006
+}

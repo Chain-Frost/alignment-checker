@@ -9,6 +9,7 @@ Python-first feasibility screening and optimisation for roads, rail and conveyor
 - [Architecture considerations and investigation register](docs/ARCHITECTURE_REGISTER.md)
 - [Commercial software feature evidence](docs/COMMERCIAL_FEATURES.md)
 - [Research evidence, reproducible studies and reuse decisions](docs/research/README.md)
+- [Synthetic 8 km route comparison using the production kernels](docs/research/engine-8km.md)
 - [Architecture decision records](docs/adr/README.md)
 - [Roadmap and work fronts](docs/ROADMAP.md)
 - [Engineering assurance](docs/ENGINEERING_ASSURANCE.md)
