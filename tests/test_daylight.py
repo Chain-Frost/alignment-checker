@@ -178,3 +178,15 @@ def test_coincident_panel_and_discontinuous_witness_limits() -> None:
         DaylightContact("batter", 2, 2),
         DaylightContact("batter", 4, 6),
     }
+
+
+@pytest.mark.parametrize(("start", "end"), [(1, -1), (-1, 1)])
+def test_conflicting_centreline_limits_are_rejected(start: float, end: float) -> None:
+    """Reject a contradiction at either limit even when both sides have daylight."""
+    model = model_for()
+    scope = WitnessScope(round_trip().geometry, model, ASSET, DEM, _ZONE)
+    treatment = model.treatments[0].ref
+    left = DaylightSide(Side.LEFT, treatment, (_knots((0, -1, -1), (2, -1, -1), (6, 1, 1)),))
+    right = DaylightSide(Side.RIGHT, treatment, (_knots((0, start, end), (2, -1, -1), (6, 1, 1)),))
+    with pytest.raises(ValueError, match="disagree on the centreline heights"):
+        DaylightWitness(ref("inconsistent centreline"), scope, 0, 100, (left, right))

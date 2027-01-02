@@ -72,13 +72,17 @@ class DaylightWitness:
     sides: tuple[DaylightSide, ...]
 
     def __post_init__(self) -> None:
-        """Require a positive span and at most one declaration per side."""
+        """Require a positive span and compatible declarations at the centreline."""
         if type(self.ref) is not RevisionRef or type(self.scope) is not WitnessScope:
             raise TypeError("Expected a witness revision and its resolved input scope")
         if type(self.sides) is not tuple or any(type(side) is not DaylightSide for side in self.sides):
             raise TypeError("Expected immutable side declarations")
         if len({side.side for side in self.sides}) != len(self.sides):
             raise ValueError("Daylight witness repeats a side")
+        starts = (side.runs[0][0] for side in self.sides if side.runs)
+        centreline_heights = {(knot.start_height_m, knot.end_height_m) for knot in starts if knot.offset_m == 0}
+        if len(centreline_heights) > 1:
+            raise ValueError("Daylight sides disagree on the centreline heights")
         start = finite_number(self.start_m, "witness start")
         end = finite_number(self.end_m, "witness end")
         if not 0 <= start < end:

@@ -13,7 +13,9 @@ station at each fixed offset. The differences between adjacent knots must
 interpolate linearly across the offset throughout that span. Include the
 centreline and complete bounded treatment extent where covered. Include every
 terrain kink and covered design breakpoint, including the platform edge.
-Separate covered runs where data is missing. Both sides use increasing outward
+Separate covered runs where data is missing. When both sides cover offset
+zero, their signed centreline heights must agree at both station limits.
+Both sides use increasing outward
 offsets, including the right side where section coordinates are negative.
 
 For example, planar terrain patches on opposite sides of a fixed longitudinal
