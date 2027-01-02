@@ -78,6 +78,69 @@ def _at(left: _Pair, right: _Pair, u: F) -> F:
     return z if a == b else z + (w - z) * (u - a) / (b - a)
 
 
+def survey_section(
+    mesh: SurveyMesh, station_m: float, lower_offset_m: float | F, upper_offset_m: float | F
+) -> tuple[tuple[F, F], ...]:
+    """Return an exact, continuously covered transverse survey section.
+
+    Parameters
+    ----------
+    mesh
+        Survey faces in canonical station-offset-RL metres. The caller binds
+        the survey revision, alignment, frame and datum.
+    station_m, lower_offset_m, upper_offset_m
+        Interior canonical station and signed metre limits of the section.
+
+    Returns
+    -------
+    tuple
+        Exact (signed offset, RL) knots, ordered towards canonical left. The
+        survey limits from both station directions must describe one polyline.
+    """
+    if type(mesh.faces) is not tuple:
+        raise ValueError("Expected immutable survey faces")
+    station = F(finite_number(station_m, "station"))
+    lower = lower_offset_m if isinstance(lower_offset_m, F) else F(finite_number(lower_offset_m, "lower offset"))
+    upper = upper_offset_m if isinstance(upper_offset_m, F) else F(finite_number(upper_offset_m, "upper offset"))
+    if not lower < upper:
+        raise ValueError("Expected an increasing section offset interval")
+    before: list[tuple[_Pair, _Pair]] = []
+    after: list[tuple[_Pair, _Pair]] = []
+    for vertices in mesh.faces:
+        face = _face(vertices)
+        low, high = min(p[0] for p in face), max(p[0] for p in face)
+        if low <= station <= high:
+            a, b = _section(face, station)
+            start, end = max(lower, a[0]), min(upper, b[0])
+            if start < end:
+                segment = ((start, _at(a, b, start)), (end, _at(a, b, end)))
+                if low < station:
+                    before.append(segment)
+                if station < high:
+                    after.append(segment)
+
+    def polyline(segments: list[tuple[_Pair, _Pair]]) -> tuple[_Pair, ...]:
+        if not segments:
+            raise ValueError("Missing survey coverage at the crossing station")
+        points = [min(segments)[0]]
+        if points[0][0] != lower:
+            raise ValueError("Missing survey coverage within the section")
+        for inner, outer in sorted(segments):
+            if inner != points[-1]:
+                raise ValueError("Gapped, conflicting or overlapping survey section")
+            if len(points) > 1 and _at(points[-2], outer, inner[0]) == inner[1]:
+                points.pop()
+            points.append(outer)
+        if points[-1][0] != upper:
+            raise ValueError("Missing survey coverage within the section")
+        return tuple(points)
+
+    points = polyline(before)
+    if points != polyline(after):
+        raise ValueError("Conflicting terrain across the survey station seam")
+    return points
+
+
 def _strip(face: _Face, stations: _Pair, sign: int, grade: GradeLine, path: tuple[_Pair, ...]) -> list[_Span]:
     sections: list[tuple[_Pair, _Pair]] = []
     for s in stations:
