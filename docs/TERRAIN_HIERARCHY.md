@@ -1,0 +1,9 @@
+# Replace terrain by surveyed footprint
+
+Use `terrain_hierarchy.assign_terrain` with a complete construction footprint, the common project frame and an immutable high-to-low tuple of `SurveyLayer` records. The first mask owns each positive-area intersection. Supply the regional surface last. Replace only the approved local polygon, including holes, and bind the order, accuracy declarations, masks, raster revisions and selection policy to the assignment revision. Pixel spacing alone confers no priority or accuracy.
+
+Use `areas` to inspect the selected polygons, source revisions and bilinear support. Review `missing` separately. A hole inside an assigned raster, wrong stage or insufficient resolution leaves the selection incomplete. It never triggers substitution by a lower priority surface. Outside a mask the next eligible polygon can apply. Inputs must share role, CRS and vertical datum. Resolve any authorised transformation upstream.
+
+This is an area check for design support. The section windows and revision book in #115 and #125 own design edits. Use this calculation on the actual work envelope for each revised section. Split sections and quantities on survey boundaries. At a seam `samples` returns all incident sources in order, including both one-sided levels. A point in an unassigned interior returns no samples. Check adjacent gaps before using a boundary value. Coverage does not establish matching levels or permission to blend.
+
+In [the control](../tests/test_terrain_hierarchy.py), a 1 m grid replaces half of a 4 m² footprint on a 2 m grid. At (1.5, 4) the survey gives 40 m and the original plane gives 25 m. Keep both. Missing survey support withholds complete coverage even where the original plane exists. GEOS polygon overlay uses binary64 coordinates. Failure to reproduce the footprint is an error. Cost depends on polygon complexity and the number of intersected raster cells.
