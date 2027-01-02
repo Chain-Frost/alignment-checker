@@ -39,6 +39,7 @@ class TerrainAssignment:
     layers: tuple[SurveyLayer, ...]
     areas: tuple[AssignedArea, ...]
     missing: tuple[Polygon, ...]
+    partition_verified: bool
     scenario: str
     stage: str
     maximum_resolution_m: float | None
@@ -46,7 +47,7 @@ class TerrainAssignment:
     @property
     def covered(self) -> bool:
         """Require uninterrupted area support, without asserting seam continuity."""
-        return not self.missing and all(a.support.covered for a in self.areas)
+        return self.partition_verified and not self.missing and all(a.support.covered for a in self.areas)
 
     def samples(self, xy_m: XY) -> tuple[SurfaceSample, ...]:
         """Return all incident inward sources in priority order, including seam disagreements."""
@@ -121,6 +122,10 @@ def assign_terrain(
         remaining = remaining.difference(mask.geometry)  # pyright: ignore[reportUnknownMemberType]
     missing = tuple(_polygons(remaining))
     regions = [a.region.geometry for a in areas]
-    if not unary_union([*regions, *missing]).equals(footprint.geometry):
-        raise ValueError("Overlay did not reproduce the footprint")
-    return TerrainAssignment(ref, footprint, layers, tuple(areas), missing, scenario, stage, maximum_resolution_m)
+    parts = [*regions, *missing]
+    verified = unary_union(parts).equals(footprint.geometry) and all(
+        part.relate_pattern(other, "F********") for i, part in enumerate(parts) for other in parts[:i]
+    )
+    return TerrainAssignment(
+        ref, footprint, layers, tuple(areas), missing, verified, scenario, stage, maximum_resolution_m
+    )

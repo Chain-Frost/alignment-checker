@@ -62,3 +62,15 @@ def test_no_fallback() -> None:
         run(replace(FINE, mask=replace(FINE.mask, frame=replace(FRAME, vertical_datum="unknown"))), COARSE)
     with pytest.raises(ValueError, match="mask"):
         run(replace(FINE, mask=replace(FINE.mask, ref=ROAD.ref)), COARSE)
+
+
+def test_oblique() -> None:
+    """Retain both regions even when overlay rounding prevents exact reconstruction."""
+    footprint = FramedPolygon(ref("oblique"), FRAME, Polygon(((1.1, 3.2), (2.9, 3.4), (2.7, 4.9), (1.3, 4.7))))
+    a = assign_terrain(ref("tilted"), footprint, (FINE, COARSE), scenario="baseline", stage="existing")
+    assert len(a.areas) == 2
+    assert not a.missing
+    left, right = (p.region.geometry for p in a.areas)
+    merged = left.union(right)  # pyright: ignore[reportUnknownMemberType]
+    assert a.partition_verified == merged.equals(footprint.geometry)
+    assert a.covered == a.partition_verified
