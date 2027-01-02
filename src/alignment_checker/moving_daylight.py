@@ -251,6 +251,7 @@ def _design(
 
 @dataclass(frozen=True, slots=True)
 class _Panel:
+    offsets: tuple[_Ordinates, _Ordinates]
     slot: str | None
     inner: MovingKnot | None
     outer: MovingKnot | None
@@ -271,13 +272,18 @@ def _panels(side: MovingSide, bounds: tuple[_Ordinates, ...], slots: tuple[str |
     for a, b in pairwise(offsets):
         if a == bounds[index + 1]:
             index += 1
-        panels.append(_Panel(slots[index], knots.get(a), knots.get(b) if (a, b) in covered else None))
+        panels.append(_Panel((a, b), slots[index], knots.get(a), knots.get(b) if (a, b) in covered else None))
     return tuple(panels)
 
 
 def _first_contact(
     panels: tuple[_Panel, ...], t: Fraction
 ) -> tuple[MovingDaylightContact | None, DaylightIssue | None]:
+    if t in (0, 1):
+        # A terrain gap can close at an inward limit. Equal knot offsets
+        # there imply equal signed heights by the witness validation.
+        i = int(t)
+        panels = tuple(panel for panel in panels if panel.offsets[0][i] < panel.offsets[1][i])
     tail = DaylightIssue.TERRAIN_GAP if any(panel.outer is None for panel in panels) else None
     for panel in panels:
         inner, outer, slot = panel.inner, panel.outer, panel.slot

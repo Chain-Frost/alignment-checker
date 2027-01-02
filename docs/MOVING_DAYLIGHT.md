@@ -48,7 +48,8 @@ For a cell with a crossing, `offset_at(s)` evaluates the two current offsets
 \(u_i+(u_o-u_i)h_i/(h_i-h_o)\). This can be nonlinear in station even when
 all four tracks are affine. At a witness seam, select the intended inward
 point cell. A gap before the first contact prevents selection. A known first
-contact before a tail gap remains available with incomplete inventory.
+contact before a tail gap remains available with incomplete inventory. A gap
+that closes at a witness limit leaves no missing width in that point cell.
 
 Check the result status and cells before giving `split_stations_m` to
 [formation event discovery](EVENTS.md). An exact split that binary64 cannot

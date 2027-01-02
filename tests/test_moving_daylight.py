@@ -209,3 +209,27 @@ def test_incompatible_transition_leaves_unverified_evidence() -> None:
     (left,) = tuple(cell for cell in result.cells if cell.side is Side.LEFT)
     assert left.issue is DaylightIssue.UNSUPPORTED_TREATMENT
     assert left.offset_at(50) is None
+
+
+def test_gap_that_closes_at_witness_limit_preserves_point_contact() -> None:
+    """A positive gap inside the span has no width at the inward endpoint."""
+    scope = _model(round_trip())
+    left, right = _sides(scope)
+    centre, edge, _, _, far = left.runs[0]
+    left = replace(
+        left,
+        runs=(
+            (centre, edge, MovingKnot((3, 5), (-1, -1))),
+            (MovingKnot((4, 5), (-1, -1)), far),
+        ),
+    )
+    witness = MovingDaylightWitness(ref("closing gap"), scope, 0, 100, (left, right))
+    result = discover_moving_daylight(scope, (witness,))
+    assert result.status is RuleStatus.UNVERIFIED
+    cells = [cell for cell in result.cells if cell.side is Side.LEFT]
+    interior = next(cell for cell in cells if cell.start_m < cell.end_m)
+    endpoint = next(cell for cell in cells if cell.start_m == cell.end_m == 100)
+    assert interior.issue is DaylightIssue.TERRAIN_GAP
+    assert interior.offset_at(75) is None
+    assert endpoint.issue is None
+    assert endpoint.offset_at(100) == Fraction(13, 2)
