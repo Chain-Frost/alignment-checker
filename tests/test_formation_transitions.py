@@ -114,8 +114,8 @@ def test_rejects_selector_gaps_and_conflicts() -> None:
         modified = replace(model, rules=(left, replace(wide, stations=StationSpan(start, 100, True)), right))
         with pytest.raises(ValueError, match=match):
             derive_formation_transitions(DOMAIN, modified, ASSET, (approval,))
+    open_ended = replace(wide, stations=replace(wide.stations, includes_end=False))
     with pytest.raises(ValueError, match="Missing left selector coverage at station 100"):
-        open_ended = replace(wide, stations=replace(wide.stations, includes_end=False))
         derive_formation_transitions(DOMAIN, replace(model, rules=(left, open_ended, right)), ASSET, (approval,))
     different_height = replace(wide, height_band=HeightBand(1, None))
     with pytest.raises(ValueError, match="one unzoned height predicate"):
