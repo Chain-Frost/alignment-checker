@@ -89,7 +89,8 @@ def test_mapped_level_revisions() -> None:
         max_evaluations=200,
         assessment_budget=3,
     )
-    assert search.scan is not None and search.scan.frontier
+    assert search.scan is not None
+    assert search.scan.frontier
     winner = next(row.profile for row in search.candidates if row.profile.level_model == search.scan.frontier[0])
     mapped = winner.reference_offsets[0]
     assert mapped.level_model != road.level_model

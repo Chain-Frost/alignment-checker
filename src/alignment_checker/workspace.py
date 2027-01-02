@@ -163,8 +163,7 @@ class ProjectWorkspace:
     def __init__(self, path: Path) -> None:
         """Bind a local project file. Creating a project requires explicit initialisation."""
         self.book = RevisionBook(path.absolute())
-        self._current: Stage | None = None
-        self._decision: Entry | None = None
+        self._cache: tuple[Entry, Stage] | None = None
 
     def initialise(
         self,
@@ -180,12 +179,14 @@ class ProjectWorkspace:
         """Evaluate the original project and publish it only with complete quantities."""
         stage = _assess(revision, geometry, terrain, plan, None, consumers, None)
 
+        decisions: list[Entry] = []
+
         def commit(db: sqlite3.Connection, entry: Entry, _terrain: Terrain) -> None:
             _persist(db, entry, stage)
+            decisions.append(entry)
 
         RevisionBook(self.book.path, commit).initialise(revision, geometry, terrain, author, reason)
-        self._decision = self.book.read(revision)
-        self._current = stage
+        self._cache = (decisions[0], stage)
         return stage
 
     def read(self, revision: str | None = None) -> Stage:
@@ -193,8 +194,9 @@ class ProjectWorkspace:
         return self._restore(self.book.read(revision))
 
     def _restore(self, entry: Entry) -> Stage:
-        if self._current is not None and entry == self._decision:
-            return self._current
+        cached = self._cache
+        if cached is not None and entry == cached[0]:
+            return cached[1]
         with closing(self.book._open()) as db:  # pyright: ignore[reportPrivateUsage]
             terrain, recipe, consumers = load_stage(db, entry)
         stage = _assess(entry.revision, entry.geometry, terrain, recipe.plan, entry.review, consumers, None)
@@ -207,9 +209,9 @@ class ProjectWorkspace:
             reused=recipe.reused,
             removed=recipe.removed,
         )
-        self._decision = entry
-        self._current = replace(stage, result=receipt)
-        return self._current
+        restored = replace(stage, result=receipt)
+        self._cache = (entry, restored)
+        return restored
 
     def preview(
         self,
@@ -271,7 +273,7 @@ class ProjectWorkspace:
             _persist(db, entry, stage)
             staged.append(stage)
 
-        RevisionBook(self.book.path, commit).adopt(
+        decision = RevisionBook(self.book.path, commit).adopt(
             revision,
             base_revision=base_revision,
             proposal=candidate,
@@ -283,8 +285,7 @@ class ProjectWorkspace:
             author=author,
             reason=reason,
         )
-        self._decision = self.book.read(revision)
-        self._current = staged[0]
+        self._cache = (decision, staged[0])
         return staged[0]
 
     def export(self, output: Path, revision: str | None = None) -> Path:
