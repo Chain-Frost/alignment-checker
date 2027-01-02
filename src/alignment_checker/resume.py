@@ -97,8 +97,11 @@ def _execute(
         db.execute("CREATE TABLE attempts (id INTEGER PRIMARY KEY, state TEXT)")
         db.execute("CREATE TABLE samples (ordinal INTEGER PRIMARY KEY, report BLOB)")
         db.execute("INSERT INTO run VALUES (?,0,0)", (key,))
-    row = db.execute("SELECT identity,completed,count FROM run").fetchone()
-    if row is None or row[0] != key:
+    rows = db.execute("SELECT identity,completed,count,rowid FROM run").fetchmany(2)
+    if len(rows) != 1:
+        raise ReplayError("CHECKPOINT_CONFLICT")
+    row = rows[0]
+    if row[0] != key:
         raise ReplayError("REQUEST_CONFLICT")
     if row[1]:
         raise ReplayError("ALREADY_COMPLETE")
@@ -130,10 +133,10 @@ def _execute(
         if sha256(report).hexdigest() != item.expected_sha256:
             raise ReplayError("REPLAY_MISMATCH")
         db.execute("INSERT INTO samples VALUES (?,?)", (i, report))
-        db.execute("UPDATE run SET count=?", (i + 1,))
+        db.execute("UPDATE run SET count=? WHERE rowid=?", (i + 1, row[3]))
         db.commit()
         reports.append(report)
-    db.execute("UPDATE run SET completed=1")
+    db.execute("UPDATE run SET completed=1 WHERE rowid=?", (row[3],))
     db.execute("UPDATE attempts SET state='completed' WHERE id=?", (attempt,))
     db.commit()
     return Replay(True, attempt, reused, tuple(reports))

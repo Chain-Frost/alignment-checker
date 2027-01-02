@@ -83,7 +83,10 @@ def test_interrupt(tmp_path: Path, request_data: ExportRequest) -> None:
         assert conn.execute("SELECT state FROM attempts ORDER BY id").fetchall() == [("interrupted",), ("completed",)]
 
 
-@pytest.mark.parametrize("damage", ["DELETE FROM samples", "UPDATE samples SET report=x'00'"])
+@pytest.mark.parametrize(
+    "damage",
+    ["INSERT INTO run SELECT * FROM run", "DELETE FROM run", "DELETE FROM samples", "UPDATE samples SET report=x'00'"],
+)
 def test_damage(tmp_path: Path, request_data: ExportRequest, damage: str) -> None:
     """No completion after a modified or missing checkpoint."""
     archives = _archives(tmp_path, request_data)
