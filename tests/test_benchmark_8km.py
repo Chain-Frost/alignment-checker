@@ -4,6 +4,7 @@ import json
 from collections.abc import Callable
 from dataclasses import replace
 from math import inf, nan
+from pathlib import Path
 from typing import TypedDict, cast
 from unittest.mock import patch
 
@@ -14,7 +15,7 @@ from examples import benchmark_decisions
 from examples.benchmark_8km import audit
 from examples.benchmark_decisions import Bill, Candidate, compare_grid, rankings, search, verify_prices
 from examples.benchmark_geometry import build_route
-from examples.compare_engine_receipts import compare
+from examples.compare_engine_receipts import REFERENCE, compare, read_receipt, verify_pair
 from examples.replay_historical_8km import ARCHIVE, verify_archive
 
 
@@ -153,3 +154,30 @@ def test_receipt_acceptance() -> None:
         compare(reference, {"elapsed_s": 1.0})
     with pytest.raises(ValueError, match="shorter"):
         compare(reference, {"elapsed_s": 1.0, "rows": []})
+
+
+@pytest.mark.parametrize("payload", ["null", "{}", '{"schema":"synthetic-8km-v1"}'])
+def test_require_complete_receipt(tmp_path: Path, payload: str) -> None:
+    """Identical incomplete JSON documents cannot substantiate a replay."""
+    file = tmp_path / "incomplete.json"
+    file.write_text(payload, encoding="utf-8")
+    with pytest.raises(ValueError, match="receipt"):
+        read_receipt(file)
+
+
+def test_historical_control_and_revision_checks(tmp_path: Path) -> None:
+    """Catch stale platform sources and independently check the fine price anchor."""
+    verify_pair(REFERENCE, REFERENCE.with_name("engine-8km-windows.json"), same_source=True)
+    row = read_receipt(REFERENCE)
+    with pytest.raises(ValueError, match="independent replay"):
+        verify_pair(REFERENCE, REFERENCE)
+    other = tmp_path / "result.json"
+    row["sources_sha256_lf"] = {"src/alignment_checker": "0" * 64}
+    other.write_text(json.dumps(row), encoding="utf-8")
+    verify_pair(REFERENCE, other)
+    with pytest.raises(ValueError, match="different sources"):
+        verify_pair(REFERENCE, other, same_source=True)
+    changed = other.read_text(encoding="utf-8").replace("2047438200", "2047438201")
+    other.write_text(changed, encoding="utf-8")
+    with pytest.raises(ValueError, match="Historical ranking"):
+        read_receipt(other)

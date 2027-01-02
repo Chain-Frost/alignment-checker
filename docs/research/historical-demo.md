@@ -93,6 +93,12 @@ The original solids use 500(12|h| + 2.5h²) m³ at h=0, ±2.31 and ±4 m. Mixed
 terrain z=0.1y gives 1,200 m³ each cut/fill. Crest IPs at 0/500/1,000 m and
 levels 0/10/0 m give elevations 0/7.6/8.8/7.6/0 at 0/380/500/620/1,000 m.
 
+## Production follow-up
+
+The [8 km production comparison](engine-8km.md) reconstructs the geometry,
+checks volumes and crossings, investigates mesh effects and screens additional
+offsets. The original scripts and reported quantities remain unchanged.
+
 ## Interpretation
 
 The historical model has no conditional zones, material conversion, structural

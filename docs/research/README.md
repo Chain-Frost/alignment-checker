@@ -1,8 +1,8 @@
 # Research evidence index
 
-Research consolidation is tracked in [#84](https://github.com/Chain-Frost/alignment-checker/issues/84)
-and [PR #85](https://github.com/Chain-Frost/alignment-checker/pull/85), targeting
-`foundation/governance`. This snapshot was prepared on 2027-01-02 against foundation
+The original consolidation was tracked in [#84](https://github.com/Chain-Frost/alignment-checker/issues/84)
+and [PR #85](https://github.com/Chain-Frost/alignment-checker/pull/85), merged into
+`foundation/governance` as [ef96cec](https://github.com/Chain-Frost/alignment-checker/commit/ef96cec92680a342f94e362fcf3b1b0a4ea3d1f7). That snapshot was prepared on 2027-01-02 against foundation
 commit `1e3aa42132b6e50e368fc6de22bbe5e60ac0f2b6`. Consult the live PR for integration
 and CI status. Foundation [PR #17](https://github.com/Chain-Frost/alignment-checker/pull/17)
 remains draft and can include implementation beyond this snapshot. The accepted architecture is indexed under
@@ -21,6 +21,7 @@ advice from approved project constraints.
 
 | Engineering question | Reproduction and finding |
 |---|---|
+| Can the production kernels reproduce and improve on the synthetic 8 km study? | [Production comparison](engine-8km.md) reconstructs every route, checks the two meshes, re-prices each alternative and examines intermediate offsets. |
 | Does the original 8 km preference survive cost uncertainty? | [Full sensitivity study](decision-study.md) covers 696,681 slider settings. The baseline winner and the minimum worst-regret route differ at 50 m. |
 | What can be compared before vendor trials? | [Seven portable controls](comparison-controls.md) exercise the proposed commercial cases and identify what each licensed trial must establish. |
 | Which road and drainage documents are relevant? | [Authority cross-check](authority-crosswalk.md) reconciles subject identities and records the remaining adoption decision. Includes a worked Ryan Culverts sensitivity with the foundation adapter. |
@@ -39,6 +40,10 @@ advice from approved project constraints.
 | RES-06: standards | [Standards register](standards.md) | Edition and applicability inventory, plus an unapproved criteria-record example. Project adoption, clauses, limits and departures require an engineering decision. Licensed tables are not reproduced. |
 | RES-07: ecosystem reuse | [Reuse decisions](reuse.md), [28-API inventory across 11 repositories](reuse-inventory.json) | Exact commits, source hashes, signatures, requirements and test paths inspected. External packages were not installed or executed in this audit. |
 | RES-08: traceability and review | [Feature and ARC mapping](traceability.md), review and validation records in [#84](https://github.com/Chain-Frost/alignment-checker/issues/84) / [#85](https://github.com/Chain-Frost/alignment-checker/pull/85) | Each commercial feature and ARC concern has implementation consumers, portable evidence and an explicit remaining gate. Independent review covers evidence and replay failure paths. |
+| RES-09–10 | [Geometry and profile reconstruction](../../examples/benchmark_geometry.py) | Editable plan and fresh vertical solutions with independent controls and archive reconciliation. |
+| RES-11–12 | [Section sweep](../../examples/benchmark_earthworks.py) and [spatial inventories](../../examples/benchmark_spatial.py) | Daylight, gross volumes, curvature, sampled footprints, drainage, floodplain and exclusions. |
+| RES-13–14 | [Valuation and finite search](../../examples/benchmark_decisions.py) | Production ledger and route ordering checked against exact prices and complete finite inventories. |
+| RES-15 | [Results and limitations](engine-8km.md), [runner](../../examples/benchmark_8km.py), [Linux evidence](engine-8km-linux.json) and [Windows evidence](engine-8km-windows.json) | Repeatable controls for the historical options, analytic crossing floors and additional routes. |
 
 The [source index](sources.md) links the detailed registers. The
 [ADR framework](../adr/README.md), [architecture register](../ARCHITECTURE_REGISTER.md)

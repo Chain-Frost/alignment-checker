@@ -181,7 +181,9 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           $out = Join-Path $env:RUNNER_TEMP 'engine-8km'
           New-Item -ItemType Directory -Path $out | Out-Null
-          git show -s --format="%H %T %P" HEAD | Tee-Object -FilePath (Join-Path $out 'checkout-${{ matrix.platform }}.txt')
+          $identity = git show -s --format="%H %T %P" HEAD
+          Write-Output $identity
+          [IO.File]::WriteAllText((Join-Path $out 'checkout-${{ matrix.platform }}.txt'), $identity + "`n")
           if ((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse 'HEAD^2') -ne $env:EXPECTED_HEAD) {
             throw 'Unexpected integration checkout'
           }
@@ -195,7 +197,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: engine-${{ matrix.platform }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: engine-${{ matrix.platform }}-${{ github.run_id }}
+          overwrite: true
           path: ${{ runner.temp }}/engine-8km/
           if-no-files-found: warn
           retention-days: 30
@@ -214,10 +217,16 @@ jobs:
           python-version: '3.14'
       - uses: actions/download-artifact@v8
         with:
-          pattern: engine-*-${{ github.run_id }}-*
+          pattern: engine-*-${{ github.run_id }}
           merge-multiple: true
           path: ${{ runner.temp }}/results
       - name: Verify all numerical results and decisions
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           cd "${{ runner.temp }}/results"
-          python "$GITHUB_WORKSPACE/examples/compare_engine_receipts.py" engine-8km-windows.json --reference engine-8km-ubuntu.json
+          cmp checkout-ubuntu.txt checkout-windows.txt
+          read -r commit tree base head < checkout-ubuntu.txt
+          test "$commit" = "$GITHUB_SHA" && test "$head" = "$EXPECTED_HEAD" || exit 1
+          test "$tree" = "$(git -C "$GITHUB_WORKSPACE" rev-parse 'HEAD^{tree}')"
+          python "$GITHUB_WORKSPACE/examples/compare_engine_receipts.py" engine-8km-windows.json --reference engine-8km-ubuntu.json --same-source
