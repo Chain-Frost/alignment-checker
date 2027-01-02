@@ -15,3 +15,38 @@ No implicit overwrite, destructive operations or network calls in numerical kern
 
 ## Agent coordination
 Claim issues, record branch and scope, agree shared interfaces first. Keep PRs small/coherent, batch pushes, link dependencies, report tests and gaps. Integration owner sequences merges. No direct main changes after initial empty-repository bootstrap. Do not merge without explicit user authority.
+
+### Merge-first workflow
+
+All agents follow this process. The integration owner records the target, component PRs and
+dependency order on the coordinating issue. While #17 is in draft, deliver to
+`foundation/governance`. Keep #17 draft. Authority to merge dependent PRs does not
+authorise marking #17 ready, merging to `main` or publishing.
+
+1. **Choose the route.** For multiple workstreams, create an integration branch from
+   the current approved target. Open each workstream PR against that integration
+   branch. A standalone change needs only one PR against the approved target.
+2. **Preserve existing PRs.** Retarget open workstream PRs to the integration branch
+   before incorporating their changes. Check the new diff, dependencies and review
+   threads. For stacked work, reconcile the next branch after each squash so it
+   contains only its outstanding changes. Resolve conflicts without force pushes.
+3. **Validate each PR.** Mark a completed draft ready for review. Verify the base
+   and head, document independent review and fixes, resolve conversations and require
+   applicable checks to pass on the final revision. Recheck the combined diff and
+   affected tests when the base advances. Record outstanding native checks on linked
+   issues and respect any acceptance gates. Confirm merge authority for the target.
+4. **Merge in order.** Squash merge each accepted workstream PR into the integration
+   branch through GitHub. Verify GitHub reports it merged and record the resulting
+   commit in the integration PR or coordinating issue. Never copy or cherry-pick
+   accepted changes into a replacement PR merely to close the original.
+5. **Deliver the combined change.** Link the component PRs and their squash commits
+   in the integration PR. Confirm every accepted component is merged, validate the
+   combined result against the latest target and apply the same review and CI gates.
+   Squash merge the integration PR into the approved target and verify the resulting
+   commit and PR status.
+
+Close a PR without merging only when the work is abandoned or genuinely superseded.
+Explain the decision on the original PR, identify any outstanding work and link the
+coordinating issue and any replacement. A conflict, stale base or convenient way to
+bundle completed work is insufficient reason to close. If accepted changes already
+landed elsewhere, document the actual delivery commit and avoid a duplicate merge.
