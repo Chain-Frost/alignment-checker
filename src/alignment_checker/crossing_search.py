@@ -107,7 +107,8 @@ def _range(value: F) -> ValueRange:
     return ValueRange(convert(ROUND_FLOOR), convert(ROUND_HALF_EVEN), convert(ROUND_CEILING))
 
 
-def _out(value: F, direction: float) -> float:
+def outward_float(value: F, direction: float) -> float:
+    """Enclose an exact objective endpoint toward the supplied infinity."""
     x = float(value)
     if (direction < 0 and x > value) or (direction > 0 and x < value):
         return nextafter(x, direction)
@@ -205,6 +206,15 @@ def search_crossings(
         Detailed trials, unsupported layouts and a provisional Pareto set
         when any otherwise eligible combination remains unverified.
     """
+    if study.inventory.occurrences != (study.crossing,):
+        raise ValueError("Require a complete inventory with exactly one crossing")
+    return evaluate_site(study, choices, models)
+
+
+def evaluate_site(
+    study: CrossingStudy, choices: tuple[GradeChoice, ...], models: tuple[ModelCase, ...]
+) -> CrossingSearch:
+    """Assess one registered site, leaving inventory-wide acceptance to the caller."""
     if type(choices) is not tuple or not choices or type(models) is not tuple or type(study.crown_rules) is not tuple:
         raise ValueError("Expected immutable inputs and at least one grade")
     if any(
@@ -212,8 +222,8 @@ def search_crossings(
         for refs in (tuple(c.layout for c in choices), tuple(c.profile for c in choices))
     ):
         raise ValueError("Repeated layout or profile")
-    if study.inventory.coverage is not Coverage.COMPLETE or study.inventory.occurrences != (study.crossing,):
-        raise ValueError("Require a complete inventory with exactly one crossing")
+    if study.inventory.coverage is not Coverage.COMPLETE or study.crossing not in study.inventory.occurrences:
+        raise ValueError("Require a complete inventory with the selected crossing")
     if (
         type(study.items) is not tuple
         or not study.items
@@ -305,8 +315,12 @@ def search_crossings(
                 ()
                 if cost is None
                 else (
-                    Interval(scope.objectives[0], _out(F(cost.low), -inf), _out(F(cost.high), inf)),
-                    Interval(scope.objectives[1], _out(gross.footprint_m2, -inf), _out(gross.footprint_m2, inf)),
+                    Interval(scope.objectives[0], outward_float(F(cost.low), -inf), outward_float(F(cost.high), inf)),
+                    Interval(
+                        scope.objectives[1],
+                        outward_float(gross.footprint_m2, -inf),
+                        outward_float(gross.footprint_m2, inf),
+                    ),
                 )
             )
             evidence = Evidence(key, study.ref, checks, values)
