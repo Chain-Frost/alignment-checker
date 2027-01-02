@@ -5,6 +5,7 @@ from dataclasses import dataclass, replace
 
 from alignment_checker.assessment import Evidence, Scope
 from alignment_checker.contracts import RevisionRef, RuleStatus
+from alignment_checker.criteria import Criterion
 from alignment_checker.culvert_screen import (
     CrossingLevels,
     CulvertOption,
@@ -55,7 +56,12 @@ class HydraulicSearch:
     trials: tuple[HydraulicTrial, ...]
 
 
-def _screen(geometry: AlignmentGeometry, inventory: HydraulicInventory | None, basis: RevisionRef) -> HydraulicTrial:
+def _screen(
+    geometry: AlignmentGeometry,
+    inventory: HydraulicInventory | None,
+    basis: RevisionRef,
+    criteria: dict[RevisionRef, Criterion],
+) -> HydraulicTrial:
     profile = geometry.profile
     if inventory is None or not inventory.required:
         return HydraulicTrial(profile.level_model, (), RuleStatus.UNVERIFIED)
@@ -85,6 +91,12 @@ def _screen(geometry: AlignmentGeometry, inventory: HydraulicInventory | None, b
             raise ValueError("Inconsistent crossing subgrade")
         if not events or events != site.flows:
             raise ValueError("Incomplete hydraulic event inventory")
+        if any(option.generated_for != levels for option in site.options):
+            raise ValueError("Each joint search option must be bound to the current crossing levels")
+        for event in events:
+            for rule in event.requirements:
+                if criteria.setdefault(rule.ref, rule) != rule:
+                    raise ValueError(f"Conflicting hydraulic criterion for revision {rule.ref}")
         rows = screen_culverts(levels, site.flows, site.options)
         outcomes.append(rows)
         if all(row.status is RuleStatus.FAIL for row in rows):
@@ -134,9 +146,10 @@ def search_hydraulic_corridors(
     if hydraulic_rule not in scope.required or hydraulic_rule in (plan_rule, profile_rule, footprint_rule):
         raise ValueError("Require a distinct hydraulic rule")
     trials: list[HydraulicTrial] = []
+    criteria: dict[RevisionRef, Criterion] = {}
 
     def evaluate(geometry: AlignmentGeometry) -> Evidence:
-        trial = _screen(geometry, resolve(geometry), scope.basis)
+        trial = _screen(geometry, resolve(geometry), scope.basis, criteria)
         trials.append(trial)
         result = Evidence(trial.profile, scope.basis, (), ())
         if trial.status is RuleStatus.PASS:

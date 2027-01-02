@@ -140,3 +140,41 @@ def test_stale_inventory(defect: str) -> None:
 
     with pytest.raises(ValueError, match=r"subgrade|event inventory|duplicate|comparison basis"):
         _search(fixture.OPTIONS, stale)
+
+
+@pytest.mark.parametrize("defect", ["missing", "previous-profile", "previous-formation"])
+def test_candidate_option_binding(defect: str) -> None:
+    """An otherwise valid catalogue cannot include an option from an unverified design."""
+
+    def stale(g: AlignmentGeometry) -> HydraulicInventory:
+        inventory = _resolve(g)
+        (site,) = inventory.sites
+        levels = site.levels
+        binding = {
+            "missing": None,
+            "previous-profile": replace(levels, profile=_ref("old-profile")),
+            "previous-formation": replace(levels, formation=_ref("old-formation")),
+        }[defect]
+        first, second, third = site.options
+        options = (first, replace(second, generated_for=binding), third)
+        return replace(inventory, sites=(replace(site, options=options),))
+
+    with pytest.raises(ValueError, match="crossing levels"):
+        _search(fixture.OPTIONS, stale)
+
+
+def test_conflicting_rule_revision_across_candidates() -> None:
+    """Matching site and manifest edits cannot redefine a pinned clearance mid-search."""
+
+    def changed(g: AlignmentGeometry) -> HydraulicInventory:
+        inventory = _resolve(g)
+        (site,) = inventory.sites
+        (flow,) = site.flows
+        (rule,) = flow.requirements
+        if dict(site.levels.levels_m)["subgrade"] == 11:
+            flows = (replace(flow, requirements=(replace(rule, limit=0),)),)
+            return replace(inventory, required=((flow.crossing, flows),), sites=(replace(site, flows=flows),))
+        return inventory
+
+    with pytest.raises(ValueError, match="Conflicting hydraulic criterion"):
+        _search(fixture.OPTIONS, changed)

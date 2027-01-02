@@ -9,7 +9,13 @@ For each local plan and profile, supply the occurrence and event manifest
 from a reviewed drainage resolver. Independently supply each expected
 ordered DesignFlow with its mandatory criteria, discharge and boundary
 evidence. Any mismatch invalidates the candidate input. Bind current formation, levels, approved
-cases, tailwater and catalogue to each occurrence. The search verifies the
+cases, tailwater and catalogue to each occurrence. Set each option’s
+`generated_for` to the exact candidate `CrossingLevels`. The joint search
+rejects missing or stale bindings before solving. A criterion revision must
+have the same definition at every site across all candidate profiles in
+one search, even if the resolver changes the site and manifest together.
+The project resolver remains responsible for supplying the independently
+approved set of applicable rules and event inputs. The search verifies the
 interior subgrade station and runs ryan-culverts on the current levels.
 Project order selects the first passing installation at each site. The
 separate assessor must price those options, check the entire footprint and
