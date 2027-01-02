@@ -30,6 +30,7 @@ from alignment_checker.waterways import (
     AlignmentTrace,
     AreaSupport,
     ContactType,
+    CrossingInventory,
     CrossingOccurrence,
     DrainageBasis,
     DrainageNetwork,
@@ -49,17 +50,27 @@ BASIS = DrainageBasis(
 )
 
 
-def _crossing(*, clipped: bool = False, at_control: bool = True) -> CrossingOccurrence:
+def _inventory(*, clipped: bool = False, at_control: bool = True, repeated: bool = False) -> CrossingInventory:
     basis = replace(BASIS, ref=ref("clipped graph")) if clipped else BASIS
     nodes = (
         DrainageNode("upstream", (0, 5), (AreaSupport("upper support", 50_000),), ("outside",) if clipped else ()),
         DrainageNode("site", (0, 0), (AreaSupport("local support", 30_000),), ()),
+        DrainageNode("lower control", (0, -2), (AreaSupport("lower support", 10_000),), ()),
         DrainageNode("downstream", (0, -5), (), ()),
     )
-    reach = DrainageReach(ref("stream"), ((0, 5), (0, 0), (0, -5)), ((0, "upstream"), (1, "site"), (2, "downstream")))
+    reach = DrainageReach(
+        ref("stream"),
+        ((0, 5), (0, 0), (0, -2), (0, -5)),
+        ((0, "upstream"), (1, "site"), (2, "lower control"), (3, "downstream")),
+    )
     y = 0.0 if at_control else 1.0
-    trace = AlignmentTrace(ref("road"), FRAME, ((-5, y), (5, y)), (0, 10))
-    (occurrence,) = DrainageNetwork(basis, nodes, (reach,)).screen(trace).occurrences
+    vertices = ((-5, y), (5, y), (5, -2), (-5, -2)) if repeated else ((-5, y), (5, y))
+    stations = (0, 10, 12, 22) if repeated else (0, 10)
+    return DrainageNetwork(basis, nodes, (reach,)).screen(AlignmentTrace(ref("road"), FRAME, vertices, stations))
+
+
+def _crossing() -> CrossingOccurrence:
+    (occurrence,) = _inventory().occurrences
     return occurrence
 
 
@@ -138,7 +149,7 @@ def test_both_flows_feed_existing_screen() -> None:
     assert occurrence.contributing_area.known_area_m2 == 80_000
     approval = _approved(occurrence)
     tailwater = _tailwater(approval.inputs.scope)
-    small = catchment_design_flow(approval, tailwater, (EDGE, SUB))
+    small = catchment_design_flow(approval, tailwater, (EDGE, SUB), inventory=_inventory())
     # 90 mm/h = 1/40,000 m/s. On 80,000 m² that is 2 m³/s of rain, with half running off.
     assert small.discharge_m3_s == 1
     assert small.source == approval.source
@@ -260,19 +271,20 @@ def test_stale_model_and_boundary_bindings() -> None:
         )
 
 
-@pytest.mark.parametrize("occurrence", [_crossing(clipped=True), _crossing(at_control=False)])
-def test_partial_catchment(occurrence: CrossingOccurrence) -> None:
+@pytest.mark.parametrize("inventory", [_inventory(clipped=True), _inventory(at_control=False)])
+def test_partial_catchment(inventory: CrossingInventory) -> None:
     """Mapped lower coverage and between-control areas cannot supply peak flow."""
+    (occurrence,) = inventory.occurrences
     assert occurrence.contributing_area is not None
     assert occurrence.contributing_area.known_area_m2 is not None
     with pytest.raises(ValueError, match="complete, resolved"):
-        estimate_rational_peak(_approved(occurrence))
+        estimate_rational_peak(_approved(occurrence), inventory=inventory)
 
 
 def test_rational_limits_and_occurrence_binding() -> None:
     """Apply exact inclusive limits and preserve catchment and approval scope."""
     approval = _approved(_crossing())
-    assert estimate_rational_peak(replace(approval, min_area_m2=80_000)) == 1
+    assert estimate_rational_peak(replace(approval, min_area_m2=80_000), inventory=_inventory()) == 1
     for changed in [
         replace(approval, max_area_m2=nextafter(80_000, 0)),
         replace(approval, min_area_m2=nextafter(80_000, inf)),
@@ -282,10 +294,10 @@ def test_rational_limits_and_occurrence_binding() -> None:
         replace(approval, inputs=replace(approval.inputs, scope=replace(approval.inputs.scope, stage=ref("later")))),
         replace(approval, inputs=replace(approval.inputs, scope=replace(approval.inputs.scope, scenario=ref("other")))),
     ]:
-        with pytest.raises(ValueError, match=r"area|occurrence|same-project"):
-            estimate_rational_peak(changed)
+        with pytest.raises(ValueError, match=r"area|occurrence|same-project|inventory"):
+            estimate_rational_peak(changed, inventory=_inventory())
     with pytest.raises(ValueError, match="Tailwater"):
-        catchment_design_flow(approval, _tailwater(RUN.scope), ())
+        catchment_design_flow(approval, _tailwater(RUN.scope), (), inventory=_inventory())
 
 
 def test_catchment_frontier_and_stream_mask() -> None:
@@ -295,20 +307,31 @@ def test_catchment_frontier_and_stream_mask() -> None:
     area = occurrence.contributing_area
     assert area is not None
     for invalid in (replace(area, frontier_ids=("unknown inlet",)), replace(area, position_resolved=False)):
+        malformed = replace(occurrence, contributing_area=invalid)
         with pytest.raises(ValueError, match="complete, resolved"):
-            estimate_rational_peak(replace(approval, occurrence=replace(occurrence, contributing_area=invalid)))
+            estimate_rational_peak(
+                replace(approval, occurrence=malformed), inventory=replace(_inventory(), occurrences=(malformed,))
+            )
     clipped_mask = FramedPolygon(ref("away from outlet"), FRAME, Polygon(((1, 1), (2, 1), (2, 2), (1, 2))))
     uncovered = replace(area, basis=replace(area.basis, stream_coverage=clipped_mask))
+    malformed = replace(occurrence, contributing_area=uncovered)
+    inventory = replace(_inventory(), basis=uncovered.basis, occurrences=(malformed,))
     with pytest.raises(ValueError, match="outside the registered stream coverage"):
-        estimate_rational_peak(replace(approval, occurrence=replace(occurrence, contributing_area=uncovered)))
+        estimate_rational_peak(replace(approval, occurrence=malformed), inventory=inventory)
 
 
 def test_rational_event_inputs_and_numeric_range() -> None:
     """Check event dependence, invalid rainfall pairing and binary64 range."""
     approval = _approved(_crossing())
     inputs = approval.inputs
-    assert estimate_rational_peak(replace(approval, inputs=replace(inputs, intensity_mm_h=180))) == 2
-    assert estimate_rational_peak(replace(approval, inputs=replace(inputs, intensity_mm_h=1e308))) > 1e305
+    assert (
+        estimate_rational_peak(replace(approval, inputs=replace(inputs, intensity_mm_h=180)), inventory=_inventory())
+        == 2
+    )
+    assert (
+        estimate_rational_peak(replace(approval, inputs=replace(inputs, intensity_mm_h=1e308)), inventory=_inventory())
+        > 1e305
+    )
     for change in (
         {"coefficient": 0},
         {"coefficient": 1.01},
@@ -320,4 +343,29 @@ def test_rational_event_inputs_and_numeric_range() -> None:
             replace(inputs, **change)
     tiny = replace(inputs, coefficient=nextafter(0, inf), intensity_mm_h=nextafter(0, inf))
     with pytest.raises(ValueError, match="positive"):
-        estimate_rational_peak(replace(approval, inputs=tiny))
+        estimate_rational_peak(replace(approval, inputs=tiny), inventory=_inventory())
+
+
+def test_rejects_same_graph_catchment_substitution() -> None:
+    """The engineering approval cannot substitute a different routed control on the same graph."""
+    # A repeated reach crosses the trace again at a different exact routing control.
+    inventory = _inventory(repeated=True)
+    first, second = inventory.occurrences
+    assert first.key.graph == second.key.graph
+    assert first.key.reach == second.key.reach
+    assert first.key != second.key
+    assert first.contributing_area is not None
+    assert second.contributing_area is not None
+    assert first.contributing_area.known_area_m2 != second.contributing_area.known_area_m2
+    assert first.contributing_area.coverage is second.contributing_area.coverage is Coverage.COMPLETE
+    assert first.contributing_area.position_resolved
+    assert second.contributing_area.position_resolved
+    approval = replace(_approved(first), max_area_m2=100_000)
+    assert estimate_rational_peak(approval, inventory=inventory) == 1
+    assert estimate_rational_peak(replace(_approved(second), max_area_m2=100_000), inventory=inventory) == 1.125
+    stale = replace(approval, occurrence=replace(first, contributing_area=second.contributing_area))
+    with pytest.raises(ValueError, match="does not match the trusted crossing inventory"):
+        catchment_design_flow(stale, _tailwater(approval.inputs.scope), (), inventory=inventory)
+    for occurrences in ((second,), (first, first, second)):
+        with pytest.raises(ValueError, match="does not match the trusted crossing inventory"):
+            estimate_rational_peak(approval, inventory=replace(inventory, occurrences=occurrences))

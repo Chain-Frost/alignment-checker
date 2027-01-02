@@ -83,6 +83,8 @@ applicability. Re-exporting or reformatting changes the approved bytes.
 ## Catchment-based estimate
 
 Resolve the routed occurrence from the [drainage inventory](WATERWAYS.md).
+Use the trusted project network and alignment trace to run
+`inventory = network.screen(trace)` independently of the approval record.
 Supply an exact transverse crossing on registered stream coverage, complete
 upstream area at that point and an empty unresolved frontier. The routing
 basis, scenario, stage and frame must match the case. Mapped area to the
@@ -101,16 +103,22 @@ assumptions, see [FHWA HEC-22, fourth edition, §4.2.2, Equation 4.1](https://ww
    rainfall duration and time of concentration in seconds.
 2. Supply `RationalApproval` with the calculation revision, method revision,
    applicability decision and approval for the actual occurrence and inputs.
+   Read the approval and its unmodified occurrence from the trusted project
+   records.
    The method revision resolves the adopted equation, edition and clause.
    The engineer checks uniform rainfall, whole-area contribution at peak,
    coefficient representativeness and suitability in light of storage,
    routing, backwater, other inflows and project requirements. Supply the
    approved inclusive area bounds in m². The library supplies no project
    applicability limits, rainfall, runoff or travel time.
-3. Call `estimate_rational_peak(evidence)` to compute the peak or
-   `catchment_design_flow(evidence, tailwater, requirements)` to prepare
-   the existing screen input. A missing approval record, unresolved
-   catchment, mismatch or invalid calculation raises an exception.
+3. Call `estimate_rational_peak(evidence, inventory=inventory)` to compute
+   the peak or pass the same keyword argument to
+   `catchment_design_flow(evidence, tailwater, requirements, inventory=inventory)`
+   to prepare the existing screen input. The current inventory must contain
+   exactly one record for the approved crossing key and the complete
+   occurrence must match the approval, including its contributing area.
+   A missing approval, unresolved catchment, mismatch or invalid
+   calculation raises an exception.
 
 For both paths, supply `Tailwater` for the identical `FlowScope` with the
 revision of the downstream water-level evidence and its elevation in metres

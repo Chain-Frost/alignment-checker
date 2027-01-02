@@ -14,7 +14,13 @@ from alignment_checker._validation import finite_number, validate_identifier
 from alignment_checker.contracts import RevisionRef
 from alignment_checker.criteria import Criterion
 from alignment_checker.formation import Coverage
-from alignment_checker.waterways import ContactType, ContributingArea, CrossingKey, CrossingOccurrence
+from alignment_checker.waterways import (
+    ContactType,
+    ContributingArea,
+    CrossingInventory,
+    CrossingKey,
+    CrossingOccurrence,
+)
 
 if TYPE_CHECKING:
     from alignment_checker.culvert_screen import DesignFlow
@@ -334,12 +340,13 @@ class RationalApproval:
     max_area_m2: float
 
 
-def estimate_rational_peak(evidence: RationalApproval) -> float:
+def estimate_rational_peak(evidence: RationalApproval, *, inventory: CrossingInventory) -> float:
     """Calculate Q = C i A / 3,600,000 in m³/s for approved complete evidence.
 
     Raise ValueError when evidence is missing, out of scope or unsupported.
     The approved area range is inclusive and the physical applicability
-    decision belongs to the project engineer.
+    decision belongs to the project engineer. Supply the trusted, current
+    network inventory independently of the approval record.
     """
     if type(evidence) is not RationalApproval or type(evidence.inputs) is not RationalInputs:
         raise ValueError("Expected an approved rational method evidence record")
@@ -349,6 +356,18 @@ def estimate_rational_peak(evidence: RationalApproval) -> float:
         scope.crossing.graph.project_id, evidence.source, evidence.method, evidence.applicability, evidence.approval
     )
     occurrence = evidence.occurrence
+    if (
+        type(inventory) is not CrossingInventory
+        or inventory.alignment != scope.crossing.alignment
+        or inventory.basis.ref != scope.crossing.graph
+        or inventory.basis.stage != scope.stage
+        or inventory.basis.scenario != scope.scenario
+        or inventory.basis.stream_coverage.frame.ref != scope.frame
+    ):
+        raise ValueError("Trusted crossing inventory does not match the case scope")
+    matches = tuple(row for row in inventory.occurrences if row.key == scope.crossing)
+    if len(matches) != 1 or matches[0] != occurrence:
+        raise ValueError("Approved occurrence does not match the trusted crossing inventory")
     if (
         type(occurrence) is not CrossingOccurrence
         or occurrence.key != scope.crossing
@@ -392,8 +411,12 @@ def estimate_rational_peak(evidence: RationalApproval) -> float:
 
 
 def catchment_design_flow(
-    evidence: RationalApproval, tailwater: Tailwater, requirements: tuple[Criterion, ...]
+    evidence: RationalApproval,
+    tailwater: Tailwater,
+    requirements: tuple[Criterion, ...],
+    *,
+    inventory: CrossingInventory,
 ) -> DesignFlow:
     """Bind a separately approved rational estimate and downstream case for screening."""
-    discharge = estimate_rational_peak(evidence)
+    discharge = estimate_rational_peak(evidence, inventory=inventory)
     return _screening_flow(evidence.inputs.scope, evidence.source, discharge, tailwater, requirements)
