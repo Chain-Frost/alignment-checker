@@ -28,6 +28,8 @@ if TYPE_CHECKING:
 
 _SCHEMA = "alignment-checker/reach/1"
 _WORK_SCHEMA = "alignment-checker/formation-work/1"
+_TANGENT_STUDY_SCHEMA = "alignment-checker/study/1"
+_COMPOUND_STUDY_SCHEMA = "alignment-checker/study/2"
 _MAX_BYTES = 16 * 1024 * 1024
 
 
@@ -296,8 +298,13 @@ def encode_study(study: Study) -> bytes:
 
     if type(study) is not Study:
         raise TypeError("Expected a study")
+    encoded = cast(dict[str, object], _encode(study))
+    schema = _COMPOUND_STUDY_SCHEMA
+    if study.subdivision_depth is None:
+        schema = _TANGENT_STUDY_SCHEMA
+        del encoded["subdivision_depth"]
     data = json.dumps(
-        {"schema": "alignment-checker/study/1", "study": _encode(study)},
+        {"schema": schema, "study": encoded},
         allow_nan=False,
         sort_keys=True,
         separators=(",", ":"),
@@ -315,9 +322,15 @@ def restore_study(data: bytes, *, expected_sha256: str, engine: str) -> Study:
         raise ValueError("Study size or digest conflict")
     try:
         obj: object = json.loads(data.decode())
-        if type(obj) is not dict or cast(dict[str, object], obj).get("schema") != "alignment-checker/study/1":
+        if type(obj) is not dict:
+            raise ValueError("Invalid study archive")
+        payload = cast(dict[str, object], obj)
+        schema, encoded = payload.get("schema"), payload.get("study")
+        if schema == _TANGENT_STUDY_SCHEMA and type(encoded) is dict:
+            encoded = {**cast(dict[str, object], encoded), "subdivision_depth": None}
+        elif schema != _COMPOUND_STUDY_SCHEMA:
             raise ValueError("Unsupported study schema")
-        study = _decode(cast(dict[str, object], obj).get("study"), Study)
+        study = _decode(encoded, Study)
         if type(study) is not Study or study.alternatives[0].work.engine != engine or encode_study(study) != data:
             raise ValueError("Study canonical or engine conflict")
         return study
