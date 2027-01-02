@@ -90,3 +90,5 @@ dispatch ordering. See the [4 km benchmark](CORRIDOR_CONTROL.md) for
 mesh convergence and a numerically sensitive balance. [Evidence export](EXPORT.md)
 preserves a bounded result set. General multi-material conversion, durable
 job resumption and representative project validation remain open.
+
+The [crossing and footprint benchmark](CATCHMENT_CORRIDOR.md) links #8, #9, #11 and #13 under #14 using synthetic peaks and a placement-only objective. Representative qualification remains open.
