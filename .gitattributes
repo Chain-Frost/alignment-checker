@@ -1,0 +1,5 @@
+# Preserve immutable research evidence byte-for-byte on Windows and Linux.
+docs/research/archive/8km/* -text
+# Keep recorded runner digests stable across platform checkouts.
+examples/replay_historical_8km.py text eol=lf
+examples/research_benchmarks.py text eol=lf

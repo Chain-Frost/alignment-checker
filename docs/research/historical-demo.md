@@ -1,20 +1,99 @@
-# Original feasibility demonstration — recovery record
+# Recovered eight-kilometre feasibility demonstration
 
-Historical conversation summary, not independently reproduced. Original artifact Alignment-Screening.html (created 2027-01-01 08:44 UTC) located in the owner's File Library. Both complete Python listings (corridor.py and checks.py) are embedded in its final section. Text extraction loses indentation; raw HTML bytes and original hash not yet recovered. Listings require faithful transcription and replay before acceptance.
+RES-03 under [#84](https://github.com/Chain-Frost/alignment-checker/issues/84).
+The owner's original `Alignment-Screening.html`, created 2027-01-01, was recovered
+on 2027-01-02. This supersedes the earlier unreplayed recovery note.
 
-Reported setup: 8 km nominal road, 15 offset alternatives, 1000 m circular radius, fixed tie-ins, heritage polygon, 15 vertical IPs, 240 m parabolas, maximum grade 3.5%, minimum K 40 m/%, crossing floor 2.5 m above ground, 12 m flat formation, 2.5H:1V slopes, 10 m stations and 0.5 m transverse spacing. These are synthetic assumptions, not approved standards.
+## Preserved source
 
-| Alternative | Length km | Cut m³ | Fill m³ | Catchments km² | Floodplain m |
+- [Original HTML, unchanged](archive/8km/Alignment-Screening.html).
+- [Original corridor listing](archive/8km/corridor.py.txt) and [checks listing](archive/8km/checks.py.txt), extracted without edits.
+- [All 15 original result records](archive/8km/original-options.json), including sampled plan, terrain, profile and vertical IP levels.
+- [Provenance and file digests](archive/8km/manifest.json).
+- [Replay runner](../../examples/replay_historical_8km.py) and [source/failure guards](../../tests/test_historical_archive.py).
+
+Original HTML SHA-256:
+`c8bbb61ddb0499a9fa4eddcf5754cf774f1cf12629ddd8a4f9b0909cfacf63c2`.
+The runner verifies byte hashes, repeats the HTML extraction and checks both
+listings and embedded records before execution. Git attributes prevent Windows
+newline conversion of immutable assets. The original listing's Python 3.11+
+description is historical text; the supported repository and replay environment
+remain **Python 3.14 only**.
+
+## Reproduce
+
+From the research PR checkout with a new output directory:
+
+```sh
+python -m pip install -e ".[dev]"
+python -m examples.replay_historical_8km --output research-replay-8km --full
+```
+
+The destination must not exist. The runner copies the verified listings there,
+runs the generator and full checks, and saves raw standard output/error,
+`options.json` and `replay-report.json`. Failed execution or a difference from
+archived values returns nonzero; expected values are never rewritten. Full
+solves are opt-in. Routine CI checks source identity and failure reporting.
+
+## Observed Linux replay
+
+The [replay receipt](historical-8km-linux.json) records Python 3.14.11, NumPy
+2.6.0 and SciPy 1.18.1. **All 15 complete result dictionaries matched the
+original embedded JSON exactly**, including sampled coordinates and levels.
+Both original processes returned zero. See [generator output](historical-8km-generator.txt)
+and [analytical/refinement output](historical-8km-checks.txt).
+
+| Alternative | Length (m) | Cut (m³) | Fill (m³) | Catchments (km²) | Floodplain proxy (m) |
 |---|---:|---:|---:|---|---:|
-| S350 | 8.090 | 10718 | 15017 | 20 | 514 |
-| N350 | 8.090 | 17101 | 27246 | 8 + 12 | 220 |
+| S350 | 8,089.57 | 10,718 | 15,017 | 20 | 514 |
+| N350 | 8,089.57 | 17,101 | 27,246 | 8 + 12 | 220 |
 
-Reported ranking reversal near AUD 1990/m additional floodplain charge; halved sampling changed volumes by less than 0.27%; 75 JavaScript ranking comparisons reportedly agreed with Python. Full browser verification was unavailable. Do not use rounded quantities to infer an exact cost threshold.
+Five flat-ground solids, mixed cut/fill, crest-profile, endpoint/heading and
+curvature checks passed. Halving longitudinal/transverse sampling from 10/0.5 m
+to 5/0.25 m gave maximum relative cut/fill differences of 0.22695531% and
+0.26548011%, using the original rounded-volume comparison. The S350/N350 cost
+switch reproduced at AUD 1,989.8503401360545 per extra metre of floodplain proxy
+on the coarse mesh and AUD 1,986.6054421768708/m on the refined mesh. Among the
+eligible sampled candidates on each mesh, S350 has the lowest cost at proxy
+rates 0 and 1,000, and N350 at 4,000. These are synthetic reproducibility
+observations, not engineering acceptance tolerances or project estimates.
 
-Recovery acceptance: retrieve original HTML and generator, verify hashes and permissions, extract exact terrain and geometry inputs, reproduce all 15 candidates and sensitivity results. If originals cannot be recovered, label any replacement as a new reconstruction and retain this historical record separately. The newer 4 km control is not the same case.
+The historical claim of 75 browser/Python ranking comparisons remains in the
+original report. Browser interaction and that JavaScript comparison were not
+rerun. Full Windows study replay is a separate observation; routine Windows CI
+exercises source/failure guards, not the complete study.
 
-## Recovered details
+## Exact study assumptions
 
-Original NumPy 2.3.5 / SciPy 1.17.0. Offset magnitudes 0, 250, 300, 350, 450, 600, 750, 900 m, both signs. IPs (0,0), (1200,0), (3000,offset), (6000,offset), (6900,0), (8000,0); direct route uses endpoints only. Gate at x=600 m. Heritage rectangle centred (4000,0), half widths 400 and 240 m. LP minimises absolute centreline residuals at 20 m intervals plus crossings. Rates: AUD 2200/m route, 18/m³ gross earthworks, 250000/channel and 25000/km²; variable floodplain charge. Reported base difference 585016 AUD, floodplain difference 294 m, switch 1989.85 AUD/m (rounded). Finer run reported approximately 1987 AUD/m. First daylight sampled to 65 m, reserve subtracts half station step, maximum sampled batter offset and 5 m access. No curvature correction or material/structure displacement.
+The archived source is authoritative. Plans enumerate 0 and ±250, ±300, ±350,
+±450, ±600, ±750 and ±900 m offsets. Nonzero IPs are (0,0), (1200,0),
+(3000,offset), (6000,offset), (6900,0), (8000,0), with 1,000 m circular radii
+and a gate at x=600 m. The direct plan uses endpoints only. Heritage is a
+rectangle centred at (4000,0), half-widths 400 and 240 m.
 
-Original checks: flat ground over 500 m with h=0, ±2.31, ±4 m; expected volume 500(12|h|+2.5h²). Mixed terrain z=0.1y gives 1200 m³ each cut and fill. Symmetric crest VIPs at 0,500,1000 m, levels 0,10,0 m; elevations at 0,380,500,620,1000 m are 0,7.6,8.8,7.6,0. Endpoints and heading zero at both ends; curvature bound 0.001/m. Refine to 5 m stations and 0.25 m transverse spacing. Historical results remain unverified until replay.
+Each plan has 15 vertical IPs and 240 m parabolas. The LP minimises absolute
+centreline residuals at 20 m and crossings. Synthetic limits are 3.5% grade,
+K 40 m/% and crossing floor 2.5 m above ground. Formation is a flat 12 m
+platform with 2.5H:1V batters; first daylight is sought to 65 m each side.
+These values are not adopted engineering standards.
+
+Prices are AUD 2,200/m of alignment, 18/m³ gross earthworks, 250,000/channel,
+25,000/km² and variable floodplain charge. The original code prices rounded
+reported quantities, so the reproduced threshold is not an unrounded estimate.
+Reserve subtracts half a station step, maximum sampled batter offset and 5 m
+for access. The cost ranking in the checks includes candidates with at least
+50 m remaining reserve.
+
+The original solids use 500(12|h| + 2.5h²) m³ at h=0, ±2.31 and ±4 m. Mixed
+terrain z=0.1y gives 1,200 m³ each cut/fill. Crest IPs at 0/500/1,000 m and
+levels 0/10/0 m give elevations 0/7.6/8.8/7.6/0 at 0/380/500/620/1,000 m.
+
+## Interpretation
+
+The historical model has no conditional zones, material conversion, structural
+replacement, curvature volume correction or native exchange. Catchment areas
+are synthetic inputs; the floodplain proxy is not a hydraulic calculation.
+Enumeration establishes no global route optimum. Keep this experiment separate
+from the [new 4 km staged control](../CORRIDOR_CONTROL.md) and production
+[conditional formation tests](../../tests/test_transitions.py). Preserve any
+future replay discrepancy with its environment under [#14](https://github.com/Chain-Frost/alignment-checker/issues/14).

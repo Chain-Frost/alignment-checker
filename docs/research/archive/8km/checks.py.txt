@@ -1,0 +1,51 @@
+"""Reproduce independent checks accompanying the screening example."""
+import json
+from pathlib import Path
+import numpy as np
+import corridor as model
+from corridor import basis, plan, sections, prices, candidate
+
+def checks():
+    # Manufactured flat-ground cases. Rectangular formation with two triangular wedges.
+    original = model.ground
+    try:
+        model.ground = lambda x,y: np.zeros_like(x)
+        ss = np.arange(0, 501, 10, dtype=float)
+        for h in (0., -2.31, 2.31, 4.0, -4.0):
+            c, f, _ = sections(ss, ss, np.zeros_like(ss), np.zeros_like(ss),
+                               np.full_like(ss, h), 0.5)
+            v = 500*(12*abs(h)+2.5*h*h)
+            assert abs(c - (v if h<0 else 0))<1e-6
+            assert abs(f - (v if h>0 else 0))<1e-6
+        model.ground = lambda x,y: np.zeros_like(x) + 0.1*y
+        c, f, _ = sections(ss, ss, np.zeros_like(ss), np.zeros_like(ss), np.zeros_like(ss), 0.5)
+        # Centreline has zero depth but both top and bottom have nonzero sectional wedges.
+        assert abs(c-500*(0.5*6*0.6+0.5*0.6*0.6/0.3))<1e-7 and abs(c-f)<1e-7
+    finally:
+        model.ground = original
+    vx = np.array([0., 500, 1000])
+    np.testing.assert_allclose(basis(np.array([0,380,500,620,1000]),vx) @ [0,10,0],
+                               [0,7.6,8.8,7.6,0],atol=1e-9)
+    rows = json.loads(Path("options.json").read_text())
+    errs = []
+    refined = []
+    for r in rows:
+        s,x,y,theta = plan(r['offset'],10)
+        np.testing.assert_allclose([x[0],x[-1],y[0],y[-1],theta[0],theta[-1]],
+                                   [0,8000,0,0,0,0], atol=1e-8)
+        assert np.max(np.abs(np.diff(theta)/np.diff(s)))<=1/model.RADIUS+1e-10
+        assert r["peak"]<3.5
+        other = candidate(r["offset"],5,0.25)
+        refined.append(other)
+        err = np.array([abs(r[k]/other[k]-1)*100 for k in ('cut','fill')])
+        errs.append(err)
+        print(r['name'],other['cut'],other['fill'],err.round(3))
+    print("Maximum cut and fill differences (%)", np.max(errs,axis=0))
+    for bag in (rows,refined):
+        for rate in (0,1000,4000):
+            best = min((r for r in bag if r["reserve"]>=50),key=lambda r:prices(r,rate))
+            print(rate,best['name'],prices(best,rate))
+        n,s = (next(r for r in bag if r["name"]==key) for key in ('N350','S350'))
+        print('Swap rate',(prices(n,0)-prices(s,0))/(s['wet']-n['wet']))
+if __name__=="__main__":
+    checks()

@@ -1,13 +1,18 @@
-# Candidate literature and standards
+# Research source index
 
-Historical research references, not freshly checked in this pass. Verify bibliographic metadata, assumptions and relevance before adopting methods.
+Reference index for [#84](https://github.com/Chain-Frost/alignment-checker/issues/84)
+at foundation `1e3aa42132b6e50e368fc6de22bbe5e60ac0f2b6`. Publication records
+checked 2027-01-02. The linked registers record read scope and limitations.
 
-- Pushak, Hare and Lucet: [arXiv 1508.03064](https://arxiv.org/abs/1508.03064), candidate alignment optimisation research.
-- Mondal, Lucet and Hare: [arXiv 1507.02714](https://arxiv.org/abs/1507.02714), candidate road alignment optimisation research.
-- [Automation in Construction article S0926580524003819](https://www.sciencedirect.com/science/article/pii/S0926580524003819), candidate corridor optimisation research; verify full metadata.
-- [Austroads AGRD Part 3](https://austroads.gov.au/publications/road-design/agrd03): geometry; project must pin applicable edition and authority amendments.
-- AGRD Parts 1, 2, 4 series, 5/5A/5B and 6 series: candidate design basis for road context, intersections, drainage and roadside design. Verify exact editions, clauses and applicability.
-- [Australian Rainfall and Runoff](https://arr.ga.gov.au/): hydrology; catchment area alone is not a discharge estimate.
-- [12d XML format](https://downloads.12dmodel.com/v15/12d_Model_15_C1r/12d_xml_File_Format.pdf): candidate interchange specification; native version verification required.
-
-Register each adopted rule with edition, clause, jurisdiction, asset, units, applicability, approved limit, departure and reviewer. Rail and conveyor require separate specialist registers. No licensed tables or universal default limits.
+| Evidence | Source register | Use |
+|---|---|---|
+| L01–L03 | [Corridor generation and coupling](literature.md#corridor-generation-and-coupling) | Bibliographic records and selected methods for spatially diverse paths, bilevel road alignment and 3D Hybrid A* proposals. |
+| L04–L07 | [Vertical alignment, earthworks and mass haul](literature.md#vertical-alignment-earthworks-and-mass-haul) | Primary fixed-plan, allocation and network optimisation studies. |
+| L08–L11 | [Uncertainty and multi-objective screening](literature.md#uncertainty-and-multi-objective-screening) | Primary sensitivity, robust optimisation and trade-off methods. |
+| S01–S07 | [Road and drainage references](standards.md#road-and-drainage-references) | Austroads design guides and Australian Rainfall and Runoff source inventory. |
+| S08–S11 | [Western Australian road authority supplements](standards.md#western-australian-road-authority-supplements) | Main Roads Western Australia controlled-source metadata, with edition pairing to be confirmed by the authority. |
+| S12–S15 | [Rail and conveyor references](standards.md#rail-and-conveyor-references) | Publisher/owner evidence for specialist project selection and adoption. |
+| Project design basis | [Rule record and approval workflow](standards.md#project-rule-record), [criteria contract](../CRITERIA.md) | Authorised editions, clauses, applicability, limits and departures are project inputs. |
+| 12d format | [12d XML File Format, Version 15, December 2024](https://downloads.12dmodel.com/v15/12d_Model_15_C1r/12d_xml_File_Format.pdf), [exchange subsets](../INTERCHANGE.md) | Format manual metadata and contents. Editable native use and version-specific behaviour require [native verification](../NATIVE_VALIDATION.md). |
+| Vendor features | [Detailed commercial evidence](commercial.md), [legacy feature register](../COMMERCIAL_FEATURES.md) | Consolidated vendor documentation and marketing with proposed comparison fixtures, linked to the original feature IDs. |
+| Repository evidence | [Research evidence index](README.md), [benchmark register](benchmarks.md), [assurance policy](../ENGINEERING_ASSURANCE.md) | Portable controls, historical material, and separate representative and native verification. |

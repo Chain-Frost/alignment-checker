@@ -18,6 +18,17 @@ and [shared contract decision](adr/0013-shared-contracts.md). All investigation
 PRs target foundation/governance. Consult [decision control](ARCHITECTURE_REGISTER.md#decision-control) before extending contracts.
 Check #1 for enforcement evidence before integrating implementation.
 
+Research consolidation is owned by #84 and draft PR #85. Begin with the
+[research index](research/README.md), [feature/ARC traceability](research/traceability.md),
+[detailed commercial findings](research/commercial.md), [standards](research/standards.md)
+and [Ryan reuse assessment](research/reuse.md). The original 8 km study is recovered
+with immutable inputs and a complete Linux Python 3.14 replay. Ten separate
+numerical/performance controls are explicitly reconstructed from historical
+records. Preserve these evidence classes, runner hashes and stated limitations.
+Full Windows study replay, historical browser comparisons and native commercial
+qualification remain under #14; licensed criteria adoption remains under #3.
+Do not duplicate these fronts or treat research examples as approved design rules.
+
 For a reproducible cross-discipline starting point, run the
 [staged corridor control](CORRIDOR_CONTROL.md). Preserve unresolved
 footprint checks and exact input revisions. Keep sampled envelope exports

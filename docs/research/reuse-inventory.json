@@ -1,0 +1,830 @@
+{
+  "schema_version": 1,
+  "inspected_date": "2027-01-02",
+  "method": "Read exact Git checkout sources and signatures; no runtime imports or downstream tests executed. SHAs pin evidence, not runtime dependency requirements.",
+  "repositories": [
+    {
+      "repository": "Chain-Frost/ryan-core",
+      "commit": "0df59a8bf171bc55462440db8f873f44b983c311",
+      "source_url": "https://github.com/Chain-Frost/ryan-core/tree/0df59a8bf171bc55462440db8f873f44b983c311",
+      "requires_python": ">=3.11",
+      "licence_metadata": "SUL-1.0",
+      "licence_sha256": "73a310b6732d14a636e10a5d6dcf9ca7122ff7870ef06dfa07a872ddb152752a",
+      "dependencies": [
+        "pint>=0.25.2"
+      ],
+      "optional_dependencies": {
+        "logging": [
+          "loguru"
+        ],
+        "statistics": [
+          "numpy"
+        ],
+        "dataframe": [
+          "ryan-core[logging]",
+          "pandas"
+        ],
+        "dashboard": [
+          "ryan-core[logging]",
+          "colorama",
+          "rich",
+          "typing_extensions>=4.12"
+        ],
+        "full": [
+          "ryan-core[logging,statistics,dataframe,dashboard]"
+        ]
+      },
+      "execution_status": "source_inspected_not_installed_or_executed",
+      "apis": [
+        {
+          "name": "convert_value",
+          "path": "src/ryan_core/functions/engineering_units.py",
+          "signature": "convert_value(value: float, source: str, target: str) -> float",
+          "source_sha256": "b4c76db3e8ad5fbaf509c671e2ed552ab4106cf6c97bb75702710af48d4fc4bc",
+          "source_url": "https://github.com/Chain-Frost/ryan-core/blob/0df59a8bf171bc55462440db8f873f44b983c311/src/ryan_core/functions/engineering_units.py",
+          "doc_summary": "Convert a finite magnitude between compatible engineering units.",
+          "evidence_files": [
+            {
+              "path": "tests/functions/test_engineering_units.py",
+              "url": "https://github.com/Chain-Frost/ryan-core/blob/0df59a8bf171bc55462440db8f873f44b983c311/tests/functions/test_engineering_units.py"
+            }
+          ]
+        },
+        {
+          "name": "convert_exact",
+          "path": "src/ryan_core/functions/engineering_units.py",
+          "signature": "convert_exact(value: Fraction, source: str, target: str) -> Fraction",
+          "source_sha256": "b4c76db3e8ad5fbaf509c671e2ed552ab4106cf6c97bb75702710af48d4fc4bc",
+          "source_url": "https://github.com/Chain-Frost/ryan-core/blob/0df59a8bf171bc55462440db8f873f44b983c311/src/ryan_core/functions/engineering_units.py",
+          "doc_summary": "Convert a rational magnitude using an exact multiplicative scale factor.",
+          "evidence_files": [
+            {
+              "path": "tests/functions/test_engineering_units.py",
+              "url": "https://github.com/Chain-Frost/ryan-core/blob/0df59a8bf171bc55462440db8f873f44b983c311/tests/functions/test_engineering_units.py"
+            }
+          ]
+        },
+        {
+          "name": "assess_project",
+          "path": "src/ryan_core/functions/project_criteria.py",
+          "signature": "assess_project(criteria: Sequence[Criterion], observations: Sequence[Observation]) -> tuple[Assessment, ...]",
+          "source_sha256": "5edb798d43c71d6b889bf2793fa95cd6967aab1ebc123871412a86e629ee9d45",
+          "source_url": "https://github.com/Chain-Frost/ryan-core/blob/0df59a8bf171bc55462440db8f873f44b983c311/src/ryan_core/functions/project_criteria.py",
+          "doc_summary": "Assess planned cases, accepting equivalent same-scale unit labels.",
+          "evidence_files": [
+            {
+              "path": "tests/functions/test_project_criteria.py",
+              "url": "https://github.com/Chain-Frost/ryan-core/blob/0df59a8bf171bc55462440db8f873f44b983c311/tests/functions/test_project_criteria.py"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "Chain-Frost/ryan-spatial",
+      "commit": "f8bdbc3f5031b72e19f25d6807711059a1f1a0a7",
+      "source_url": "https://github.com/Chain-Frost/ryan-spatial/tree/f8bdbc3f5031b72e19f25d6807711059a1f1a0a7",
+      "requires_python": ">=3.11",
+      "licence_metadata": "SUL-1.0",
+      "licence_sha256": "73a310b6732d14a636e10a5d6dcf9ca7122ff7870ef06dfa07a872ddb152752a",
+      "dependencies": [
+        "ryan-core>=26.12.28.1",
+        "loguru",
+        "numpy"
+      ],
+      "optional_dependencies": {
+        "raster": [
+          "affine",
+          "fiona",
+          "geopandas",
+          "pandas",
+          "pyproj",
+          "rasterio",
+          "scipy",
+          "shapely>=2",
+          "tqdm",
+          "typing_extensions>=4.12"
+        ],
+        "lidar": [
+          "laspy>=2.7",
+          "lazrs>=0.9"
+        ],
+        "full": [
+          "ryan-spatial[raster,lidar]"
+        ]
+      },
+      "execution_status": "source_inspected_not_installed_or_executed",
+      "apis": [
+        {
+          "name": "validate_same_grid",
+          "path": "src/ryan_spatial/functions/gdal/raster_grid.py",
+          "signature": "validate_same_grid(input_files: Sequence[Path]) -> None",
+          "source_sha256": "ccf3717a371857240e7595a401b4f0067901febdf58d2717520a1c771bc61bbc",
+          "source_url": "https://github.com/Chain-Frost/ryan-spatial/blob/f8bdbc3f5031b72e19f25d6807711059a1f1a0a7/src/ryan_spatial/functions/gdal/raster_grid.py",
+          "doc_summary": "Require rasters to share a north-up pixel grid and CRS.",
+          "evidence_files": [
+            {
+              "path": "tests/functions/gdal/test_raster_grid.py",
+              "url": "https://github.com/Chain-Frost/ryan-spatial/blob/f8bdbc3f5031b72e19f25d6807711059a1f1a0a7/tests/functions/gdal/test_raster_grid.py"
+            }
+          ]
+        },
+        {
+          "name": "compose_terrain",
+          "path": "src/ryan_spatial/functions/gdal/terrain_mosaic.py",
+          "signature": "compose_terrain(terrain_sources: Sequence[Path], *, target_crs: CRS, directory: Path, resolution_m: float | None=None, max_cells: int=100000000, assume_missing_crs: CRS | None=None, bounds: tuple[float, float, float, float] | None=None) -> TerrainMosaic",
+          "source_sha256": "2c82d312bb171dfd2fc8c9e948bb3aff6c29ff9ea0ec1508402adad308f3a221",
+          "source_url": "https://github.com/Chain-Frost/ryan-spatial/blob/f8bdbc3f5031b72e19f25d6807711059a1f1a0a7/src/ryan_spatial/functions/gdal/terrain_mosaic.py",
+          "doc_summary": "Build a priority mosaic from terrain rasters without polygon clips.",
+          "evidence_files": [
+            {
+              "path": "docs/TERRAIN_EVIDENCE.md",
+              "url": "https://github.com/Chain-Frost/ryan-spatial/blob/f8bdbc3f5031b72e19f25d6807711059a1f1a0a7/docs/TERRAIN_EVIDENCE.md"
+            }
+          ]
+        },
+        {
+          "name": "compose_terrain_layers",
+          "path": "src/ryan_spatial/functions/gdal/terrain_mosaic.py",
+          "signature": "compose_terrain_layers(terrain_layers: Sequence[TerrainLayer], *, target_crs: CRS, directory: Path, resolution_m: float | None=None, max_cells: int=100000000, assume_missing_crs: CRS | None=None, bounds: tuple[float, float, float, float] | None=None) -> TerrainMosaic",
+          "source_sha256": "2c82d312bb171dfd2fc8c9e948bb3aff6c29ff9ea0ec1508402adad308f3a221",
+          "source_url": "https://github.com/Chain-Frost/ryan-spatial/blob/f8bdbc3f5031b72e19f25d6807711059a1f1a0a7/src/ryan_spatial/functions/gdal/terrain_mosaic.py",
+          "doc_summary": "Build a priority mosaic with optional polygon clips per layer.",
+          "evidence_files": [
+            {
+              "path": "docs/TERRAIN_EVIDENCE.md",
+              "url": "https://github.com/Chain-Frost/ryan-spatial/blob/f8bdbc3f5031b72e19f25d6807711059a1f1a0a7/docs/TERRAIN_EVIDENCE.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "Chain-Frost/ryan-tools",
+      "commit": "c4123a9d147bf4277b281fad3b2c5f599271a348",
+      "source_url": "https://github.com/Chain-Frost/ryan-tools/tree/c4123a9d147bf4277b281fad3b2c5f599271a348",
+      "requires_python": ">=3.11",
+      "licence_metadata": "SUL-1.0",
+      "licence_sha256": "73a310b6732d14a636e10a5d6dcf9ca7122ff7870ef06dfa07a872ddb152752a",
+      "dependencies": [
+        "ryan-core[full]>=26.12.29.27",
+        "ryan-hydrology[full]>=26.12.29.44",
+        "ryan-crossings[full]>=26.12.29.22",
+        "ryan-spatial[full]>=26.12.30.54",
+        "ryan-tuflow[full]>=26.12.30.48",
+        "typing_extensions>=4.12",
+        "h5py>=3.14,<3.16; sys_platform == 'win32' and python_version < '3.15'",
+        "h5py; sys_platform == 'win32' and python_version >= '3.15'",
+        "numpy",
+        "pandas",
+        "scipy",
+        "pint>=0.25.2",
+        "bottleneck",
+        "pyshp",
+        "geopandas",
+        "fiona",
+        "pyarrow",
+        "fastparquet",
+        "matplotlib",
+        "colorama",
+        "XlsxWriter",
+        "psutil",
+        "laspy>=2.7",
+        "lazrs>=0.9",
+        "tqdm",
+        "rasterio",
+        "shapely>=2",
+        "seaborn",
+        "requests",
+        "openpyxl",
+        "loguru",
+        "tabulate",
+        "pypdf",
+        "cryptography>=3.1",
+        "ezdxf",
+        "rich",
+        "pytuflow>=1.2",
+        "run-hy8>=2026.12.29.1",
+        "ryan-culverts>=26.12.21.4",
+        "pyrorb"
+      ],
+      "optional_dependencies": {
+        "dev": [
+          "build",
+          "numpydoc==1.11.0",
+          "pandas-stubs>=3.1.0.261029; python_version >= '3.12'",
+          "pandas-stubs>=2.3,<3; python_version < '3.12'",
+          "pyarrow-stubs",
+          "types-psutil",
+          "types-rasterio>=1.5.2.20261029; python_version >= '3.12'",
+          "scipy-stubs",
+          "distributed",
+          "pillow-heif>=1.8.0",
+          "python-docx",
+          "pyright>=1.1.414",
+          "pytest",
+          "pytest-cov",
+          "ruff==0.16.6"
+        ],
+        "mcp": [
+          "mcp[cli]>=2.1,<3"
+        ]
+      },
+      "execution_status": "source_inspected_not_installed_or_executed",
+      "apis": [
+        {
+          "name": "delineate_outlet_catchments",
+          "path": "ryan_library/orchestrators/tuflow/initialiser/catchments.py",
+          "signature": "delineate_outlet_catchments(directions: NDArray[np.integer], elevations: NDArray[np.floating], accumulation: NDArray[np.floating], outlets: list[BaseGeometry], *, transform: rasterio.Affine, valid_cells: NDArray[np.bool_], snap_distance_m: float=0, allow_partial: bool=False, clip_bounds: tuple[float, float, float, float] | None=None) -> list[OutletCatchment]",
+          "source_sha256": "66a5fe4dd95b0770a2a09e4247de1113032d4869bb946088a9d61410f0228c4d",
+          "source_url": "https://github.com/Chain-Frost/ryan-tools/blob/c4123a9d147bf4277b281fad3b2c5f599271a348/ryan_library/orchestrators/tuflow/initialiser/catchments.py",
+          "doc_summary": "Delineate one upstream D8 catchment for each point interest feature.",
+          "evidence_files": [
+            {
+              "path": "tests/orchestrators/tuflow/initialiser/test_catchments.py",
+              "url": "https://github.com/Chain-Frost/ryan-tools/blob/c4123a9d147bf4277b281fad3b2c5f599271a348/tests/orchestrators/tuflow/initialiser/test_catchments.py"
+            }
+          ]
+        },
+        {
+          "name": "delineate_inflows",
+          "path": "ryan_library/orchestrators/tuflow/initialiser/catchments.py",
+          "signature": "delineate_inflows(directions: NDArray[np.integer], elevations: NDArray[np.floating], aois: list[BaseGeometry], *, transform: rasterio.Affine, analyse_cells: NDArray[np.bool_] | None=None, valid_cells: NDArray[np.bool_] | None=None) -> list[InflowCatchment]",
+          "source_sha256": "66a5fe4dd95b0770a2a09e4247de1113032d4869bb946088a9d61410f0228c4d",
+          "source_url": "https://github.com/Chain-Frost/ryan-tools/blob/c4123a9d147bf4277b281fad3b2c5f599271a348/ryan_library/orchestrators/tuflow/initialiser/catchments.py",
+          "doc_summary": "Derive distinct AOI D8 crossings, exterior areas and each longest path.",
+          "evidence_files": [
+            {
+              "path": "tests/orchestrators/tuflow/initialiser/test_catchments.py",
+              "url": "https://github.com/Chain-Frost/ryan-tools/blob/c4123a9d147bf4277b281fad3b2c5f599271a348/tests/orchestrators/tuflow/initialiser/test_catchments.py"
+            }
+          ]
+        },
+        {
+          "name": "contributing_cells",
+          "path": "ryan_library/functions/hydrology/d8.py",
+          "signature": "contributing_cells(directions: NDArray[np.integer], aoi: NDArray[np.bool_], *, allow_unknown_boundary: bool=False, require_complete: bool=True, valid_cells: NDArray[np.bool_] | None=None) -> NDArray[np.bool_]",
+          "source_sha256": "15b604db20b4d646cdcc19d533c8429698617f993307e9454d514e4550990638",
+          "source_url": "https://github.com/Chain-Frost/ryan-tools/blob/c4123a9d147bf4277b281fad3b2c5f599271a348/ryan_library/functions/hydrology/d8.py",
+          "doc_summary": "Delineate the union of cells draining to any selected area of interest.",
+          "evidence_files": [
+            {
+              "path": "tests/orchestrators/tuflow/initialiser/test_subcatchments.py",
+              "url": "https://github.com/Chain-Frost/ryan-tools/blob/c4123a9d147bf4277b281fad3b2c5f599271a348/tests/orchestrators/tuflow/initialiser/test_subcatchments.py"
+            }
+          ]
+        },
+        {
+          "name": "stream_mask",
+          "path": "ryan_library/functions/hydrology/d8.py",
+          "signature": "stream_mask(accumulation: NDArray[np.floating], *, cell_area_m2: float, min_area_m2: float) -> NDArray[np.bool_]",
+          "source_sha256": "15b604db20b4d646cdcc19d533c8429698617f993307e9454d514e4550990638",
+          "source_url": "https://github.com/Chain-Frost/ryan-tools/blob/c4123a9d147bf4277b281fad3b2c5f599271a348/ryan_library/functions/hydrology/d8.py",
+          "doc_summary": "Identify stream cells meeting an inclusive drainage area threshold.",
+          "evidence_files": [
+            {
+              "path": "tests/orchestrators/tuflow/initialiser/test_subcatchments.py",
+              "url": "https://github.com/Chain-Frost/ryan-tools/blob/c4123a9d147bf4277b281fad3b2c5f599271a348/tests/orchestrators/tuflow/initialiser/test_subcatchments.py"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "Chain-Frost/ryan-hydrology",
+      "commit": "b718ee9b878d0e1f28f86834793efd5aee722cf9",
+      "source_url": "https://github.com/Chain-Frost/ryan-hydrology/tree/b718ee9b878d0e1f28f86834793efd5aee722cf9",
+      "requires_python": ">=3.11",
+      "licence_metadata": "SUL-1.0",
+      "licence_sha256": "73a310b6732d14a636e10a5d6dcf9ca7122ff7870ef06dfa07a872ddb152752a",
+      "dependencies": [],
+      "optional_dependencies": {
+        "rainfall": [
+          "ryan-core>=26.12.28.1"
+        ],
+        "analysis": [
+          "ryan-core[statistics]>=26.12.28.1",
+          "numpy"
+        ],
+        "dataframe": [
+          "ryan-hydrology[analysis]",
+          "pandas"
+        ],
+        "rffe": [
+          "loguru",
+          "pandas",
+          "requests"
+        ],
+        "spatial": [
+          "ryan-hydrology[analysis]",
+          "fiona",
+          "pyproj",
+          "rasterio",
+          "shapely>=2"
+        ],
+        "datapack": [
+          "ryan-hydrology[spatial]",
+          "h5py>=3.14,<3.16; sys_platform == 'win32' and python_version < '3.15'",
+          "h5py; sys_platform != 'win32' or python_version >= '3.15'"
+        ],
+        "full": [
+          "ryan-hydrology[analysis,dataframe,rffe,spatial,datapack,rainfall]"
+        ]
+      },
+      "execution_status": "source_inspected_not_installed_or_executed",
+      "apis": [
+        {
+          "name": "parse_bom_ifd_csv",
+          "path": "src/ryan_hydrology/bom_ifd.py",
+          "signature": "parse_bom_ifd_csv(raw: bytes, *, locator: str | None=None, encoding: str='utf-8-sig', source_unit: RainfallUnit | None=None, allow_exact_terminal_repeat: bool=False) -> BoMIFD",
+          "source_sha256": "980daf909798065353fa7b25070211e5171039e3862c37dc5eadba9ce5c9a3f3",
+          "source_url": "https://github.com/Chain-Frost/ryan-hydrology/blob/b718ee9b878d0e1f28f86834793efd5aee722cf9/src/ryan_hydrology/bom_ifd.py",
+          "doc_summary": "Parse a local BoM Design Rainfall CSV and retain its source bytes.",
+          "evidence_files": [
+            {
+              "path": "tests/test_bom_ifd.py",
+              "url": "https://github.com/Chain-Frost/ryan-hydrology/blob/b718ee9b878d0e1f28f86834793efd5aee722cf9/tests/test_bom_ifd.py"
+            }
+          ]
+        },
+        {
+          "name": "read_bom_ifd_csv",
+          "path": "src/ryan_hydrology/bom_ifd.py",
+          "signature": "read_bom_ifd_csv(path: Path, *, encoding: str='utf-8-sig', source_unit: RainfallUnit | None=None) -> BoMIFD",
+          "source_sha256": "980daf909798065353fa7b25070211e5171039e3862c37dc5eadba9ce5c9a3f3",
+          "source_url": "https://github.com/Chain-Frost/ryan-hydrology/blob/b718ee9b878d0e1f28f86834793efd5aee722cf9/src/ryan_hydrology/bom_ifd.py",
+          "doc_summary": "Read a local BoM Design Rainfall CSV.",
+          "evidence_files": [
+            {
+              "path": "tests/test_bom_ifd.py",
+              "url": "https://github.com/Chain-Frost/ryan-hydrology/blob/b718ee9b878d0e1f28f86834793efd5aee722cf9/tests/test_bom_ifd.py"
+            }
+          ]
+        },
+        {
+          "name": "profile_metrics",
+          "path": "src/ryan_hydrology/functions/hydrology/catchment_characterisation/__init__.py",
+          "signature": "profile_metrics(pairs: Sequence[tuple[float, float]], *, orientation: Literal['outlet_first', 'headwater_first'], distance_unit: str='m', elevation_unit: str='m') -> ProfileMetrics",
+          "source_sha256": "b5329fd613cc5e37ca3ef8959dccaad03517c4c1f3096581cb41172b9cc56038",
+          "source_url": "https://github.com/Chain-Frost/ryan-hydrology/blob/b718ee9b878d0e1f28f86834793efd5aee722cf9/src/ryan_hydrology/functions/hydrology/catchment_characterisation/__init__.py",
+          "doc_summary": "Independent trapezoid oracle for Ryan's EAS, with the output in canonical metres.",
+          "evidence_files": [
+            {
+              "path": "tests/functions/hydrology/catchment_characterisation/test_characteristics.py",
+              "url": "https://github.com/Chain-Frost/ryan-hydrology/blob/b718ee9b878d0e1f28f86834793efd5aee722cf9/tests/functions/hydrology/catchment_characterisation/test_characteristics.py"
+            }
+          ]
+        },
+        {
+          "name": "export_reviewed",
+          "path": "src/ryan_hydrology/functions/hydrology/catchment_characterisation/__init__.py",
+          "signature": "export_reviewed(run: Path, review: Path, output: Path, *, allow_synthetic: bool=False, include_held: bool=False) -> int",
+          "source_sha256": "b5329fd613cc5e37ca3ef8959dccaad03517c4c1f3096581cb41172b9cc56038",
+          "source_url": "https://github.com/Chain-Frost/ryan-hydrology/blob/b718ee9b878d0e1f28f86834793efd5aee722cf9/src/ryan_hydrology/functions/hydrology/catchment_characterisation/__init__.py",
+          "doc_summary": "Export reviewed inputs, optionally retaining held IDs as non-calculable reporting rows.",
+          "evidence_files": [
+            {
+              "path": "tests/functions/hydrology/catchment_characterisation/test_characteristics.py",
+              "url": "https://github.com/Chain-Frost/ryan-hydrology/blob/b718ee9b878d0e1f28f86834793efd5aee722cf9/tests/functions/hydrology/catchment_characterisation/test_characteristics.py"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "Chain-Frost/ryan-crossings",
+      "commit": "d0b13b1c144c621b06fdd5896e5f0e5cb87fe6fa",
+      "source_url": "https://github.com/Chain-Frost/ryan-crossings/tree/d0b13b1c144c621b06fdd5896e5f0e5cb87fe6fa",
+      "requires_python": ">=3.11",
+      "licence_metadata": "SUL-1.0",
+      "licence_sha256": "73a310b6732d14a636e10a5d6dcf9ca7122ff7870ef06dfa07a872ddb152752a",
+      "dependencies": [
+        "ryan-core>=26.12.28.1",
+        "ryan-culverts>=26.12.21.4"
+      ],
+      "optional_dependencies": {
+        "plotting": [
+          "matplotlib"
+        ],
+        "spatial": [
+          "geopandas",
+          "pandas"
+        ],
+        "tuflow-engines": [
+          "run-hy8>=2026.12.29.1"
+        ],
+        "full": [
+          "ryan-crossings[plotting,spatial,tuflow-engines]"
+        ]
+      },
+      "execution_status": "source_inspected_not_installed_or_executed",
+      "apis": [
+        {
+          "name": "scenario_criterion_checks",
+          "path": "src/ryan_crossings/functions/culvert/assessment.py",
+          "signature": "scenario_criterion_checks(result: ScenarioResult, crossing: CrossingDefinition, criteria: DesignCriteria) -> tuple[DesignCriterionCheck, ...]",
+          "source_sha256": "0720538287d84cae405c80456f3be391d3a9ef0f5e2de9fdb10f9c296b98c641",
+          "source_url": "https://github.com/Chain-Frost/ryan-crossings/blob/d0b13b1c144c621b06fdd5896e5f0e5cb87fe6fa/src/ryan_crossings/functions/culvert/assessment.py",
+          "doc_summary": "Evaluate active design criteria and retain their comparison inputs.",
+          "evidence_files": [
+            {
+              "path": "tests/culvert/test_assessment.py",
+              "url": "https://github.com/Chain-Frost/ryan-crossings/blob/d0b13b1c144c621b06fdd5896e5f0e5cb87fe6fa/tests/culvert/test_assessment.py"
+            }
+          ]
+        },
+        {
+          "name": "assess_scenario",
+          "path": "src/ryan_crossings/functions/culvert/assessment.py",
+          "signature": "assess_scenario(result: ScenarioResult, crossing: CrossingDefinition, criteria: DesignCriteria) -> tuple[str, ...]",
+          "source_sha256": "0720538287d84cae405c80456f3be391d3a9ef0f5e2de9fdb10f9c296b98c641",
+          "source_url": "https://github.com/Chain-Frost/ryan-crossings/blob/d0b13b1c144c621b06fdd5896e5f0e5cb87fe6fa/src/ryan_crossings/functions/culvert/assessment.py",
+          "doc_summary": "Return failure reasons for one scenario.",
+          "evidence_files": [
+            {
+              "path": "tests/culvert/test_assessment.py",
+              "url": "https://github.com/Chain-Frost/ryan-crossings/blob/d0b13b1c144c621b06fdd5896e5f0e5cb87fe6fa/tests/culvert/test_assessment.py"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "Chain-Frost/ryan-culverts",
+      "commit": "15ab1976f207fd93245f0f9ab75d03b341a307b2",
+      "source_url": "https://github.com/Chain-Frost/ryan-culverts/tree/15ab1976f207fd93245f0f9ab75d03b341a307b2",
+      "requires_python": ">=3.11",
+      "licence_metadata": "SUL-1.0",
+      "licence_sha256": "73a310b6732d14a636e10a5d6dcf9ca7122ff7870ef06dfa07a872ddb152752a",
+      "dependencies": [],
+      "optional_dependencies": {
+        "dev": [
+          "build>=1.2",
+          "mkdocs>=1.6",
+          "mkdocs-material>=9.6",
+          "mkdocstrings[python]>=0.30",
+          "numpydoc>=1.11,<2",
+          "pymarkdownlnt>=0.9.39",
+          "pyright>=1.1.410",
+          "pytest>=9",
+          "ruff==0.16.6"
+        ],
+        "external-validation": [
+          "run-hy8>=2026.10.5.1"
+        ]
+      },
+      "execution_status": "source_inspected_not_installed_or_executed",
+      "apis": [
+        {
+          "name": "solve_barrel_hydraulics",
+          "path": "src/culvert_solver/solver/barrel.py",
+          "signature": "solve_barrel_hydraulics(barrel: CulvertBarrel, discharge: float, tailwater: TailwaterInput, *, inlet_coefficients: InletCoefficients | None=None, entrance_loss_coefficient: float | EntranceLossCoefficient | None=None, entrance_loss_source: SourceReference | None=None, configuration: SolverConfiguration | None=None, g: float=GRAVITATIONAL_ACCELERATION) -> BarrelHydraulicResult",
+          "source_sha256": "d6317cd04b4cac52f363724ea88426eddca8c7e58e5d170212b2a630a5599c04",
+          "source_url": "https://github.com/Chain-Frost/ryan-culverts/blob/15ab1976f207fd93245f0f9ab75d03b341a307b2/src/culvert_solver/solver/barrel.py",
+          "doc_summary": "Solve the provisional hydraulic regimes for one barrel.",
+          "evidence_files": [
+            {
+              "path": "tests/test_rating_curve.py",
+              "url": "https://github.com/Chain-Frost/ryan-culverts/blob/15ab1976f207fd93245f0f9ab75d03b341a307b2/tests/test_rating_curve.py"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "Chain-Frost/ryan-tuflow",
+      "commit": "12f9bdc1ed8b74ca1a3585b4d94293f3cce34110",
+      "source_url": "https://github.com/Chain-Frost/ryan-tuflow/tree/12f9bdc1ed8b74ca1a3585b4d94293f3cce34110",
+      "requires_python": ">=3.11",
+      "licence_metadata": "SUL-1.0",
+      "licence_sha256": "73a310b6732d14a636e10a5d6dcf9ca7122ff7870ef06dfa07a872ddb152752a",
+      "dependencies": [
+        "ryan-core[dataframe]>=26.12.28.1",
+        "loguru",
+        "numpy",
+        "pandas",
+        "pyshp",
+        "typing_extensions>=4.12"
+      ],
+      "optional_dependencies": {
+        "dashboard": [
+          "ryan-core[dashboard]>=26.12.28.1"
+        ],
+        "process": [
+          "psutil"
+        ],
+        "parquet": [
+          "pyarrow"
+        ],
+        "raster": [
+          "ryan-spatial[raster]>=26.12.29.1",
+          "affine",
+          "fiona",
+          "psutil",
+          "rasterio",
+          "scipy"
+        ],
+        "geometry": [
+          "pyproj",
+          "shapely>=2"
+        ],
+        "excel": [
+          "openpyxl"
+        ],
+        "full": [
+          "ryan-tuflow[dashboard,process,parquet,raster,geometry,excel]"
+        ]
+      },
+      "execution_status": "source_inspected_not_installed_or_executed",
+      "apis": [
+        {
+          "name": "validate_vector_threshold",
+          "path": "src/ryan_tuflow/functions/tuflow/po_vector_units.py",
+          "signature": "validate_vector_threshold(declared_quantity: VectorQuantity | None, *, vector_source: str, vector_units: str) -> VectorQuantity",
+          "source_sha256": "1d701e456cca192741989b305a99eba7f4bc2de5439220aceaeebb1febfc9b2e",
+          "source_url": "https://github.com/Chain-Frost/ryan-tuflow/blob/12f9bdc1ed8b74ca1a3585b4d94293f3cce34110/src/ryan_tuflow/functions/tuflow/po_vector_units.py",
+          "doc_summary": "Validate the quantity and unit of a PO vector threshold.",
+          "evidence_files": [
+            {
+              "path": "tests/functions/tuflow/test_po_vector_units.py",
+              "url": "https://github.com/Chain-Frost/ryan-tuflow/blob/12f9bdc1ed8b74ca1a3585b4d94293f3cce34110/tests/functions/tuflow/test_po_vector_units.py"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "Chain-Frost/pyrorb",
+      "commit": "ca2c733bdaae8a6369fc1febbeb467ad70494916",
+      "source_url": "https://github.com/Chain-Frost/pyrorb/tree/ca2c733bdaae8a6369fc1febbeb467ad70494916",
+      "requires_python": ">=3.11",
+      "licence_metadata": "LicenseRef-SUL-1.0",
+      "licence_sha256": "73a310b6732d14a636e10a5d6dcf9ca7122ff7870ef06dfa07a872ddb152752a",
+      "dependencies": [
+        "typing_extensions>=4.12",
+        "ryan-core>=26.12.29.29",
+        "ryan-hydrology>=26.12.29.31"
+      ],
+      "optional_dependencies": {
+        "mcp": [
+          "mcp>=2.3,<3"
+        ],
+        "dev": [
+          "build",
+          "numpydoc==1.11.0",
+          "pytest",
+          "mcp>=2.3,<3",
+          "pyarrow>=22",
+          "pyarrow-stubs",
+          "pyright",
+          "ruff==0.16.6"
+        ],
+        "arr": [
+          "pyarrow>=22"
+        ],
+        "research": [
+          "scipy>=1.15"
+        ],
+        "compiled": [
+          "numba>=0.65,<0.66",
+          "numpy"
+        ]
+      },
+      "execution_status": "source_inspected_not_installed_or_executed",
+      "apis": [
+        {
+          "name": "parse_run_bytes",
+          "path": "src/pyrorb/integration.py",
+          "signature": "parse_run_bytes(par: bytes, catg: bytes, stm: bytes) -> ParsedRun",
+          "source_sha256": "341f0266256779cbf5d2bf72f95a1c24e6a5f5c190b9f3658f5f70195484d897",
+          "source_url": "https://github.com/Chain-Frost/pyrorb/blob/ca2c733bdaae8a6369fc1febbeb467ad70494916/src/pyrorb/integration.py",
+          "doc_summary": "Parse three explicit source blobs; embedded .par references are never dereferenced.",
+          "evidence_files": [
+            {
+              "path": "tests/test_integration.py",
+              "url": "https://github.com/Chain-Frost/pyrorb/blob/ca2c733bdaae8a6369fc1febbeb467ad70494916/tests/test_integration.py"
+            }
+          ]
+        },
+        {
+          "name": "run_model",
+          "path": "src/pyrorb/integration.py",
+          "signature": "run_model(model: RunModel, *, prepared: PreparedCatchment | None=None, reach_implementation: ReachImplementation='reference') -> RunResult",
+          "source_sha256": "341f0266256779cbf5d2bf72f95a1c24e6a5f5c190b9f3658f5f70195484d897",
+          "source_url": "https://github.com/Chain-Frost/pyrorb/blob/ca2c733bdaae8a6369fc1febbeb467ad70494916/src/pyrorb/integration.py",
+          "doc_summary": "Execute only S1-validated, S2-supported models; no native engine or I/O.",
+          "evidence_files": [
+            {
+              "path": "tests/test_integration.py",
+              "url": "https://github.com/Chain-Frost/pyrorb/blob/ca2c733bdaae8a6369fc1febbeb467ad70494916/tests/test_integration.py"
+            }
+          ]
+        },
+        {
+          "name": "run_conservative_model",
+          "path": "src/pyrorb/integration.py",
+          "signature": "run_conservative_model(model: RunModel, *, routing_substeps: int | None, prepared: PreparedCatchment | None=None, adaptive: bool | Literal['flux-shape']=False, reach_implementation: ReachImplementation='reference') -> RunResult",
+          "source_sha256": "341f0266256779cbf5d2bf72f95a1c24e6a5f5c190b9f3658f5f70195484d897",
+          "source_url": "https://github.com/Chain-Frost/pyrorb/blob/ca2c733bdaae8a6369fc1febbeb467ad70494916/src/pyrorb/integration.py",
+          "doc_summary": "Explicit candidate routing on a declared subgrid, retaining source and print identities.",
+          "evidence_files": [
+            {
+              "path": "tests/test_integration.py",
+              "url": "https://github.com/Chain-Frost/pyrorb/blob/ca2c733bdaae8a6369fc1febbeb467ad70494916/tests/test_integration.py"
+            }
+          ]
+        },
+        {
+          "name": "load_project",
+          "path": "src/pyrorb/project_json.py",
+          "signature": "load_project(path: Path) -> LoadedProject",
+          "source_sha256": "731571f7e28a7da4af8c5ba9524726bfc73d2b5671aef4507e09401167e41736",
+          "source_url": "https://github.com/Chain-Frost/pyrorb/blob/ca2c733bdaae8a6369fc1febbeb467ad70494916/src/pyrorb/project_json.py",
+          "doc_summary": "Validate JSON and source hashes; no solver or external process.",
+          "evidence_files": [
+            {
+              "path": "tests/test_integration_reporting.py",
+              "url": "https://github.com/Chain-Frost/pyrorb/blob/ca2c733bdaae8a6369fc1febbeb467ad70494916/tests/test_integration_reporting.py"
+            }
+          ]
+        },
+        {
+          "name": "import_rorb_project",
+          "path": "src/pyrorb/project_json.py",
+          "signature": "import_rorb_project(target: Path, *, identifier: str, rainfall_profile: RainfallProfile, parameters: Path, catchment: Path | None=None, storm: Path | None=None, base_directory: Path | None=None, engine: EngineSelection | None=None, write_manifest: bool=False) -> Project",
+          "source_sha256": "731571f7e28a7da4af8c5ba9524726bfc73d2b5671aef4507e09401167e41736",
+          "source_url": "https://github.com/Chain-Frost/pyrorb/blob/ca2c733bdaae8a6369fc1febbeb467ad70494916/src/pyrorb/project_json.py",
+          "doc_summary": "Stage verified original PAR/CATG/STM bytes, resolving PAR references by role.",
+          "evidence_files": [
+            {
+              "path": "tests/test_integration_reporting.py",
+              "url": "https://github.com/Chain-Frost/pyrorb/blob/ca2c733bdaae8a6369fc1febbeb467ad70494916/tests/test_integration_reporting.py"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "Chain-Frost/ffa-toolkit",
+      "commit": "99667d82b3bc05690a2a16851ffa83dad967a894",
+      "source_url": "https://github.com/Chain-Frost/ffa-toolkit/tree/99667d82b3bc05690a2a16851ffa83dad967a894",
+      "requires_python": ">=3.11",
+      "licence_metadata": "LicenseRef-SUL-1.0",
+      "licence_sha256": "73a310b6732d14a636e10a5d6dcf9ca7122ff7870ef06dfa07a872ddb152752a",
+      "dependencies": [
+        "ryan-core>=26.12.29.27",
+        "numpy>=1.25.2",
+        "openpyxl>=3.1.5,<4",
+        "defusedxml>=0.7.1",
+        "scipy==1.17.0; python_version >= '3.12'",
+        "scipy>=1.16,<1.17; python_version < '3.12'"
+      ],
+      "optional_dependencies": {
+        "dev": [
+          "build==1.3.0",
+          "hatchling==1.27.0",
+          "numpydoc==1.11.0",
+          "pyright==1.1.414",
+          "pytest==9.0.2",
+          "pytest-xdist==3.8.0",
+          "scipy-stubs==1.17.0.2; python_version >= '3.12'",
+          "scipy-stubs>=1.16,<1.17; python_version < '3.12'",
+          "ruff==0.16.6"
+        ]
+      },
+      "execution_status": "source_inspected_not_installed_or_executed",
+      "apis": [
+        {
+          "name": "fit_gumbel_lmoments",
+          "path": "src/ffa_toolkit/estimators/ordinary_lmoments.py",
+          "signature": "fit_gumbel_lmoments(values: Iterable[float]) -> OrdinaryLMomentFit[Gumbel]",
+          "source_sha256": "e8c68a5519eee9985476147a1442b9735d1370a99da2a655eec7686295af7bba",
+          "source_url": "https://github.com/Chain-Frost/ffa-toolkit/blob/99667d82b3bc05690a2a16851ffa83dad967a894/src/ffa_toolkit/estimators/ordinary_lmoments.py",
+          "doc_summary": "Fit a Gumbel annual-maximum distribution by ordinary L-moments.",
+          "evidence_files": [
+            {
+              "path": "tests/test_ordinary_lmoments.py",
+              "url": "https://github.com/Chain-Frost/ffa-toolkit/blob/99667d82b3bc05690a2a16851ffa83dad967a894/tests/test_ordinary_lmoments.py"
+            }
+          ]
+        },
+        {
+          "name": "fit_lognormal_lmoments",
+          "path": "src/ffa_toolkit/estimators/ordinary_lmoments.py",
+          "signature": "fit_lognormal_lmoments(values: Iterable[float], *, reference_discharge: float=1.0) -> OrdinaryLMomentFit[Lognormal]",
+          "source_sha256": "e8c68a5519eee9985476147a1442b9735d1370a99da2a655eec7686295af7bba",
+          "source_url": "https://github.com/Chain-Frost/ffa-toolkit/blob/99667d82b3bc05690a2a16851ffa83dad967a894/src/ffa_toolkit/estimators/ordinary_lmoments.py",
+          "doc_summary": "Fit a two-parameter lognormal model by ordinary L-moments.",
+          "evidence_files": [
+            {
+              "path": "tests/test_ordinary_lmoments.py",
+              "url": "https://github.com/Chain-Frost/ffa-toolkit/blob/99667d82b3bc05690a2a16851ffa83dad967a894/tests/test_ordinary_lmoments.py"
+            }
+          ]
+        },
+        {
+          "name": "fit_lp3_lmoments",
+          "path": "src/ffa_toolkit/estimators/ordinary_lmoments.py",
+          "signature": "fit_lp3_lmoments(values: Iterable[float], *, reference_discharge: float=1.0) -> OrdinaryLMomentFit[LogPearsonIII]",
+          "source_sha256": "e8c68a5519eee9985476147a1442b9735d1370a99da2a655eec7686295af7bba",
+          "source_url": "https://github.com/Chain-Frost/ffa-toolkit/blob/99667d82b3bc05690a2a16851ffa83dad967a894/src/ffa_toolkit/estimators/ordinary_lmoments.py",
+          "doc_summary": "Fit log-Pearson III by ordinary L-moments in log-flow coordinates.",
+          "evidence_files": [
+            {
+              "path": "tests/test_ordinary_lmoments.py",
+              "url": "https://github.com/Chain-Frost/ffa-toolkit/blob/99667d82b3bc05690a2a16851ffa83dad967a894/tests/test_ordinary_lmoments.py"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "Chain-Frost/pmp-toolkit",
+      "commit": "84d234e4d932599d35f2269ff06df206e0edef08",
+      "source_url": "https://github.com/Chain-Frost/pmp-toolkit/tree/84d234e4d932599d35f2269ff06df206e0edef08",
+      "requires_python": ">=3.11",
+      "licence_metadata": "LicenseRef-Sustainable-Use-1.0",
+      "licence_sha256": "73a310b6732d14a636e10a5d6dcf9ca7122ff7870ef06dfa07a872ddb152752a",
+      "dependencies": [
+        "jsonschema[format-nongpl]>=4.23,<5",
+        "packaging>=24.2,<27",
+        "ryan-core>=26.12.29.27"
+      ],
+      "optional_dependencies": {
+        "reports": [
+          "python-docx>=1.2,<2"
+        ],
+        "plots": [
+          "matplotlib>=3.10,<4"
+        ],
+        "gis": [
+          "numpy>=1.26,<3",
+          "shapely>=2.1,<3",
+          "pyproj>=3.7,<4",
+          "pyogrio>=0.12.1,<1",
+          "rasterio>=1.4.3,<2"
+        ],
+        "models": [
+          "pyrorb>=26.11.30.1"
+        ],
+        "netcdf": [
+          "netCDF4>=1.7,<2",
+          "numpy>=1.26,<3",
+          "pyproj>=3.7,<4",
+          "shapely>=2.1,<3"
+        ]
+      },
+      "execution_status": "source_inspected_not_installed_or_executed",
+      "apis": [
+        {
+          "name": "assess_with_rules",
+          "path": "src/pmp_toolkit/workflow.py",
+          "signature": "assess_with_rules(request: AssessmentRequest, registries: RegistrySet, rules: tuple[ZoneRule, ...], *, qualification_reference: str, case_options: Mapping[tuple[Method, Season, str], CandidateOptions] | None=None, absent_zone_availability: Mapping[tuple[Method, Season], Availability] | None=None, base: Path=Path('.'), automatic_gsdm_limit: bool=False, vector_batch: VectorBatch | None=None) -> RuleAssessmentRun",
+          "source_sha256": "60d1398765fa9bc14c7fa5067a5d6b0d229012f6095454ddd8fdcf65958cc153",
+          "source_url": "https://github.com/Chain-Frost/pmp-toolkit/blob/84d234e4d932599d35f2269ff06df206e0edef08/src/pmp_toolkit/workflow.py",
+          "doc_summary": "Evaluate all caller-qualified rules; calculate only explicitly configured applicable cases.",
+          "evidence_files": [
+            {
+              "path": "tests/test_workflow.py",
+              "url": "https://github.com/Chain-Frost/pmp-toolkit/blob/84d234e4d932599d35f2269ff06df206e0edef08/tests/test_workflow.py"
+            },
+            {
+              "path": "tests/test_polygon_workflow.py",
+              "url": "https://github.com/Chain-Frost/pmp-toolkit/blob/84d234e4d932599d35f2269ff06df206e0edef08/tests/test_polygon_workflow.py"
+            }
+          ]
+        },
+        {
+          "name": "assess_polygon",
+          "path": "src/pmp_toolkit/workflow.py",
+          "signature": "assess_polygon(path: Path | str, registries: RegistrySet, *, area_evidence: str | None=None, layer: str | None=None, id_field: str | None=None, feature_ids: tuple[str, ...]=(), methods: tuple[Method, ...] | None=None, seasons: tuple[Season, ...] | None=None, durations_s: tuple[int, ...] | None=None, mean_elevation_m: float | None=None, eaf: float | None=None, smooth_fraction: float | None=None, rough_fraction: float | None=None, input_evidence: str | None=None, qualification_bytes: bytes | None=None, expected_sha256: str | None=None, base: Path=Path('.')) -> RuleAssessmentRun",
+          "source_sha256": "60d1398765fa9bc14c7fa5067a5d6b0d229012f6095454ddd8fdcf65958cc153",
+          "source_url": "https://github.com/Chain-Frost/pmp-toolkit/blob/84d234e4d932599d35f2269ff06df206e0edef08/src/pmp_toolkit/workflow.py",
+          "doc_summary": "Assess a real polygon using installed rules and native factor extraction.",
+          "evidence_files": [
+            {
+              "path": "tests/test_workflow.py",
+              "url": "https://github.com/Chain-Frost/pmp-toolkit/blob/84d234e4d932599d35f2269ff06df206e0edef08/tests/test_workflow.py"
+            },
+            {
+              "path": "tests/test_polygon_workflow.py",
+              "url": "https://github.com/Chain-Frost/pmp-toolkit/blob/84d234e4d932599d35f2269ff06df206e0edef08/tests/test_polygon_workflow.py"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "Chain-Frost/hydrology-datapack",
+      "commit": "b99ee3c5d423d440d048caefbd3effca01bb5afc",
+      "source_url": "https://github.com/Chain-Frost/hydrology-datapack/tree/b99ee3c5d423d440d048caefbd3effca01bb5afc",
+      "requires_python": null,
+      "licence_metadata": null,
+      "licence_sha256": "73a310b6732d14a636e10a5d6dcf9ca7122ff7870ef06dfa07a872ddb152752a",
+      "dependencies": [],
+      "optional_dependencies": {},
+      "execution_status": "source_inspected_not_installed_or_executed",
+      "apis": []
+    }
+  ]
+}
