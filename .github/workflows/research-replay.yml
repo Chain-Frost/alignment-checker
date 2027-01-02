@@ -1,0 +1,148 @@
+name: Research replay
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-replay-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Full numerical research replay (Windows, Python 3.14)
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event.pull_request.body, '[run-windows-research]')
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install research environment
+        run: python -m pip install -e ".[dev]"
+      - name: Record the tested merge and its parents
+        id: prepare
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+
+          output = Path(os.environ["RUNNER_TEMP"]) / "research-results"
+          output.mkdir()
+          commit, tree, parents = subprocess.check_output(
+              ["git", "show", "-s", "--format=%H%n%T%n%P", "HEAD"], text=True
+          ).splitlines()
+          base, head = parents.split()
+          checkout = {
+              "run": os.environ["GITHUB_RUN_ID"],
+              "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "commit": commit,
+              "tree": tree,
+              "base": base,
+              "head": head,
+              "event_commit": os.environ["GITHUB_SHA"],
+              "event_head": "${{ github.event.pull_request.head.sha }}",
+              "event_base": "${{ github.event.pull_request.base.sha }}",
+          }
+          print(json.dumps(checkout))
+          (output / "checkout.json").write_text(json.dumps(checkout, indent=2), encoding="utf-8")
+          if commit != checkout["event_commit"] or head != checkout["event_head"]:
+              raise SystemExit("Checkout does not match the requested PR revision")
+      - name: Replay the complete studies and retain diagnostics
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          output = Path(os.environ["RUNNER_TEMP"]) / "research-results"
+          failures = []
+          for label, module, arguments in [
+              ("study", "replay_historical_8km", ["--full", "--output", str(output / "historical")]),
+              ("controls", "research_benchmarks", []),
+              ("haul", "replay_sparse_haul", ["--full"]),
+          ]:
+              result = subprocess.run(
+                  [sys.executable, "-m", "examples." + module, *arguments],
+                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+              )
+              (output / (label + ".json")).write_bytes(result.stdout)
+              (output / (label + ".stderr.txt")).write_bytes(result.stderr)
+              print(f"{label} exit {result.returncode}")
+              print(result.stdout.decode("utf-8", errors="replace"))
+              if result.stderr:
+                  print(result.stderr.decode("utf-8", errors="replace"))
+              if result.returncode:
+                  failures.append(label)
+          if failures:
+              raise SystemExit("Failed studies " + ", ".join(failures))
+      - name: Replay route budgets, staged allocations and signed tie-ins
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $results = Join-Path $env:RUNNER_TEMP 'research-results'
+          python -m pytest -qs tests/research_replay.py --junitxml="$results/additional.xml" |
+            Tee-Object -FilePath "$results/additional.txt"
+          exit $LASTEXITCODE
+      - name: Collect synthetic Windows LandXML bytes for offline validation
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        shell: python
+        run: |
+          import base64
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import sys
+
+          sys.path.insert(0, str(Path.cwd()))
+          from examples.replay_landxml_xsd import controls, HISTORICAL_CONTROL_SHA256
+
+          output = Path(os.environ["RUNNER_TEMP"]) / "research-results" / "landxml"
+          output.mkdir()
+          for case in controls():
+              row = {
+                  "name": case.name,
+                  "sha256": hashlib.sha256(case.data).hexdigest(),
+                  "archived": HISTORICAL_CONTROL_SHA256.get(case.name),
+                  "xml_base64": base64.b64encode(case.data).decode("ascii"),
+              }
+              print("SYNTHETIC_XML " + json.dumps(row))
+              (output / (case.name + ".xml")).write_bytes(case.data)
+      - name: Compare the archived ranking page in Windows Chrome
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $chrome = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
+          $version = (Get-Item -LiteralPath $chrome -ErrorAction Stop).VersionInfo.ProductVersion
+          $receipt = Join-Path $env:RUNNER_TEMP 'research-results/browser.json'
+          python -m examples.replay_browser_rankings --browser $chrome --browser-version "Google Chrome $version" --output $receipt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $run = Get-Content -LiteralPath $receipt -Raw | ConvertFrom-Json
+          $fields = 'browser','browser_user_agent','python','cases_sha256','runner_sha256','compared_rows','matched_rows','all_fields_match'
+          $run | Select-Object -Property $fields | ConvertTo-Json -Compress
+          if ($run.matched_rows -ne 75 -or $run.cases.Count -ne 5 -or -not $run.all_fields_match) { throw 'Incomplete browser results' }
+      - name: Retain study receipts and raw diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: research-windows-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/research-results/
+          if-no-files-found: error
+          retention-days: 30

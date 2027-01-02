@@ -1,0 +1,10 @@
+# Preserve immutable research evidence byte-for-byte on Windows and Linux.
+docs/research/archive/8km/* -text
+# Keep recorded runner digests stable across platform checkouts.
+examples/replay_historical_8km.py text eol=lf
+examples/research_benchmarks.py text eol=lf
+examples/replay_browser_rankings.py text eol=lf
+examples/replay_sparse_haul.py text eol=lf
+examples/replay_landxml_xsd.py text eol=lf
+# The XML replay records digests of this source and mutations derived from it.
+tests/data/interchange/branch-collision.xml text eol=lf

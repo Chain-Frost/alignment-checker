@@ -1,0 +1,179 @@
+"""Small reproducible screening experiment. Requires Python 3.11+, NumPy 2+, SciPy.
+Run 'python corridor.py' to print scenario totals and write the sampled data.
+All inputs, rules, rates and geometry are synthetic. No Austroads design values.
+"""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+from scipy.optimize import linprog
+from scipy.sparse import csr_matrix, eye, hstack, vstack
+
+Array = np.ndarray
+WIDTH = 12.0
+BATTER = 2.5  # horizontal per vertical
+VC = 240.0  # symmetrical parabola length in m
+MAX_GRADE = 0.035
+MIN_K = 40.0  # m per percentage point
+RADIUS = 1000.0
+OFFSETS = (0, 250, 300, 350, 450, 600, 750, 900)
+
+
+def ground(x: Array, y: Array) -> Array:
+    """Smooth synthetic landform, local grid in metres. Flow is to the south."""
+    delta = np.abs(x - 5050) - 0.48 * np.maximum(y, 0)
+    valley = (4.0 * np.exp(-((x-5050)/870)**2)
+              + 3.0 * np.exp(-(delta/85)**2))
+    ridge = (4.5 + 0.007*y) * np.exp(-((x-3550)/360)**2)
+    return (100.0 + 0.001*x + 0.002*y + 4*np.sin(x/900)
+            + 2*np.sin(x/275)*np.exp(-((x-2000)/1700)**2)
+            + ridge - valley)
+
+
+def plan(offset: int, step: float) -> tuple[Array, Array, Array, Array]:
+    """Straight and circular elements. Chainage is horizontal arc length."""
+    ips = [(0, 0), (1200, 0), (3000, offset), (6000, offset),
+           (6900, 0), (8000, 0)] if offset else [(0, 0), (8000, 0)]
+    points = np.array(ips, dtype=float)
+    legs = np.diff(points, axis=0)
+    headings = np.arctan2(legs[:, 1], legs[:, 0])
+    turns = np.diff(headings)
+    trim = np.r_[0, RADIUS * np.tan(np.abs(turns)/2), 0]
+    tangents = np.linalg.norm(legs, axis=1) - trim[1:] - trim[:-1]
+    if np.min(tangents) <= 0:
+        raise ValueError("Overlapping arcs")
+    xyz = []
+    s0 = 0.0
+    for i, angle in enumerate(headings):
+        direction = np.array([np.cos(angle), np.sin(angle)])
+        start = points[i] + trim[i] * direction
+        end = start + tangents[i] * direction
+        d = np.linspace(0, tangents[i], math.ceil(tangents[i]/step)+1)
+        if i:
+            d = d[1:]
+        xyz.append(np.column_stack((s0+d, start+d[:, None]*direction,
+                                    np.full_like(d, angle))))
+        s0 += tangents[i]
+        if i == len(turns):
+            break
+        radius = math.copysign(RADIUS, turns[i])
+        length = radius * turns[i]
+        d = np.linspace(0, length, math.ceil(length/step)+1)[1:]
+        a = angle + d/radius
+        xyz.append(np.column_stack((s0+d, end[0]+radius*(np.sin(a)-np.sin(angle)),
+                                    end[1]+radius*(np.cos(angle)-np.cos(a)), a)))
+        s0 += length
+    s, x, y, theta = np.vstack(xyz).T
+    if np.min(np.diff(x)) <= 0 or abs(np.interp(600, x, y)) > 1e-6:
+        raise ValueError("Unexpected alignment or missed gate")
+    return s, x, y, theta
+
+
+def basis(s: Array, vip: Array) -> Array:
+    """Exact height as a linear combination of the VIP levels, for fixed lengths."""
+    grade = np.diff(np.eye(len(vip)), axis=0) / np.diff(vip)[:, None]
+    t = s[:, None] - vip[1:-1]
+    ramps = np.where(t > VC/2, t, np.maximum(t+VC/2, 0)**2/(2*VC))
+    return np.eye(len(vip))[0] + s[:, None]*grade[0] + ramps @ np.diff(grade, axis=0)
+
+
+def profile(s: Array, x: Array, y: Array, cross_s: Array) -> tuple[Array, Array, Array]:
+    """Linear program for absolute centreline residuals plus crossing height floors."""
+    vip = np.linspace(0, s[-1], 15)
+    assert min(np.diff(vip)) > VC
+    m = len(vip)
+    levels = ground(x, y)
+    t = np.unique(np.r_[np.arange(0, s[-1], 20), cross_s, s[-1]])
+    z = np.interp(t, s, levels)
+    b = basis(t, vip)
+    g = np.diff(np.eye(m), axis=0) / np.diff(vip)[:, None]
+    dg = np.diff(g, axis=0)
+    rows = np.vstack((g, -g, dg, -dg, -basis(cross_s, vip)))
+    rhs = np.r_[np.full(2*len(g), MAX_GRADE), np.full(2*len(dg), VC/(100*MIN_K)),
+                -(np.interp(cross_s, s, levels) + 2.5)]
+    n = len(t)
+    a = vstack((hstack((b, -eye(n))), hstack((-b, -eye(n))),
+                hstack((rows, csr_matrix((len(rows), n))))), format="csr")
+    bounds = [(float(levels[0]),)*2] + [(None, None)]*(m-2) + [(float(levels[-1]),)*2]
+    sol = linprog(np.r_[np.zeros(m), np.ones(n)], A_ub=a, b_ub=np.r_[z, -z, rhs],
+                  bounds=bounds+[(0, None)]*n, method="highs")
+    if not sol.success:
+        raise ValueError(sol.message)
+    p = sol.x[:m]
+    assert np.all(rows @ p <= rhs + 1e-7)
+    return basis(s, vip) @ p, g @ p, p
+
+
+def sections(s: Array, x: Array, y: Array, theta: Array, level: Array,
+             spacing: float) -> tuple[float, float, float]:
+    """Flat formation and first daylight on both sides, positive depth means fill."""
+    cut, fill = np.zeros_like(s), np.zeros_like(s)
+    max_width = 0.0
+    for side in [-1, 1]:
+        d = np.arange(0, 65 + spacing/2, spacing)
+        u = side*d[None, :]
+        residual = level[:, None] - ground(x[:, None]-u*np.sin(theta[:, None]),
+                                            y[:, None]+u*np.cos(theta[:, None]))
+        edge = int(round(WIDTH / 2 / spacing))
+        sign = np.where(residual[:, edge] >= 0, 1, -1)
+        residual -= sign[:, None]*np.maximum(d-WIDTH/2, 0)/BATTER
+        end = residual[:, edge:]*sign[:, None] <= 0
+        if not end.any(axis=1).all():
+            raise ValueError("Batter failed to daylight")
+        last = edge + np.argmax(end, axis=1)
+        max_width = max(max_width, float(d[last].max()))
+        # Integrate each linear strip exactly, splitting where residual changes sign.
+        left, right = residual[:, :-1], residual[:, 1:]
+        valid = np.arange(len(d)-1) < last[:, None]
+        for total, factor in [(cut, -1), (fill, 1)]:
+            a, b = np.maximum(factor*left, 0), np.maximum(factor*right, 0)
+            frac = np.divide(a+b, np.abs(left)+np.abs(right), out=np.zeros_like(a),
+                             where=np.abs(left)+np.abs(right)>0)
+            # At daylight only count the part inside the batter.
+            frac[np.arange(len(s)), last-1] *= sign == factor
+            total += (spacing*0.5*(a+b)*frac*valid).sum(axis=1)
+    return float(np.trapezoid(cut, s)), float(np.trapezoid(fill, s)), max_width
+
+
+def candidate(offset: int, step: float = 10, spacing: float = 0.5) -> dict:
+    s, x, y, theta = plan(offset, step)
+    # On the centre tangent the streams are straight. At y=0 they merge.
+    streams = [(5050-0.48*offset, 8.0), (5050+0.48*offset, 12.0)] if offset > 0 else [(5050, 20.0)]
+    half = 55.0 if offset > 0 else 110.0-0.42*offset
+    xs = np.array([a for a, _ in streams])
+    sc = np.interp(xs, x, s)
+    z, grades, pv = profile(s, x, y, sc)
+    cut, fill, width = sections(s, x, y, theta, z, spacing)
+    # Conservative sampled stand-off to a rectangle, allowing a half-step and
+    # a uniform envelope out to the largest sampled batter plus 5 m access.
+    distance = np.hypot(np.maximum(abs(x-4000)-400, 0), np.maximum(abs(y)-240, 0))
+    reserve = float(distance.min()-step/2-width-5)
+    assert np.allclose(np.interp(np.r_[xs-half, xs+half], x, y), offset)
+    streams_out = [dict(x=float(a),area=area,ch=round(float(c),1))
+                   for (a, area), c in zip(streams,sc,strict=True)]
+    def sample(a: Array) -> list[float]:
+        return np.round(a[np.r_[np.arange(0,len(s)-1,4),len(s)-1]],2).tolist()
+    return dict(name=("N" if offset>0 else "S")+str(abs(offset)) if offset else "Direct",
+                offset=offset, length=round(float(s[-1]),2), cut=round(cut), fill=round(fill),
+                reserve=round(reserve,2), wet=round(2*half*len(xs),1), crossings=streams_out,
+                peak=round(float(max(abs(grades))*100),3), s=sample(s), x=sample(x),
+                y=sample(y), terrain=sample(ground(x,y)), design=sample(z),
+                vip=np.round(pv,4).tolist())
+
+
+def prices(row: dict, wet_rate: float, earth_rate: float = 18.0) -> float:
+    """Synthetic AUD. Each waterway has a fixed allowance and an area proxy."""
+    crossings = sum(250_000 + 25_000*c["area"] for c in row["crossings"])
+    return (row["length"]*2200 + (row["cut"]+row["fill"])*earth_rate
+            + crossings + wet_rate*row["wet"])
+
+
+if __name__ == "__main__":
+    options = [candidate(k) for k in sorted(set(OFFSETS) | {-k for k in OFFSETS})]
+    for row in options:
+        print(row["name"], row["length"], row["cut"], row["fill"], row["reserve"],
+              row["peak"], row["wet"], *[round(prices(row,r)/1e6,3) for r in (0,2000,5000,10000)])
+    Path("options.json").write_text(json.dumps(options), encoding="utf-8")

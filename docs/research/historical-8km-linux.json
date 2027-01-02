@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "classification": "recovered_original_replay",
+  "python": "3.14.11",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "dependencies": {
+    "numpy": "2.6.0",
+    "scipy": "1.18.1"
+  },
+  "runner_sha256": "96ad6f4a34c8844f655ff910bea2bccb45a8af98841a6e3eb1ebe32565623ce6",
+  "source_sha256": {
+    "Alignment-Screening.html": "c8bbb61ddb0499a9fa4eddcf5754cf774f1cf12629ddd8a4f9b0909cfacf63c2",
+    "corridor.py.txt": "27faeb27855be1a6e8d20aca6468170f9e6950263a4375f0d7fe7c665561642e",
+    "checks.py.txt": "a1877c91b257b03575fc780bb664688edece52c4247a4ec26e49825224171702",
+    "original-options.json": "a40f896139004895a24424c192d59ca9184d3d4c7a5d635a96aaec52fe05390e"
+  },
+  "historical_equality": "pass",
+  "historical_checks": "pass",
+  "native_validation": "not_run",
+  "generator_exit_code": 0,
+  "expected_alternatives": 15,
+  "checks_exit_code": 0,
+  "passed": true
+}
