@@ -3,7 +3,7 @@
 Scope is [editable exchange #6](https://github.com/Chain-Frost/alignment-checker/issues/6)
 and [formation #8](https://github.com/Chain-Frost/alignment-checker/issues/8).
 Record the comparison under [qualification #14](https://github.com/Chain-Frost/alignment-checker/issues/14).
-Use the tested head of draft PR #17, branch `foundation/governance`.
+Use the tested revision of the approved target in the [merge-first workflow](DEVELOPMENT.md#merge-first-workflow).
 Record its full SHA and the tested version of each fixture. Read AGENTS.md,
 [interchange](INTERCHANGE.md), [sections](SECTIONS.md),
 [earthworks](EARTHWORKS.md) and [the verification matrix](adr/0006-verification-controls.md).
@@ -81,7 +81,7 @@ Keep licensed inputs and raw native output private. Post sanitised case IDs,
 build, source digests, declared tolerances, expected and observed results,
 maximum discrepancies, unresolved losses, failures and reproduction steps on
 #6, #8 and #14. Commit only permitted synthetic regression fixtures, tests and
-documentation on issue-specific branches based on the verified foundation.
-Push draft PRs targeting foundation/governance. Require independent review and
-Windows/Linux checks. Keep #17 draft. No main merge, publication or closure of
-an issue with unresolved acceptance criteria.
+documentation on issue-specific branches from the verified target.
+Follow the merge-first workflow for independent review and Windows/Linux
+checks. Obtain explicit merge authority. Keep publication paused and
+leave issues open while acceptance criteria remain unresolved.

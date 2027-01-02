@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ._validation import validate_identifier
-from ._workspace_store import load_stage, save_stage
+from ._workspace_store import load_stage, quantity_receipt, save_stage
 from .contracts import RevisionRef
 from .incremental import Consumer, CorridorRevision, ReachInput, recalculate
 from .provider import AlignmentGeometry
@@ -19,7 +19,6 @@ from .revision_book import (
     Entry,
     RevisionBook,
     _check_metadata,  # pyright: ignore[reportPrivateUsage]
-    _json,  # pyright: ignore[reportPrivateUsage]
     _survey_scope,  # pyright: ignore[reportPrivateUsage]
 )
 from .terrain_formation import FormationPlan, _resolve_reaches  # pyright: ignore[reportPrivateUsage]
@@ -165,6 +164,7 @@ class ProjectWorkspace:
         """Bind a local project file. Creating a project requires explicit initialisation."""
         self.book = RevisionBook(path.absolute())
         self._current: Stage | None = None
+        self._decision: Entry | None = None
 
     def initialise(
         self,
@@ -184,18 +184,21 @@ class ProjectWorkspace:
             _persist(db, entry, stage)
 
         RevisionBook(self.book.path, commit).initialise(revision, geometry, terrain, author, reason)
+        self._decision = self.book.read(revision)
         self._current = stage
         return stage
 
     def read(self, revision: str | None = None) -> Stage:
         """Recover a saved stage, preserving its original downstream work list."""
-        entry = self.book.read(revision)
-        if self._current is not None and entry.revision == self._current.revision:
+        return self._restore(self.book.read(revision))
+
+    def _restore(self, entry: Entry) -> Stage:
+        if self._current is not None and entry == self._decision:
             return self._current
         with closing(self.book._open()) as db:  # pyright: ignore[reportPrivateUsage]
             terrain, recipe, consumers = load_stage(db, entry)
         stage = _assess(entry.revision, entry.geometry, terrain, recipe.plan, entry.review, consumers, None)
-        if stage.result.volumes is None or _json(stage.result.volumes) != recipe.quantities:
+        if stage.result.volumes is None or quantity_receipt(stage.result) != recipe.quantities:
             raise ValueError("Replayed quantities differ from the original workspace assessment")
         receipt = replace(
             stage.result,
@@ -204,6 +207,7 @@ class ProjectWorkspace:
             reused=recipe.reused,
             removed=recipe.removed,
         )
+        self._decision = entry
         self._current = replace(stage, result=receipt)
         return self._current
 
@@ -279,12 +283,14 @@ class ProjectWorkspace:
             author=author,
             reason=reason,
         )
+        self._decision = self.book.read(revision)
         self._current = staged[0]
         return staged[0]
 
     def export(self, output: Path, revision: str | None = None) -> Path:
         """Publish the linked review and an itemised quantity receipt in a new directory."""
-        stage = self.read(revision)
+        entry = self.book.read(revision)
+        stage = self._restore(entry)
         review = stage.review
         if review is None:
             window = Window(stage.plan.start_m, stage.plan.end_m)
@@ -299,7 +305,6 @@ class ProjectWorkspace:
                 mapping,
                 _offsets(stage.plan),
             )
-        entry = self.book.read(stage.revision)
         summary = {
             "revision": stage.revision,
             "parent": entry.parent,

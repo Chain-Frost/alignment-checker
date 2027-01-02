@@ -51,6 +51,21 @@ def _surface(db: sqlite3.Connection, surface: RasterSurface) -> _Surface:
     return _Surface(surface.source, surface.grid, tuple(t.ref for t in surface.tiles))
 
 
+def quantity_receipt(result: CorridorRevision) -> str:
+    """Bind both totals and every ordered reach represented in the export."""
+    reaches = tuple(
+        (
+            row.inputs.owner,
+            row.inputs.sections[0].request.location.s_m,
+            row.inputs.sections[-1].request.location.s_m,
+            row.inputs.sections[0].request.terrain,
+            row.assessment.quantities.volumes if row.assessment.quantities else None,
+        )
+        for row in result.entries
+    )
+    return _json((result.volumes, reaches))
+
+
 def save_stage(
     db: sqlite3.Connection, entry: Entry, terrain: Terrain, plan: FormationPlan, result: CorridorRevision
 ) -> None:
@@ -73,14 +88,14 @@ def save_stage(
         result.recomputed,
         result.reused,
         result.removed,
-        _json(result.volumes),
+        quantity_receipt(result),
     )
     data = _json(recipe)
     # Exercise the same typed decoder before committing a possibly unreplayable plan.
     if _json(_decode(json.loads(data), _Recipe)) != data:
         raise ValueError("Formation recipe did not round-trip")
     db.execute(
-        "INSERT INTO workspace_stages VALUES(?,1,?,?)",
+        "INSERT INTO workspace_stages VALUES(?,2,?,?)",
         (entry.revision, data, sha256((_json(entry) + data).encode()).hexdigest()),
     )
 
@@ -90,7 +105,7 @@ def load_stage(db: sqlite3.Connection, entry: Entry) -> tuple[Terrain, _Recipe, 
     record = db.execute(
         "SELECT schema_version,payload,digest FROM workspace_stages WHERE revision=?", (entry.revision,)
     ).fetchone()
-    if record is None or record[0] != 1 or sha256((_json(entry) + record[1]).encode()).hexdigest() != record[2]:
+    if record is None or record[0] != 2 or sha256((_json(entry) + record[1]).encode()).hexdigest() != record[2]:
         raise ValueError("Missing, unsupported or altered workspace recipe")
     recipe = cast(_Recipe, _decode(json.loads(record[1]), _Recipe))
 

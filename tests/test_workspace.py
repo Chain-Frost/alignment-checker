@@ -129,6 +129,44 @@ def test_export_is_complete_or_absent(tmp_path: Path, monkeypatch: pytest.Monkey
         ws.export(target)
 
 
+def test_metadata_integrity(tmp_path: Path) -> None:
+    """Detect a valid JSON decision edit on cached, standalone and export reads."""
+    ws = _create(tmp_path)
+    with closing(sqlite3.connect(ws.book.path)) as db, db:
+        data = json.loads(db.execute("SELECT payload FROM revisions").fetchone()[0])
+        data["reason"] = "revised without adoption"
+        db.execute("UPDATE revisions SET payload=?", (json.dumps(data),))
+    with pytest.raises(ValueError, match="decision record"):
+        ws.book.read()
+    with pytest.raises(ValueError, match="decision record"):
+        ws.read()
+    with pytest.raises(ValueError, match="decision record"):
+        ws.export(tmp_path / "output")
+    assert not (tmp_path / "output").exists()
+
+
+def test_reach_drift(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Swapping two reach measurements cannot pass on identical aggregate totals."""
+    ws = _create(tmp_path)
+    terrain = ws.read().terrain.refine(Patch(24250, 26750, _surface(detailed=True)))
+    stage = ws.update(
+        "survey", base_revision="base", terrain=terrain, window=Window(24000, 27000), author="B", reason="survey"
+    )
+    first, middle, last = stage.result.entries
+    entries = (
+        replace(first, assessment=middle.assessment),
+        replace(middle, assessment=first.assessment),
+        last,
+    )
+
+    def drift(*args: object) -> workspace.Stage:
+        return replace(stage, result=replace(stage.result, entries=entries))
+
+    monkeypatch.setattr(workspace, "_assess", drift)
+    with pytest.raises(ValueError, match="Replayed quantities"):
+        ProjectWorkspace(ws.book.path).read()
+
+
 def test_equal_volume_does_not_authorise_relocated_alignment(tmp_path: Path) -> None:
     """Reject a 1 m translation over flat ground even though all quantities would match."""
     ws = _create(tmp_path)

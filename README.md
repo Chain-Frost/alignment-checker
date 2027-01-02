@@ -1,8 +1,8 @@
 # Alignment Checker
 
-Python-first feasibility screening and optimisation for roads, rail and conveyors. Generate and assess geometrically feasible alternatives against terrain, environmental constraints, earthworks, waterways and cost; hand editable alignments to 12d for detailed design.
+Python-first feasibility screening and optimisation for roads, rail and conveyors. Compare alignment alternatives against terrain, environmental constraints, earthworks, waterways and cost. Editable exchange with 12d for detailed design awaits [native verification](docs/NATIVE_VALIDATION.md).
 
-**Status:** foundation under review in draft PR #17. No engineering capability is qualified. Screening does not certify design compliance.
+**Engineering status** — The portable screening baseline uses synthetic validation. [Engineering qualification](https://github.com/Chain-Frost/alignment-checker/issues/14) remains open. Screening does not certify design compliance.
 
 - [Agent instructions](AGENTS.md)
 - [Architecture](docs/ARCHITECTURE.md)

@@ -9,7 +9,10 @@ frontier, uncertainty, resource limits and proof scope.
 
 Use distinct level model revisions. Domain, frame, source kind, component,
 offset mappings, grade-break permissions and continuity tolerances stay
-fixed. A lock refers to a specific canonical station and approach on that
+fixed. Use `mapped_revisions(source, candidate_level_model)` from
+`profile_search` for the candidate’s `reference_offsets`. The target IDs
+retain their physical mapping and receive candidate-specific revisions.
+A lock refers to a specific canonical station and approach on that
 source plane. Grade is dz/ds and grade rate is its derivative per metre.
 Check both element ends and isolated interior elevation extrema. A permitted
 grade break is a point discontinuity outside the element rate check.

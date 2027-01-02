@@ -75,6 +75,12 @@ class CriteriaConfig:
         for rule in self.basis.rules:
             if rule.asset != scope.asset:
                 continue
+            # An observed batter has exactly one orientation. Never discard
+            # unrelated rules or infer an orientation when evidence is absent.
+            if context.earthwork is not None:
+                opposite = "cut" if context.earthwork == "fill" else "fill"
+                if rule.metric in (f"batter.{opposite}.minimum", f"batter.{opposite}.maximum"):
+                    continue
             condition = conditions.get(rule.ref)
             if condition is not None:
                 try:
