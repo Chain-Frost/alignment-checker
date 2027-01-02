@@ -9,7 +9,7 @@ from shapely import LineString, Polygon
 from test_hydraulic_screen import BASIS, EVENTS, MASK, PEAK, RULE, SECOND
 
 from alignment_checker.contracts import RuleStatus
-from alignment_checker.curved_peak import CurvedPeakScreen, screen_curved_peak_levels
+from alignment_checker.curved_peak import ArcPeakLevel, CurvedPeakScreen, screen_curved_peak_levels
 from alignment_checker.formation import Coverage
 from alignment_checker.horizontal import HorizontalElement, HorizontalKind
 from alignment_checker.hydraulic_screen import PeakLevel
@@ -42,20 +42,35 @@ def _network(vertices: tuple[XY, ...] = DEFAULT_STREAM, *, partial: bool = False
 
 
 def _run(
-    *evidence: PeakLevel,
+    *evidence: PeakLevel | ArcPeakLevel,
     geometry: AlignmentGeometry | None = None,
     net: DrainageNetwork | None = None,
     depth: int = 20,
 ) -> CurvedPeakScreen:
-    return screen_curved_peak_levels(
-        _geometry() if geometry is None else geometry,
-        _network() if net is None else net,
-        asset=ASSET,
-        formation=PEAK.formation,
-        criterion=RULE,
-        events=EVENTS,
-        evidence=evidence,
-        subdivision_depth=depth,
+    candidate = _geometry() if geometry is None else geometry
+    network = _network() if net is None else net
+
+    def screen(rows: tuple[ArcPeakLevel, ...]) -> CurvedPeakScreen:
+        return screen_curved_peak_levels(
+            candidate,
+            network,
+            asset=ASSET,
+            formation=PEAK.formation,
+            criterion=RULE,
+            events=EVENTS,
+            evidence=rows,
+            subdivision_depth=depth,
+        )
+
+    if not evidence:
+        return screen(())
+    request = screen(())
+    by_key = {contact.key: contact for contact in request.contacts}
+    return screen(
+        tuple(
+            row if isinstance(row, ArcPeakLevel) else ArcPeakLevel(row, by_key[row.crossing], request.scope)
+            for row in evidence
+        )
     )
 
 
@@ -136,3 +151,29 @@ def test_profile_extremum_and_evidence_uncertainty() -> None:
     assert _run(row, geometry=fixture, depth=8).checks[0].status is RuleStatus.UNVERIFIED
     row = replace(row, low_m=levels[1], high_m=levels[1])
     assert _run(row, geometry=fixture, depth=8).status is RuleStatus.FAIL
+
+
+def test_review_binds_actual_scope_and_support() -> None:
+    """Reject reviewed results after moving a contact or changing its provenance."""
+    request = _run()
+    contact = request.contacts[0]
+    reviewed = ArcPeakLevel(PEAK, contact, request.scope)
+    assert _run(reviewed, SECOND).status is RuleStatus.PASS
+    moved = _geometry(north=-0.125)
+    moved_contact = _run(geometry=moved).contacts[0]
+    assert (moved_contact.key, moved_contact.start, moved_contact.end) == (contact.key, contact.start, contact.end)
+    profile_case = _geometry()
+    modified_profile = replace(
+        profile_case, profile=replace(profile_case.profile, elements=(GradeLine("grade", 0, 8, 11.25, 0),))
+    )
+    for geometry, net, depth in (
+        (moved, _network(), 20),
+        (modified_profile, _network(), 20),
+        (_geometry(), _network(((4.0, 0.75), (4.0, 1.5))), 20),
+        (_geometry(), _network(), 5),
+    ):
+        with pytest.raises(ValueError, match="does not match"):
+            _run(reviewed, geometry=geometry, net=net, depth=depth)
+    wrong_contact = replace(contact, end=replace(contact.end, s_m=contact.end.s_m + 0.25))
+    with pytest.raises(ValueError, match="does not match"):
+        _run(replace(reviewed, contact=wrong_contact))

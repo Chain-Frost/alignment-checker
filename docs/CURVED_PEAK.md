@@ -4,11 +4,14 @@
 segments of a versioned drainage catalogue. Supply the resolved candidate,
 selected formation revision, applicable hard minimum clearance in metres,
 required events, and reviewed `PeakLevel` intervals in the common datum.
-Use a ground-metre spatial frame. Use the returned graph, alignment, reach
-and occurrence ordinal to bind each model result. Quote the station interval
-when requesting model evidence, and supply peak bounds whose reviewed
-spatial support contains the entire possible contact. Use the same candidate,
-catalogue and subdivision depth for inventory and review.
+Use a ground-metre spatial frame. Call first with empty evidence to issue
+the contacts and review scope. Bind a reviewed `PeakLevel` to the issued
+`ArcContact` and `CurvedPeakScope` with an `ArcPeakLevel`. Quote the station
+interval when requesting model evidence, and supply peak bounds whose
+reviewed spatial support contains the entire possible contact. The same
+geometry, profile, drainage catalogue, subdivision depth and contact
+bracket are required when applying a review, including changes made without
+updating the input revisions.
 
 The kernel supports left and right arcs with an absolute turn of at most
 one radian. It encloses sine and cosine with alternating Taylor sums using

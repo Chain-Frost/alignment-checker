@@ -1,7 +1,7 @@
 """Screen reviewed peak clearance over bounded circular-arc stream contacts."""
 
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from functools import lru_cache
 from itertools import pairwise
@@ -35,11 +35,28 @@ class ArcContact:
 
 
 @dataclass(frozen=True, slots=True)
+class CurvedPeakScope:
+    """Pin the trace, profile, drainage catalogue and search budget used for review."""
+
+    geometry: AlignmentGeometry = field(repr=False)
+    network: DrainageNetwork = field(repr=False)
+    subdivision_depth: int
+
+
+@dataclass(frozen=True, slots=True)
+class ArcPeakLevel:
+    """A reviewed peak interval supported over a specific curved contact bracket."""
+
+    peak: PeakLevel
+    contact: ArcContact
+    scope: CurvedPeakScope
+
+
+@dataclass(frozen=True, slots=True)
 class CurvedPeakScreen:
     """Retain reviewed clearance evidence and bounded arc contact stations."""
 
-    graph: RevisionRef
-    alignment: RevisionRef
+    scope: CurvedPeakScope
     coverage: Coverage
     contacts: tuple[ArcContact, ...]
     profile: RevisionRef
@@ -230,7 +247,7 @@ def screen_curved_peak_levels(
     formation: RevisionRef,
     criterion: Criterion,
     events: tuple[RevisionRef, ...],
-    evidence: tuple[PeakLevel, ...],
+    evidence: tuple[ArcPeakLevel, ...],
     subdivision_depth: int,
 ) -> CurvedPeakScreen:
     """Screen one circular arc for clearance in all required event revisions.
@@ -244,8 +261,9 @@ def screen_curved_peak_levels(
         Asset, selected treatment revision and approved hard clearance
         minimum in metres for the profile's declared reference component.
     events, evidence
-        Required event revisions and reviewed peak intervals bound to
-        candidate, reach occurrence, datum, event, profile and formation.
+        Required event revisions and reviewed intervals. To obtain curved
+        contact support, first call with empty evidence. Attach the issued
+        contact and scope to each reviewed peak covering that entire bracket.
     subdivision_depth
         Maximum binary subdivisions per stream segment, from 0 through 24.
         Exhaustion retains possible contacts as ambiguous. This controls
@@ -291,6 +309,7 @@ def screen_curved_peak_levels(
     mask = network.basis.stream_coverage
     if frame != mask.frame or frame.distance_basis is not DistanceBasis.GROUND:
         raise ValueError("Expected a common ground-distance frame")
+    scope = CurvedPeakScope(geometry, network, subdivision_depth)
     sample = _arc_sampler(arc)
     centered, _ = sample(length / 2)
     east, north = centered
@@ -336,14 +355,17 @@ def screen_curved_peak_levels(
                 stations[key] = lo, hi
 
     contacts.sort(key=lambda row: (row.start.s_m, row.end.s_m, row.key.reach.entity_id, row.key.ordinal))
-    keys = {row.key for row in contacts}
+    contacts_by_key = {row.key: row for row in contacts}
     index: dict[tuple[CrossingKey, RevisionRef], PeakLevel] = {}
     if type(evidence) is not tuple:
         raise TypeError("Expected immutable peak results")
-    for row in evidence:
+    for entry in evidence:
+        if type(entry) is not ArcPeakLevel or type(entry.peak) is not PeakLevel:
+            raise TypeError("Expected reviewed peak intervals with curved contact support")
+        row = entry.peak
         if (
-            type(row) is not PeakLevel
-            or row.crossing not in keys
+            entry.scope != scope
+            or entry.contact != contacts_by_key.get(row.crossing)
             or row.event not in events
             or row.profile != profile.level_model
             or row.formation != formation
@@ -376,8 +398,7 @@ def screen_curved_peak_levels(
                     status = RuleStatus.FAIL
             checks.append(Clearance(contact.key, event, peak, levels, status))
     return CurvedPeakScreen(
-        network.basis.ref,
-        domain.ref,
+        scope,
         coverage,
         tuple(contacts),
         profile.level_model,
