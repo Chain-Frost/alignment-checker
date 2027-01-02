@@ -402,3 +402,33 @@ def test_same_installed_structure_cannot_belong_to_two_crossings() -> None:
     revised = replace(downstream, options=(floodway, replace(relief, culverts=upstream.options[0].culverts)))
     with pytest.raises(ValueError, match="assigned to multiple crossings"):
         _select(alternatives=(replace(west, catalogues=(upstream, revised)), east))
+
+
+def test_rebound_model_output_cannot_reuse_result_revision() -> None:
+    """Reject independently approved outputs that conflict at one revision."""
+
+    def reused(config: CoupledConfiguration) -> ConfigurationEvidence:
+        evidence = _evidence(config)
+        base, blocked = evidence.events
+        rerun = blocked.current
+        (obs,) = rerun.observations
+        rerun = replace(rerun, result=base.current.result, observations=(replace(obs, evidence=base.current.result),))
+        return replace(evidence, events=(base, replace(blocked, current=rerun, approved=rerun)))
+
+    with pytest.raises(ValueError, match="Conflicting coupled model outputs"):
+        _select(reused)
+
+
+def test_rebound_audit_cannot_reuse_configuration_evidence_revision() -> None:
+    """Reject configuration audit IDs that alias two physically different assignments."""
+
+    def reused(config: CoupledConfiguration) -> ConfigurationEvidence:
+        evidence = _evidence(config)
+        ref = _ref("inappropriately shared audit")
+        assert evidence.capital is not None
+        checks = tuple(replace(check, plan=ref) for check in evidence.checks)
+        plan = replace(evidence.capital.plan, revision=ref, hard_checks=checks)
+        return replace(evidence, ref=ref, checks=checks, capital=replace(evidence.capital, plan=plan))
+
+    with pytest.raises(ValueError, match="evidence revision is assigned to multiple configurations"):
+        _select(reused)

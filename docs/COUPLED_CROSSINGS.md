@@ -42,7 +42,9 @@ hydraulic dispositions provide no whole-assignment gate or pruning bound.
    independent approval and its exact approved output together in a
    `CoupledReview`. If a changed model, layout or boundary cannot be rechecked
    on that scope, return missing or stale evidence. Retain the model files and
-   underlying records with the project resolver.
+   underlying records with the project resolver. Use distinct result revisions
+   for distinct whole-configuration event outputs and distinct audit revisions
+   for each assessed configuration.
 4. Return `ConfigurationEvidence` with the independently assessed hard checks
    for the whole assignment, including applicable geometry, formation,
    footprint, structural installation and other non-hydraulic gates. Use

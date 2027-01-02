@@ -430,10 +430,27 @@ def select_coupled_crossings(
     if type(budget) is not int or budget <= 0 or type(as_of) is not date:
         raise ValueError("Expected a positive configuration budget and an assessment date")
     total = _validate(scope, alternatives, book)
-    trials = tuple(
-        _assess(config, assess(config), book, as_of)
-        for config in islice(_enumerate(scope, alternatives), min(total, budget))
-    )
+    audit_refs: set[RevisionRef] = set()
+    result_refs: dict[RevisionRef, CoupledObservation] = {}
+    rows: list[ConfigurationTrial] = []
+    for config in islice(_enumerate(scope, alternatives), min(total, budget)):
+        row = _assess(config, assess(config), book, as_of)
+        if row.evidence is not None and row.evidence.configuration == config:
+            ref = row.evidence.ref
+            if ref in audit_refs:
+                raise ValueError("Configuration evidence revision is assigned to multiple configurations")
+            audit_refs.add(ref)
+        for event in row.events:
+            if event.review is not None:
+                obs = event.review.current
+                if (
+                    obs.configuration == config
+                    and obs.event == event.event
+                    and result_refs.setdefault(obs.result, obs) != obs
+                ):
+                    raise ValueError("Conflicting coupled model outputs at one result revision")
+        rows.append(row)
+    trials = tuple(rows)
     priced = tuple(
         (row.configuration, row.capex) for row in trials if row.status is RuleStatus.PASS and row.capex is not None
     )
