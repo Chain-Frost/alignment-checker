@@ -379,3 +379,31 @@ def _resolve_reaches(
             )
         )
     return tuple(reaches)
+
+
+def resolve_exact_station(
+    geometry: AlignmentGeometry, terrain: Terrain, plan: FormationPlan, reach: ReachInput
+) -> SectionInput:
+    """Resolve an exact reach start on the higher-station geometry and point-owned survey.
+
+    Call with a reach returned by resolve_reaches for this candidate. A
+    survey's closed end can own the exact point while regional terrain
+    supplies the open reach to its right.
+    """
+    first = reach.sections[0]
+    station = first.request.location.s_m
+    surface = terrain.at(station)
+    if surface.source.ref == first.request.terrain:
+        return first
+    return _section(
+        geometry,
+        plan,
+        surface,
+        reach.owner,
+        _digest("exact-station-v1", first.trace_ref),
+        station,
+        Approach.FROM_HIGHER_S,
+        tuple(sorted({0.0, *plan.offsets_m})),
+        {},
+        None,
+    )

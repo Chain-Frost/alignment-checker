@@ -228,3 +228,85 @@ with the requested revision. A stale batch supplies no evidence.
 The callback cannot replace grade measurements. It must supply at most one
 observation per metric. Evaluate multiple independent domains separately
 and require all mandatory assessments in the downstream comparison.
+
+## Automatic corridor assessment
+
+Use the GIS and plan extras. The [100 m controls](../tests/test_corridor_criteria.py)
+exercise the editable file, a survey replacement, geological boundaries and
+a joint search. Run them with
+`python -m pytest -q tests/test_corridor_criteria.py tests/test_criteria_zones.py`.
+
+Supply a `corridor_criteria.CorridorCriteria` to the `criteria` keyword of
+`joint.search_corridors` or `vertical_opt.optimise_vertical`. Existing callers
+without this argument retain their original behaviour. Add a distinct aggregate
+rule revision to the comparison scope's required checks. The downstream
+assessment still supplies independent footprint, haul and other evidence.
+The optimiser supplies this aggregate decision and the native geometry checks.
+
+For a project requiring a grade envelope and minimum cut and fill ratios,
+construct the policy with the following project inputs.
+
+```python
+policy = CorridorCriteria(
+    rule=criteria_check_revision,
+    scenario=scenario_revision,
+    config=load_criteria(project_file),
+    as_of=assessment_date,
+    terrain=current_terrain,
+    plan_for=resolve_candidate_formation,
+    grades=("profile.grade.minimum", "profile.grade.maximum"),
+    cut=("batter.cut.minimum",),
+    fill=("batter.fill.minimum",),
+    design_speed_kmh=design_speed,
+    authority=active_authority,
+    geology=geology_map,
+    zones=planning_map,
+)
+report = policy.evaluate(candidate_geometry)
+```
+
+The formation resolver receives the materialised candidate and returns a
+full-length `FormationPlan`. Bind its template to the criteria revision and
+each applicable height probe to the candidate level model. The selected
+treatment must identify one unambiguous probe on each side. Height is the
+magnitude of terrain level minus the crossfall-adjusted reference plane
+including the probe's vertical shift. A probe that cannot establish the
+measured batter orientation leaves the check unverified. Use the two
+orientation inventories for the required extrema. If either is configured,
+an encountered orientation without an inventory blocks eligibility.
+
+Each trial rebuilds sections from the current raster terrain. In addition to
+formation, plan, profile and survey boundaries, the checker inserts TOML
+chainage boundaries, crest and sag extrema, and centreline polygon contacts.
+For a height threshold bracketed by adjacent probe readings, linear interpolation
+proposes additional stations at the crossing and within the resulting bands.
+The checker samples terrain and resolves the actual section again there.
+It never uses an interpolated height as proof of compliance.
+
+At a seam the open reach uses its interior classification and the inward
+geometry and survey. The exact point uses `Terrain.at` and the higher-station
+geometry, except at the terminal station. A survey owns its closed end unless
+another survey begins there. Each `StationCheck` records the measurement
+station, approach, source terrain and local rule report. Its context chainage
+is the selector station, which can be the open reach's midpoint.
+
+Supply each optional `criteria_zones.CriteriaMap` as a framed coverage polygon
+and tuple of named `ZoneClass` polygons. All closed classes at a point must
+pass, including combinations of overlapping geology and planning zones.
+Missing coverage, unclassified gaps, incompatible frames, curved mapped
+alignments and inexact tangent contacts block acceptance. A map describes
+the centreline only. Continue to check the actual footprint separately.
+
+A hard failure or unverified trial has no objective score and cannot consume
+a final assessment slot. Inspect `VerticalCandidate.criteria_check` for the
+findings. The optimiser rebuilds shortlisted candidates independently before
+downstream valuation and retains these reports in `VerticalOptimisation.rechecks`.
+Weights remain local preference diagnostics. No corridor-wide penalty
+aggregation or implicit conversion to cost is assumed.
+
+**Coverage limit.** This is sampled screening. An unbracketed interior
+terrain change or a nonlinear threshold crossing can still be missed.
+Use project-approved sampling, additional event stations and independent
+coverage checks. The optimiser does not prove continuous compliance or
+global infeasibility. Revise the comparison basis when the terrain, maps,
+formation, criteria, operating inputs or sampling policy changes.

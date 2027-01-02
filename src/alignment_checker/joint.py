@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING
 
 from alignment_checker._validation import finite_number
 from alignment_checker.assessment import Evidence, Scan, Scope, Stop, frontier, reassess
@@ -12,6 +13,9 @@ from alignment_checker.project import SpatialContext
 from alignment_checker.provider import AlignmentGeometry
 from alignment_checker.routes import Route, Waypoint, accepts_plan, ranked_plans
 from alignment_checker.vertical_opt import VerticalOptimisation, VerticalStop, optimise_vertical
+
+if TYPE_CHECKING:
+    from alignment_checker.corridor_criteria import CorridorCriteria
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +67,7 @@ def search_corridors(
     evaluations_per_route: int,
     assessments_per_route: int,
     cancelled: Callable[[], bool] | None = None,
+    criteria: CorridorCriteria | None = None,
 ) -> JointResult:
     """Search profile edits within each selected horizontal alternative.
 
@@ -85,6 +90,8 @@ def search_corridors(
         Uniform curvature magnitude limit.
     route_budget, evaluations_per_route, assessments_per_route : int
         Positive caps on plans and per-plan proposal and assessment calls.
+    criteria : CorridorCriteria, optional
+        Resolve and enforce candidate-specific limits during proposal and reassessment.
     cancelled : callable, optional
         Cooperative stop checked at plan and candidate boundaries.
 
@@ -97,6 +104,8 @@ def search_corridors(
     rules = (plan_rule, profile_rule, footprint_rule, haul_rule)
     if len(set(rules)) != 4 or not set(rules) <= set(scope.required):
         raise ValueError("Distinct plan, profile, footprint and haul rules are required")
+    if criteria is not None and (criteria.rule in rules or criteria.rule not in scope.required):
+        raise ValueError("Require a distinct mandatory corridor criteria rule")
     if frame.project_id != scope.basis.project_id:
         raise ValueError("Frame outside comparison project")
     if any(type(b) is not int or b <= 0 for b in (route_budget, evaluations_per_route, assessments_per_route)):
@@ -151,6 +160,7 @@ def search_corridors(
             max_evaluations=evaluations_per_route,
             assessment_budget=assessments_per_route,
             cancelled=cancelled,
+            criteria=criteria,
         )
         attempts.append(RouteAssessment(ref, RuleStatus.PASS, run))
         if run.scan is not None:

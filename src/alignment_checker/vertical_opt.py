@@ -6,10 +6,11 @@ from enum import StrEnum, auto
 from hashlib import sha256
 from math import fma, isfinite
 from time import perf_counter
+from typing import TYPE_CHECKING
 
 from alignment_checker._validation import finite_number
 from alignment_checker.assessment import Evidence, Scan, Scope
-from alignment_checker.contracts import RevisionRef
+from alignment_checker.contracts import RevisionRef, RuleStatus
 from alignment_checker.geometry import Approach
 from alignment_checker.profile_search import LevelLock, ProfileLimits, search_profiles
 from alignment_checker.provider import AlignmentGeometry
@@ -21,6 +22,10 @@ from alignment_checker.vertical import (
     VerticalErrorCode,
     VerticalProfile,
 )
+
+if TYPE_CHECKING:
+    from alignment_checker.corridor_criteria import CorridorCheck, CorridorCriteria
+
 
 type _Pair = tuple[float, float]
 
@@ -70,7 +75,13 @@ class VerticalCandidate:
     profile: VerticalProfile
     elements: tuple[ElementResidual, ...]
     locks: tuple[LockResidual, ...]
-    score: float
+    score: float | None
+    criteria_check: CorridorCheck | None = None
+
+    @property
+    def criteria_status(self) -> RuleStatus | None:
+        """Expose the trial decision without discarding its supporting evidence."""
+        return None if self.criteria_check is None else self.criteria_check.status
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +94,7 @@ class VerticalOptimisation:
     candidates: tuple[VerticalCandidate, ...]
     scan: Scan | None
     elapsed_s: float
+    rechecks: tuple[CorridorCheck, ...] = ()
 
 
 class _Halt(Exception):
@@ -161,6 +173,11 @@ def _slacks(candidate: VerticalCandidate) -> tuple[float, ...]:
             )
         ),
         *(lock.slack_m for lock in candidate.locks),
+        *(
+            (1.0 if candidate.criteria_status is RuleStatus.PASS else -1.0,)
+            if candidate.criteria_status is not None
+            else ()
+        ),
     )
 
 
@@ -191,6 +208,7 @@ def optimise_vertical(
     assessment_budget: int,
     seeds: tuple[_Pair, ...] = (),
     cancelled: Callable[[], bool] | None = None,
+    criteria: CorridorCriteria | None = None,
 ) -> VerticalOptimisation:
     """Search local level and grade edits on a fixed plan using SciPy COBYLA.
 
@@ -220,6 +238,9 @@ def optimise_vertical(
     seeds : tuple of pairs
         Optional in-bounds level shift (m) and grade change (m/m) probes.
         Include known treatment or crossing threshold cases where appropriate.
+    criteria : CorridorCriteria, optional
+        Check terrain and project rules per trial and independently before costing.
+        The aggregate rule must be mandatory in the comparison.
     cancelled : callable, optional
         Polled between proposals and between independent assessments.
 
@@ -233,6 +254,8 @@ def optimise_vertical(
     started = perf_counter()
     if limits.rule not in scope.required or len(scope.required) < 2:
         raise ValueError("Require geometry and independent engineering rules")
+    if criteria is not None and (criteria.rule not in scope.required or criteria.rule == limits.rule):
+        raise ValueError("Require a distinct mandatory corridor criteria rule")
     source = baseline.profile
     if scope.basis.project_id != source.alignment.project_id:
         raise ValueError("Comparison basis belongs to another project")
@@ -262,7 +285,7 @@ def optimise_vertical(
     lineage = sha256(repr((baseline.project.ref, baseline.plan, source)).encode()).digest()
     trials: dict[_Pair, VerticalCandidate | None] = {}
     cancelled_latched = False
-    slack_count = 4 * len(source.elements) + len(limits.locks)
+    slack_count = 4 * len(source.elements) + len(limits.locks) + int(criteria is not None)
 
     def stop_requested() -> bool:
         nonlocal cancelled_latched
@@ -283,8 +306,12 @@ def optimise_vertical(
             return None
         elements = tuple(_element_residual(e, limits) for e in profile.elements)
         locks = tuple(_lock_residual(profile, lock) for lock in limits.locks)
-        score = finite_number(proposal_objective(replace(baseline, profile=profile)), "proposal objective")
-        result = VerticalCandidate(*edits, profile, elements, locks, score)
+        geometry = replace(baseline, profile=profile)
+        report = criteria.evaluate(geometry) if criteria is not None else None
+        score = None
+        if report is None or report.status is RuleStatus.PASS:
+            score = finite_number(proposal_objective(geometry), "proposal objective")
+        result = VerticalCandidate(*edits, profile, elements, locks, score, report)
         trials[edits] = result
         return result
 
@@ -311,7 +338,7 @@ def optimise_vertical(
 
             def objective(x: NDArray[np.float64]) -> float:
                 candidate = trial(from_unit(x))
-                return candidate.score if candidate is not None else 0.0
+                return candidate.score if candidate is not None and candidate.score is not None else 0.0
 
             def constraint(x: NDArray[np.float64]) -> NDArray[np.float64]:
                 candidate = trial(from_unit(x))
@@ -344,9 +371,28 @@ def optimise_vertical(
     if len(trials) != len(candidates):
         message += f"; {len(trials) - len(candidates)} editable profiles could not be materialised"
     shortlist: dict[RevisionRef, VerticalProfile] = {}
-    for candidate in sorted(candidates, key=lambda row: (row.score, row.level_shift_m, row.grade_change)):
+    for _, candidate in sorted(
+        ((c.score, c) for c in candidates if c.score is not None),
+        key=lambda pair: (pair[0], pair[1].level_shift_m, pair[1].grade_change),
+    ):
         if min(_slacks(candidate)) >= 0:
             shortlist.setdefault(candidate.profile.level_model, candidate.profile)
+
+    rechecks: list[CorridorCheck] = []
+
+    def verify(geometry: AlignmentGeometry) -> Evidence:
+        if criteria is None:
+            return assess(geometry)
+        report = criteria.evaluate(geometry)
+        rechecks.append(report)
+        status = report.status
+        check = (criteria.rule, status)
+        if status is not RuleStatus.PASS:
+            return Evidence(geometry.profile.level_model, scope.basis, (check,), ())
+        row = assess(geometry)
+        if type(row) is not Evidence or type(row.checks) is not tuple:
+            raise TypeError("Expected immutable downstream evidence")
+        return replace(row, checks=(check, *row.checks))
 
     scan = None
     if shortlist:
@@ -355,8 +401,8 @@ def optimise_vertical(
             tuple(shortlist.values()),
             limits,
             scope,
-            assess,
+            verify,
             budget=assessment_budget,
             cancelled=stop_requested,
         )
-    return VerticalOptimisation(stop, message, len(trials), candidates, scan, perf_counter() - started)
+    return VerticalOptimisation(stop, message, len(trials), candidates, scan, perf_counter() - started, tuple(rechecks))
