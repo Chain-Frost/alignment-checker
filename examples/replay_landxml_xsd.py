@@ -74,13 +74,9 @@ class Observation:
     expected_sha256: str | None = None
 
     @property
-    def matches_expectation(self) -> bool:
-        """Require archived bytes for positives and the expected XSD outcome for every case."""
-        return (
-            self.observed_valid == self.expected_valid
-            and self.error_types == self.expected_error_types
-            and (not self.expected_valid or self.sha256 == self.expected_sha256)
-        )
+    def schema_matches_expectation(self) -> bool:
+        """Compare the XSD validity and validator diagnostics."""
+        return self.observed_valid == self.expected_valid and self.error_types == self.expected_error_types
 
 
 class _ErrorEntry(Protocol):
@@ -236,7 +232,11 @@ def _replay(schema_path: Path) -> tuple[dict[str, object], bool]:
                 HISTORICAL_CONTROL_SHA256.get(case.name),
             )
         )
-    passed = all(result.matches_expectation for result in observations)
+    schema_checks_match = all(result.schema_matches_expectation for result in observations)
+    historical_hashes_match = all(
+        result.sha256 == result.expected_sha256 for result in observations if result.expected_valid
+    )
+    passed = schema_checks_match and historical_hashes_match
     receipt: dict[str, object] = {
         "receipt_version": 3,
         "schema_url": SCHEMA_URL,
@@ -254,6 +254,8 @@ def _replay(schema_path: Path) -> tuple[dict[str, object], bool]:
             "libxml2": ".".join(map(str, etree.LIBXML_VERSION)),
         },
         "historical_control_revision": HISTORICAL_CONTROL_REVISION,
+        "historical_hashes_match": historical_hashes_match,
+        "schema_checks_match": schema_checks_match,
         "passed": passed,
         "controls": [asdict(result) for result in observations],
     }

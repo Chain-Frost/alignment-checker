@@ -62,9 +62,19 @@ and each of the five accepted documents matches the archived SHA-256 for its
 control name. A schema-valid substitution leaves a failed receipt with the
 expected and observed hashes. An unverifiable schema or a changed manifest
 exits before producing a receipt. Version 3 receipts identify the archived
-revision and include expected and observed libxml2 diagnostic types. Replaying on
-a different platform or library build requires retaining its own receipt and
-reporting any hash or validation discrepancies.
+revision, expected and observed libxml2 diagnostic types, and separate
+`historical_hashes_match` and `schema_checks_match` flags.
+
+Windows CPython 3.14.11 [CI on the pinned replay](https://github.com/Chain-Frost/alignment-checker/actions/runs/53239973471/job/164872863932)
+observed the arc export digest
+`2da51c4add3546ea60f148edab161b6c4e910600bafb4850ee990d7dc9c488c7`.
+Replacing the archived arc end northing of `9.999999999999998` m with
+`10.000000000000002` m in the Linux export exactly reproduces that digest.
+The other four documents matched their archived bytes in the same job.
+The Windows observation is a portability discrepancy. The historical gate
+still requires the archived digest on every platform. A different platform
+or library build should retain its own receipt and report hash and XSD
+outcomes separately.
 
 This evidence is limited to XML schema conformance for the listed synthetic
 documents. Editable construction parts, station and geometry fidelity inside
