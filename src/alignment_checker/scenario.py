@@ -8,7 +8,7 @@ from enum import StrEnum
 from functools import cache
 from hashlib import sha256
 from types import UnionType
-from typing import TypeAliasType, cast, get_args, get_origin, get_type_hints
+from typing import TYPE_CHECKING, TypeAliasType, cast, get_args, get_origin, get_type_hints
 
 from shapely import MultiPolygon, Polygon
 from shapely.errors import GEOSException
@@ -22,6 +22,9 @@ from alignment_checker.pricing import RateBook
 from alignment_checker.recost import Placement, Repriced, WorkBand, reprice_formation
 from alignment_checker.sections import SectionModel, ZoneBinding
 from alignment_checker.spatial import AreaGeometry
+
+if TYPE_CHECKING:
+    from alignment_checker.study import Study
 
 _SCHEMA = "alignment-checker/reach/1"
 _WORK_SCHEMA = "alignment-checker/formation-work/1"
@@ -210,6 +213,8 @@ def _decode(value: object, expected: object) -> object:
             for choice in choices:
                 if isinstance(choice, type) and choice.__name__ == tag:
                     return _decode(value, choice)
+    if get_origin(expected) is tuple and kind_of_value is list and args and args[-1] is not Ellipsis:
+        return tuple(_decode(v, t) for v, t in zip(cast(list[object], value), args, strict=True))
     if get_origin(expected) is tuple and kind_of_value is list and len(args) == 2 and args[1] is Ellipsis:
         return tuple(_decode(item, args[0]) for item in cast(list[object], value))
     if isinstance(expected, type) and is_dataclass(expected) and kind_of_value is dict:
@@ -283,3 +288,38 @@ def _restore[T: (ReachScenario, WorkScenario)](
         return case
     except (RecursionError, TypeError, OverflowError, InvalidOperation, GEOSException) as exc:
         raise ValueError("Malformed scenario") from exc
+
+
+def encode_study(study: Study) -> bytes:
+    """Archive all resolved study inputs, excluding cached geometry indexes."""
+    from alignment_checker.study import Study
+
+    if type(study) is not Study:
+        raise TypeError("Expected a study")
+    data = json.dumps(
+        {"schema": "alignment-checker/study/1", "study": _encode(study)},
+        allow_nan=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    if len(data) > _MAX_BYTES:
+        raise ValueError("Study exceeds 16 MiB")
+    return data
+
+
+def restore_study(data: bytes, *, expected_sha256: str, engine: str) -> Study:
+    """Check the external digest and deployed engine before returning a study."""
+    from alignment_checker.study import Study
+
+    if type(data) is not bytes or len(data) > _MAX_BYTES or sha256(data).hexdigest() != expected_sha256:
+        raise ValueError("Study size or digest conflict")
+    try:
+        obj: object = json.loads(data.decode())
+        if type(obj) is not dict or cast(dict[str, object], obj).get("schema") != "alignment-checker/study/1":
+            raise ValueError("Unsupported study schema")
+        study = _decode(cast(dict[str, object], obj).get("study"), Study)
+        if type(study) is not Study or study.alternatives[0].work.engine != engine or encode_study(study) != data:
+            raise ValueError("Study canonical or engine conflict")
+        return study
+    except (RecursionError, TypeError, OverflowError, InvalidOperation, GEOSException) as exc:
+        raise ValueError("Malformed study") from exc
