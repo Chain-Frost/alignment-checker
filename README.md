@@ -27,6 +27,10 @@ for review status. Development packaging and CI are tracked under #1.
 
 ## Screening examples
 
+- [Recalculate formation and quantities in a staged project workspace](docs/WORKSPACE.md).
+- [Adopt staged survey and design revisions, inspect 3D meshes and review affected work](docs/SECTION_WORKFLOW.md).
+- [Review a 3 km section of a 60 km road with staged terrain, plots, QGIS and MCP](docs/REVIEW.md).
+
 - [Compare haul cost and fill across 108 route and profile combinations](docs/JOINT_CORRIDOR.md).
 
 - [Check hydraulic clearance against the full embankment footprint](docs/CATCHMENT_CORRIDOR.md).
