@@ -35,6 +35,8 @@ for review status. Development packaging and CI are tracked under #1.
 - [Archive a reproducible quantity and GeoPackage bundle](docs/EXPORT.md).
 - [Prepare rail and conveyor inputs for specialist review](docs/SPECIALIST.md).
 - [Compare road grades, culvert sizes and installed costs](docs/CROSSING_SEARCH.md) for a routed catchment.
+- [Route catchments and check external cover across multiple streams](docs/INTEGRATED_DRAINAGE.md).
+- [Measure compound transitions](docs/COMPOUND_QUANTITIES.md) and [classify stripping and replacement](docs/STRIPPING.md).
 - [Check curved earthworks](docs/CURVED_QUANTITIES.md) across independent treatment seams.
 
 ## Verify the foundation
