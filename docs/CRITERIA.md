@@ -323,11 +323,13 @@ from alignment_checker.adaptive_criteria import AdaptiveCriteria
 from alignment_checker.criteria_zones import CurveRefinement
 
 curve = CurveRefinement(chord_limit_m, panel_span_m, evaluation_error_m, panel_budget)
-adaptive = AdaptiveCriteria(max_station_spacing_m=spacing_m,
-                            interpolation_tolerance_m=tolerance_m,
-                            max_stations=station_budget, max_depth=depth_budget)
-policy = replace(policy, geology=replace(geology, curve_refinement=curve),
-                 adaptive=adaptive)
+adaptive = AdaptiveCriteria(
+    max_station_spacing_m=spacing_m,
+    interpolation_tolerance_m=tolerance_m,
+    max_stations=station_budget,
+    max_depth=depth_budget,
+)
+policy = replace(policy, geology=replace(geology, curve_refinement=curve), adaptive=adaptive)
 check = policy.evaluate(geometry)
 ```
 

@@ -19,14 +19,14 @@ model and review.
 ```python
 from pathlib import Path
 from alignment_checker.floodway_parameters import (
-    FloodwayDesign, assess_floodway, load_floodway_parameters,
+    FloodwayDesign,
+    assess_floodway,
+    load_floodway_parameters,
 )
 
 option = load_floodway_parameters(Path("project/floodway.toml"))
-design = FloodwayDesign(option, geometry, formation_ref, terrain_ref,
-                        scenario_ref, stage, hydraulic_model_ref)
-assessment = assess_floodway(geometry, design, as_of,
-                             results=model_results, reviews=independent_reviews)
+design = FloodwayDesign(option, geometry, formation_ref, terrain_ref, scenario_ref, stage, hydraulic_model_ref)
+assessment = assess_floodway(geometry, design, as_of, results=model_results, reviews=independent_reviews)
 ```
 
 The hydraulic model is external. Supply a tuple of `FloodwayResult` records
