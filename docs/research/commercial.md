@@ -2,7 +2,9 @@
 
 RES-02 under [#84](https://github.com/Chain-Frost/alignment-checker/issues/84)
 is a fresh consolidation of public vendor evidence, accessed 2027-01-02.
-The original detailed workstream reports were unavailable. The
+The [original feasibility report and commercial register](original-findings.md)
+survive. Separate detailed workstream notes were unavailable. The linked guide
+preserves the two additional early comparators and the original project pilot. The
 [commercial feature register](../COMMERCIAL_FEATURES.md#commercial-feature-register)
 defines the 20 feature IDs used below. The findings inform benchmark selection
 and the [architecture decision register](../ARCHITECTURE_REGISTER.md#decision-control).

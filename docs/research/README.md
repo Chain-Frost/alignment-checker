@@ -8,12 +8,21 @@ and CI status. Foundation [PR #17](https://github.com/Chain-Frost/alignment-chec
 remains draft and can include implementation beyond this snapshot. The accepted architecture is indexed under
 [#2](https://github.com/Chain-Frost/alignment-checker/issues/2).
 
+## What survived from the original investigation
+
+Read [the original findings and pilot decisions](original-findings.md) first.
+The full early report, the [first commercial register](../COMMERCIAL_FEATURES.md)
+and the architecture register survive. The guide also covers less visible findings
+on alternative generators, export versions, drainage, commercial trials, the
+5–15 km pilot and a second independent project. It distinguishes historical
+advice from approved project constraints.
+
 ## Start here
 
 | Package | Permanent assets | Evidence and limits |
 |---|---|---|
-| RES-01: index and provenance | This index; per-source dates, archive manifest, runner fingerprints and reuse inventory | The benchmark receipt records its checkout commit and dirty status. The historical receipt records the archived source hashes. Both identify the executed runner by hash. |
-| RES-02: commercial findings | [Detailed vendor review](commercial.md), [20-feature register](../COMMERCIAL_FEATURES.md) | Fresh consolidation of official documentation and product claims. Earlier detailed investigator reports were unavailable. No commercial software was operated. |
+| RES-01: index and provenance | This index; per-source dates, archive manifest, runner fingerprints and reuse inventory | The original archive, preserved registers, later reviews and reconstructed experiments are identified separately. Study receipts include environment and runner fingerprints. |
+| RES-02: commercial findings | [Detailed vendor review](commercial.md), [20-feature register](../COMMERCIAL_FEATURES.md) | Original 20-feature findings retained. A later source review and the original report complement them. Separate investigator working notes could not be located. No vendor product was operated. |
 | RES-03: original numerical study | [Recovered 8 km demonstration](historical-demo.md), [immutable archive](archive/8km/manifest.json), [Linux receipt](historical-8km-linux.json) | Original HTML, two embedded scripts and 15 original result records recovered unchanged. Linux Python 3.14 replay matched all 15 complete records exactly and passed both original scripts. |
 | RES-04: executable controls | [Benchmark definitions](benchmarks.md), [runner](../../examples/research_benchmarks.py), [Linux receipt](benchmark-results-linux.json) | Ten reconstructed numerical/performance controls with independent expectations, seeds, counts and tolerances. Historical scripts were unavailable; additional reconstruction choices are declared. |
 | RES-05: academic evidence | [Literature register](literature.md) | Primary papers with method, reading scope, applicability and limits. No paper establishes qualification of this implementation. |
@@ -28,6 +37,14 @@ for decisions and acceptance. The newer [4 km staged corridor control](../CORRID
 is a separate synthetic production-kernel example; it does not replace the original
 8 km study.
 
+## Additional recovered controls
+
+| Study | Stored evidence | Scope |
+|---|---|---|
+| [Browser rankings](browser-rankings.md) | [Linux browser and Python matrix](browser-rankings-linux.json) | All 75 rows and five summaries agreed. The new matrix uses the four archived presets and one additional case. The original harness and its exact matrix were unavailable. |
+| [Sparse haul](sparse-haul.md) | [Linux open and blocked cases](sparse-haul-linux.json) | A separately reconstructed 100,000-arc path achieved the expected AUD 4,000 and zero terminal residuals. Closing the middle arc gave the expected infeasible outcome. |
+| [LandXML 1.2](landxml-xsd.md) | [Linux schema receipt](landxml-xsd-linux.json) | The publisher's exact historical schema was hash-verified outside the repository. All five positive controls matched the archived test outputs. Three deliberate violations were rejected. Editable 12d behaviour remains unverified. |
+
 ## Reproduce the saved numerical evidence
 
 Use a Python 3.14 environment from the PR checkout:
@@ -36,12 +53,15 @@ Use a Python 3.14 environment from the PR checkout:
 python -m pip install -e ".[dev]"
 python -m pytest tests/test_historical_archive.py tests/test_research_benchmarks.py
 python -m examples.research_benchmarks > research-benchmarks.json
+python -m examples.replay_sparse_haul --full > sparse-haul.json
 python -m examples.replay_historical_8km --output research-replay-8km --full
 ```
 
-The replay output directory must be new. Complete studies are opt-in; normal CI
-runs source-integrity, failure-reporting and reduced-control tests on Windows and
-Linux. Windows CI is not a full Windows replay of these two studies. Record the
+The replay output directory must be new. Use the linked guides for the optional
+Chromium and offline XSD commands. Normal CI runs source-integrity,
+failure-reporting and reduced-control tests on Windows and Linux.
+For full numerical studies, see [the opt-in Windows procedure](windows-replay.md).
+Record the
 checkout commit, dependency versions, runner digest and any discrepancy when
 repeating a result. Timings are observations of one environment, not performance
 acceptance limits. Never overwrite the archived expected records to make a replay pass.
@@ -50,9 +70,8 @@ acceptance limits. Never overwrite the archived expected records to make a repla
 
 | Remaining item | Existing owner and acceptance |
 |---|---|
-| Earlier detailed vendor investigation notes | #84: recover if available; retain this fresh, cited review as such. Do not relabel it as the original notes. |
-| Original numerical sweep scripts, XSD validation assets and sparse 100,000-arc workload | #84: recover permitted originals or explicitly reconstruct with independent expectations. The ten current controls do not claim these additional historical workloads. |
-| Full Windows numerical study replay and the historical 75 browser/Python comparisons | #14: record actual interpreter/build, inputs, commands, runner hash, results and discrepancies. The archived browser claim remains historical until rerun. |
+| Earlier working notes and harnesses | #84 has preserved the recoverable outputs and documented the missing originals. Add new discoveries with provenance. Keep the separate reconstructed procedures identified as such. |
+| Windows full study and browser comparisons | #14 records dated observations by platform and workload. Keep numerical and browser outcomes separate. A reconstructed case matrix cannot certify an unknown historical matrix. |
 | Native editable 12d/snippet and other commercial comparisons | #14 with #6/#16: use authorised installations and named versions; preserve loss reports and reviewer evidence. No access is currently assumed. |
 | Austroads/authority edition pairing and project criteria adoption | #3: resolve the supplement inconsistencies in [standards.md](standards.md); supply approved edition, clause, limit, applicability and departure records. |
 | Ryan package integration | Existing consumers #3/#6/#7/#9/#13/#15: implement only the required adapter, recheck APIs, and qualify dependencies and failures on Python 3.14 Windows/Linux. Source inspection is not adapter acceptance. |

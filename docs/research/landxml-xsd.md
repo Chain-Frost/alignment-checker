@@ -1,0 +1,73 @@
+# LandXML 1.2 schema replay
+
+The [Gate D wave 2 record](https://github.com/Chain-Frost/alignment-checker/issues/14#issuecomment-8286563969)
+reported five passing schema checks and recorded the schema and level export
+hashes. This replay recovers the exact schema bytes and reconstructs the
+historical validation procedure as an offline example. The original validation
+script was unavailable.
+
+On 2027-01-02, the [LandXML publisher's HTTP endpoint](http://www.landxml.org/schema/LandXML-1.2/LandXML-1.2.xsd)
+returned 225,951 bytes. Their SHA-256 matched the original record,
+`f4f732341970a923943f94592a3fde0838534515d564a699761e85420fad4d77`.
+The HTTPS endpoint returned HTTP 503 to a HEAD request. The downloaded schema
+was kept outside the repository. Its hash covers the unmodified bytes.
+
+## Controls and observations
+
+| Control | Source or mutation | XSD outcome |
+|---|---|---|
+| Branch-collision source | Corrected synthetic fixture with the reset at canonical 50 m | Accepted |
+| Station edit export | Edit the ahead branch to a parabola, preserving the back branch and station equation | Accepted |
+| Arc/parabola export | Tangent and circular arc with a parabolic profile | Accepted |
+| Clothoid export | Euler transition over 20 m with a constant-grade profile | Accepted |
+| Level native control export | Level 100 m tangent at 11 m with the repeated display station | Accepted |
+| Missing required date | Remove the root date from the corrected source | Rejected as a missing required attribute |
+| Invalid linear unit | Assign an undeclared metric linear unit in the corrected source | Rejected by the unit enumeration |
+| Undeclared coordinate geometry | Insert an undeclared geometry element into the corrected source | Rejected by the content model |
+
+For the three geometry exports, the reconstruction follows the fixture
+parameters in [the #59 interchange tests](https://github.com/Chain-Frost/alignment-checker/blob/9ad6b875089ae12117c13918d6eb06cf93601e61/tests/test_interchange.py).
+For an independent historical comparison, the same Linux environment ran
+those three original tests from an archive of
+[`9ad6b875089ae12117c13918d6eb06cf93601e61`](https://github.com/Chain-Frost/alignment-checker/commit/9ad6b875089ae12117c13918d6eb06cf93601e61),
+capturing each writer result for schema validation. The archived input and
+[archived level generator](https://github.com/Chain-Frost/alignment-checker/blob/9ad6b875089ae12117c13918d6eb06cf93601e61/examples/native_control.py)
+were also validated. All five passed and matched the corresponding current
+XML hashes in the [Linux receipt](landxml-xsd-linux.json). The level export
+reproduced the hash independently recorded in the Gate D comment,
+`4837518c771524c238c1946a216a85f71a3540e992d10b0f134720021135bb5d`.
+The three intentionally invalid cases were added for this replay.
+
+The saved receipt was generated at research checkout
+`4908a70d30453cd594d2b6cd26a150373a40eb72` with the new runner present as
+an uncommitted file. It records the executed runner hash, XML input and output
+hashes, software versions and schema results.
+
+## Offline reproduction
+
+Keep a permitted local copy of the exact schema. From the repository root, use
+a dedicated Python 3.14 environment with the plan extra and lxml. Dependency
+installation is a separate preparation step. The replay itself reads the local
+schema and repository fixtures and emits the receipt on standard output.
+
+```sh
+python -m pip install -e ".[plan]" "lxml==6.2.1"
+python -m examples.replay_landxml_xsd --schema /path/to/LandXML-1.2.xsd
+```
+
+The replay verifies the schema hash and the ordered manifest of all eight
+control identities and expected validity flags before loading lxml. It returns
+success only when all eight XSD outcomes and diagnostic types meet expectations
+and the level export hash matches the Gate D record. An unverifiable schema
+or incomplete or changed manifest exits before producing a receipt. The
+receipt includes expected and observed libxml2 diagnostic types. Replaying on
+a different platform or library build requires retaining its own receipt and
+reporting any hash or validation discrepancies.
+
+This evidence is limited to XML schema conformance for the listed synthetic
+documents. Editable construction parts, station and geometry fidelity inside
+12d Model, and formation quantities remain subject to the
+[Windows native comparison](../NATIVE_VALIDATION.md) under
+[#6](https://github.com/Chain-Frost/alignment-checker/issues/6),
+[#8](https://github.com/Chain-Frost/alignment-checker/issues/8) and
+[#14](https://github.com/Chain-Frost/alignment-checker/issues/14).

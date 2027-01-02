@@ -1,0 +1,948 @@
+{
+  "schema_version": 1,
+  "classification": "reconstructed_case_matrix_on_recovered_original_report",
+  "browser": "Chromium 156.0.8078.159",
+  "browser_executable": "chromium-headless-shell",
+  "browser_version_source": "browser_version_command",
+  "browser_user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.159 Safari/537.36",
+  "python": "3.14.11",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "runner_sha256": "01ae03db8762d89737564d8bd05de6e58d0ceeb98011931811f0edca6bccab68",
+  "source_sha256": {
+    "Alignment-Screening.html": "c8bbb61ddb0499a9fa4eddcf5754cf774f1cf12629ddd8a4f9b0909cfacf63c2",
+    "corridor.py.txt": "27faeb27855be1a6e8d20aca6468170f9e6950263a4375f0d7fe7c665561642e",
+    "checks.py.txt": "a1877c91b257b03575fc780bb664688edece52c4247a4ec26e49825224171702",
+    "original-options.json": "a40f896139004895a24424c192d59ca9184d3d4c7a5d635a96aaec52fe05390e"
+  },
+  "cases_sha256": "7231bc2d9008946d965c63b8d40d59495929b8bcaa29e915e72b452ec1d5b1a5",
+  "compared_rows": 75,
+  "matched_rows": 75,
+  "all_fields_match": true,
+  "cases": [
+    {
+      "scenario": {
+        "name": "default",
+        "preset_button": "Reset",
+        "floodplain_aud_per_m": 1000,
+        "earthworks_aud_per_m3": 18,
+        "buffer_m": 50
+      },
+      "browser": {
+        "applied_inputs": [
+          1000,
+          18,
+          50
+        ],
+        "winner": "S350",
+        "winner_displayed_cost": "A$19.524M",
+        "north_south_displayed_break_even": "A$1,990/m",
+        "ranks": [
+          {
+            "route": "S350",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.524"
+          },
+          {
+            "route": "S450",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.701"
+          },
+          {
+            "route": "N350",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.815"
+          },
+          {
+            "route": "N450",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.964"
+          },
+          {
+            "route": "S600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.010"
+          },
+          {
+            "route": "N600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.230"
+          },
+          {
+            "route": "S750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.363"
+          },
+          {
+            "route": "N750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.556"
+          },
+          {
+            "route": "S900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.760"
+          },
+          {
+            "route": "N900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.934"
+          },
+          {
+            "route": "Direct",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          }
+        ]
+      },
+      "python": {
+        "applied_inputs": [
+          1000,
+          18,
+          50
+        ],
+        "winner": "S350",
+        "winner_displayed_cost": "A$19.524M",
+        "north_south_displayed_break_even": "A$1,990/m",
+        "ranks": [
+          {
+            "route": "S350",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.524"
+          },
+          {
+            "route": "S450",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.701"
+          },
+          {
+            "route": "N350",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.815"
+          },
+          {
+            "route": "N450",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.964"
+          },
+          {
+            "route": "S600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.010"
+          },
+          {
+            "route": "N600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.230"
+          },
+          {
+            "route": "S750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.363"
+          },
+          {
+            "route": "N750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.556"
+          },
+          {
+            "route": "S900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.760"
+          },
+          {
+            "route": "N900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.934"
+          },
+          {
+            "route": "Direct",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          }
+        ]
+      },
+      "matched_rows": 15,
+      "all_fields_match": true
+    },
+    {
+      "scenario": {
+        "name": "zero floodplain allowance",
+        "preset_button": "Ignore floodplain cost",
+        "floodplain_aud_per_m": 0,
+        "earthworks_aud_per_m3": 18,
+        "buffer_m": 50
+      },
+      "browser": {
+        "applied_inputs": [
+          0,
+          18,
+          50
+        ],
+        "winner": "S350",
+        "winner_displayed_cost": "A$19.010M",
+        "north_south_displayed_break_even": "A$1,990/m",
+        "ranks": [
+          {
+            "route": "S350",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.010"
+          },
+          {
+            "route": "S450",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.103"
+          },
+          {
+            "route": "S600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.286"
+          },
+          {
+            "route": "S750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.513"
+          },
+          {
+            "route": "N350",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.595"
+          },
+          {
+            "route": "N450",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.744"
+          },
+          {
+            "route": "S900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.784"
+          },
+          {
+            "route": "N600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.010"
+          },
+          {
+            "route": "N750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.336"
+          },
+          {
+            "route": "N900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.714"
+          },
+          {
+            "route": "Direct",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          }
+        ]
+      },
+      "python": {
+        "applied_inputs": [
+          0,
+          18,
+          50
+        ],
+        "winner": "S350",
+        "winner_displayed_cost": "A$19.010M",
+        "north_south_displayed_break_even": "A$1,990/m",
+        "ranks": [
+          {
+            "route": "S350",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.010"
+          },
+          {
+            "route": "S450",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.103"
+          },
+          {
+            "route": "S600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.286"
+          },
+          {
+            "route": "S750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.513"
+          },
+          {
+            "route": "N350",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.595"
+          },
+          {
+            "route": "N450",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.744"
+          },
+          {
+            "route": "S900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "19.784"
+          },
+          {
+            "route": "N600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.010"
+          },
+          {
+            "route": "N750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.336"
+          },
+          {
+            "route": "N900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.714"
+          },
+          {
+            "route": "Direct",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          }
+        ]
+      },
+      "matched_rows": 15,
+      "all_fields_match": true
+    },
+    {
+      "scenario": {
+        "name": "higher floodplain allowance",
+        "preset_button": "Expensive floodplain works",
+        "floodplain_aud_per_m": 4000,
+        "earthworks_aud_per_m3": 18,
+        "buffer_m": 50
+      },
+      "browser": {
+        "applied_inputs": [
+          4000,
+          18,
+          50
+        ],
+        "winner": "N350",
+        "winner_displayed_cost": "A$20.475M",
+        "north_south_displayed_break_even": "A$1,990/m",
+        "ranks": [
+          {
+            "route": "N350",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.475"
+          },
+          {
+            "route": "N450",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.624"
+          },
+          {
+            "route": "N600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.890"
+          },
+          {
+            "route": "S350",
+            "eligible": true,
+            "displayed_cost_aud_millions": "21.066"
+          },
+          {
+            "route": "N750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "21.216"
+          },
+          {
+            "route": "S450",
+            "eligible": true,
+            "displayed_cost_aud_millions": "21.495"
+          },
+          {
+            "route": "N900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "21.594"
+          },
+          {
+            "route": "S600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "22.182"
+          },
+          {
+            "route": "S750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "22.913"
+          },
+          {
+            "route": "S900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "23.688"
+          },
+          {
+            "route": "Direct",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          }
+        ]
+      },
+      "python": {
+        "applied_inputs": [
+          4000,
+          18,
+          50
+        ],
+        "winner": "N350",
+        "winner_displayed_cost": "A$20.475M",
+        "north_south_displayed_break_even": "A$1,990/m",
+        "ranks": [
+          {
+            "route": "N350",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.475"
+          },
+          {
+            "route": "N450",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.624"
+          },
+          {
+            "route": "N600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.890"
+          },
+          {
+            "route": "S350",
+            "eligible": true,
+            "displayed_cost_aud_millions": "21.066"
+          },
+          {
+            "route": "N750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "21.216"
+          },
+          {
+            "route": "S450",
+            "eligible": true,
+            "displayed_cost_aud_millions": "21.495"
+          },
+          {
+            "route": "N900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "21.594"
+          },
+          {
+            "route": "S600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "22.182"
+          },
+          {
+            "route": "S750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "22.913"
+          },
+          {
+            "route": "S900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "23.688"
+          },
+          {
+            "route": "Direct",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          }
+        ]
+      },
+      "matched_rows": 15,
+      "all_fields_match": true
+    },
+    {
+      "scenario": {
+        "name": "wider buffer",
+        "preset_button": "Wider heritage buffer",
+        "floodplain_aud_per_m": 1000,
+        "earthworks_aud_per_m3": 18,
+        "buffer_m": 200
+      },
+      "browser": {
+        "applied_inputs": [
+          1000,
+          18,
+          200
+        ],
+        "winner": "S600",
+        "winner_displayed_cost": "A$20.010M",
+        "north_south_displayed_break_even": "A$1,436/m",
+        "ranks": [
+          {
+            "route": "S600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.010"
+          },
+          {
+            "route": "N600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.230"
+          },
+          {
+            "route": "S750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.363"
+          },
+          {
+            "route": "N750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.556"
+          },
+          {
+            "route": "S900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.760"
+          },
+          {
+            "route": "N900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.934"
+          },
+          {
+            "route": "Direct",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S350",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S450",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N350",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N450",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          }
+        ]
+      },
+      "python": {
+        "applied_inputs": [
+          1000,
+          18,
+          200
+        ],
+        "winner": "S600",
+        "winner_displayed_cost": "A$20.010M",
+        "north_south_displayed_break_even": "A$1,436/m",
+        "ranks": [
+          {
+            "route": "S600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.010"
+          },
+          {
+            "route": "N600",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.230"
+          },
+          {
+            "route": "S750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.363"
+          },
+          {
+            "route": "N750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.556"
+          },
+          {
+            "route": "S900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.760"
+          },
+          {
+            "route": "N900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "20.934"
+          },
+          {
+            "route": "Direct",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S350",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S450",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N350",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N450",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          }
+        ]
+      },
+      "matched_rows": 15,
+      "all_fields_match": true
+    },
+    {
+      "scenario": {
+        "name": "slider maxima",
+        "preset_button": null,
+        "floodplain_aud_per_m": 7000,
+        "earthworks_aud_per_m3": 65,
+        "buffer_m": 400
+      },
+      "browser": {
+        "applied_inputs": [
+          7000,
+          65,
+          400
+        ],
+        "winner": "N750",
+        "winner_displayed_cost": "A$24.386M",
+        "north_south_displayed_break_even": "A$3,681/m",
+        "ranks": [
+          {
+            "route": "N750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "24.386"
+          },
+          {
+            "route": "N900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "25.002"
+          },
+          {
+            "route": "S750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "26.477"
+          },
+          {
+            "route": "S900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "27.589"
+          },
+          {
+            "route": "Direct",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N350",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N450",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S350",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N600",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S450",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S600",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          }
+        ]
+      },
+      "python": {
+        "applied_inputs": [
+          7000,
+          65,
+          400
+        ],
+        "winner": "N750",
+        "winner_displayed_cost": "A$24.386M",
+        "north_south_displayed_break_even": "A$3,681/m",
+        "ranks": [
+          {
+            "route": "N750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "24.386"
+          },
+          {
+            "route": "N900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "25.002"
+          },
+          {
+            "route": "S750",
+            "eligible": true,
+            "displayed_cost_aud_millions": "26.477"
+          },
+          {
+            "route": "S900",
+            "eligible": true,
+            "displayed_cost_aud_millions": "27.589"
+          },
+          {
+            "route": "Direct",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N350",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S250",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N450",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S300",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S350",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "N600",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S450",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          },
+          {
+            "route": "S600",
+            "eligible": false,
+            "displayed_cost_aud_millions": "Excluded"
+          }
+        ]
+      },
+      "matched_rows": 15,
+      "all_fields_match": true
+    }
+  ]
+}

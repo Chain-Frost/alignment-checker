@@ -25,8 +25,11 @@ and [Ryan reuse assessment](research/reuse.md). The original 8 km study is recov
 with immutable inputs and a complete Linux Python 3.14 replay. Ten separate
 numerical/performance controls are explicitly reconstructed from historical
 records. Preserve these evidence classes, runner hashes and stated limitations.
-Full Windows study replay, historical browser comparisons and native commercial
-qualification remain under #14; licensed criteria adoption remains under #3.
+Use the [original feasibility findings and pilot](research/original-findings.md)
+to recover design intent, including the separate assessment of channel crossings
+and floodplain exposure. Browser, sparse haul and LandXML schema studies have
+distinct replay receipts. Check #14 for platform and native qualification and
+#3 for project criteria adoption.
 Do not duplicate these fronts or treat research examples as approved design rules.
 
 For a reproducible cross-discipline starting point, run the

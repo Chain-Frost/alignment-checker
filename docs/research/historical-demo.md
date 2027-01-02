@@ -58,10 +58,13 @@ eligible sampled candidates on each mesh, S350 has the lowest cost at proxy
 rates 0 and 1,000, and N350 at 4,000. These are synthetic reproducibility
 observations, not engineering acceptance tolerances or project estimates.
 
-The historical claim of 75 browser/Python ranking comparisons remains in the
-original report. Browser interaction and that JavaScript comparison were not
-rerun. Full Windows study replay is a separate observation; routine Windows CI
-exercises source/failure guards, not the complete study.
+The [earlier recovery note](https://github.com/Chain-Frost/alignment-checker/blob/f15bf1d3e5cbef9e986554055e2ead528fd51169/docs/research/historical-demo.md)
+reported 75 JavaScript/Python comparisons. The original report contains the
+ranking logic but no complete historical test matrix. The new [browser replay](browser-rankings.md)
+exercised that logic in Chromium for the four original presets and one new
+boundary case. All 75 ranked rows and five summaries matched independent Python
+calculations. This reconstructs the test procedure. Full Windows study replay is
+a separate observation from routine CI. See [the original decision analysis](original-findings.md).
 
 ## Exact study assumptions
 

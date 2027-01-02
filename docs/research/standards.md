@@ -8,6 +8,10 @@ project design basis, approved limits or departures were available for this revi
 The repository holds reference metadata and an unapproved example. Keep source
 copies and restricted extracts under authorised project access.
 
+The [original design-basis pointers](original-findings.md#candidate-design-basis-references-from-section-03)
+include candidate Austroads drainage sections and ARTC geometry metadata.
+Retain the distinction between a source locator and an adopted requirement.
+
 ## Road and drainage references
 
 | ID | Publisher evidence and scope examined | Candidate use and project input |
