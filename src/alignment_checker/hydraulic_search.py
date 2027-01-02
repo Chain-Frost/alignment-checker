@@ -70,6 +70,10 @@ def _screen(
         return HydraulicTrial(profile.level_model, (), RuleStatus.UNVERIFIED)
     if inventory.basis != basis:
         raise ValueError("Stale hydraulic comparison basis")
+    if type(inventory.required) is not tuple or any(
+        type(pair) is not tuple or len(pair) != 2 or type(pair[1]) is not tuple for pair in inventory.required
+    ):
+        raise ValueError("Expected an immutable hydraulic manifest")
     if manifests.setdefault(profile.alignment, inventory.required) != inventory.required:
         raise ValueError("Hydraulic manifest changed between profiles on the same plan")
     required = dict(inventory.required)

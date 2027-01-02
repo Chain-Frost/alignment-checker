@@ -201,3 +201,16 @@ def test_same_plan_keeps_approved_manifest(change: str) -> None:
 
     with pytest.raises(ValueError, match="manifest changed"):
         _search(fixture.OPTIONS, drift)
+
+
+@pytest.mark.parametrize("outer", [True, False])
+def test_mutable_manifest(outer: bool) -> None:
+    """A resolver cannot mutate an earlier manifest through an aliased list."""
+
+    def mutable(g: AlignmentGeometry) -> HydraulicInventory:
+        inventory = _resolve(g)
+        (pair,) = inventory.required
+        return replace(inventory, required=[pair] if outer else (list(pair),))
+
+    with pytest.raises(ValueError, match="immutable hydraulic manifest"):
+        _search(fixture.OPTIONS, mutable)
