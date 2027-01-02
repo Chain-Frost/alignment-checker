@@ -1,5 +1,6 @@
 """Serve a supplied alignment screening review through read-only MCP tools."""
 
+import json
 from argparse import ArgumentParser
 from typing import Annotated, Literal, TypedDict, cast
 
@@ -9,6 +10,7 @@ from .review_demo import demo
 _MAX_PROFILE_ROWS = 100
 _MAX_SECTION_OFFSETS = 100
 _MAX_CRITICAL_ROWS = 20
+_MAX_NAVIGATION_BYTES = 32_768
 
 
 class _Evidence(TypedDict):
@@ -104,6 +106,52 @@ class _Provenance(_Evidence):
     option: _Source
 
 
+class _NavigationReview(TypedDict):
+    name: str
+    project_id: str
+    frame_id: str
+    frame_revision: str
+    design_level: str
+    window_start_m: float
+    window_end_m: float
+    context_m: float
+
+
+class _NavigationPoint(TypedDict):
+    alignment: str
+    alignment_s_m: float
+    east_m: float
+    north_m: float
+    design_m: float
+    ground_m: float | None
+    terrain_source: str
+
+
+class _NavigationRequest(TypedDict):
+    version: Literal[1]
+    action: Literal["select", "zoom"]
+    canonical_s_m: float
+    review: _NavigationReview
+    baseline: _NavigationPoint
+    option: _NavigationPoint
+
+
+class _Navigation(_Evidence):
+    navigation: _NavigationRequest
+
+
+def _navigation_point(point: Point) -> _NavigationPoint:
+    return {
+        "alignment": point.alignment,
+        "alignment_s_m": point.s_m,
+        "east_m": point.east_m,
+        "north_m": point.north_m,
+        "design_m": point.design_m,
+        "ground_m": point.ground_m,
+        "terrain_source": point.source,
+    }
+
+
 def _profile_row(row: Row) -> _ProfileRow:
     return {
         "s_m": row.s_m,
@@ -160,8 +208,8 @@ def serve_review(review: Review) -> None:
     Parameters
     ----------
     review : Review
-        Immutable screening evidence provided by the launcher. The six query
-        tools expose data from this review to the connected client.
+        Immutable screening evidence provided by the launcher. The query tools
+        expose data from this review to the connected client.
     """
     try:
         from mcp.server import MCPServer
@@ -287,6 +335,36 @@ def serve_review(review: Review) -> None:
             "baseline": _source(row.baseline),
             "option": _source(row.option),
         }
+
+    @server.tool(annotations=read_only)
+    def review_desktop_navigation(
+        s_m: Annotated[
+            float, Field(strict=True, allow_inf_nan=False, ge=0, description="Sampled baseline chainage (m)")
+        ],
+        action: Literal["select", "zoom"] = "select",
+    ) -> _Navigation:
+        """Return a local QGIS navigation request for the user to apply to the matching export."""
+        row = exact_row(s_m)
+        navigation: _NavigationRequest = {
+            "version": 1,
+            "action": action,
+            "canonical_s_m": row.s_m,
+            "review": {
+                "name": review.name,
+                "project_id": frame["project_id"],
+                "frame_id": frame["entity_id"],
+                "frame_revision": frame["revision_id"],
+                "design_level": review.level,
+                "window_start_m": review.window.start_m,
+                "window_end_m": review.window.end_m,
+                "context_m": review.window.context_m,
+            },
+            "baseline": _navigation_point(row.baseline),
+            "option": _navigation_point(row.option),
+        }
+        if len(json.dumps(navigation, ensure_ascii=False, separators=(",", ":")).encode()) > _MAX_NAVIGATION_BYTES:
+            raise ToolError("The navigation request exceeds the desktop transport size limit.")
+        return {"evidence": "screening_samples", "navigation": navigation}
 
     server.run(transport="stdio")
 

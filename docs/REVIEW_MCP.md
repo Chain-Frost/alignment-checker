@@ -24,6 +24,7 @@ To serve your own review, create a launcher in Python that constructs an authori
 | `review_section` | `s_m`, `offset=0`, `limit=50` | Baseline and option native coordinates, design levels and sampled pairs of lateral offset and ground elevation. Up to 100 pairs per alignment per call. |
 | `review_critical` | `limit=5` | Up to 20 selected rows ranked by absolute known depth change. Ties retain station order. |
 | `review_provenance` | `s_m` | Revision-qualified alignment and terrain identifiers, terrain resolution and ground support at one sample. |
+| `review_desktop_navigation` | `s_m`, `action="select"` | A bounded JSON request for one exact sample. Paste the result's `navigation` object into the [QGIS review dock](DESKTOP.md). Use `"zoom"` to also frame the pair. |
 
 `s_m` is the exact sampled baseline chainage in horizontal ground metres. Each option sample retains its own chainage. Section offsets are signed metres relative to each alignment's native axis, positive left. Within the profile and section tools, pass `next_offset` back as `offset` with the same query to advance a page. A null `next_offset` marks the last page.
 

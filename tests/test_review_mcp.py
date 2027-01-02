@@ -41,6 +41,7 @@ def test_review_mcp_stdio_demo() -> None:
                 "review_section",
                 "review_critical",
                 "review_provenance",
+                "review_desktop_navigation",
             }
             for tool in tools:
                 assert tool.annotations is not None
@@ -108,6 +109,21 @@ def test_review_mcp_stdio_demo() -> None:
                 "reason": None,
             }
 
+            navigation = await _query(client, "review_desktop_navigation", {"s_m": 25500, "action": "zoom"})
+            assert isinstance(navigation["navigation"], dict)
+            assert navigation["navigation"]["version"] == 1
+            assert navigation["navigation"]["action"] == "zoom"
+            assert navigation["navigation"]["canonical_s_m"] == 25500
+            assert navigation["navigation"]["option"] == {
+                "alignment": "demo/road/B",
+                "alignment_s_m": 25500,
+                "east_m": 25500,
+                "north_m": 0,
+                "design_m": 102,
+                "ground_m": 96,
+                "terrain_source": "demo/survey/1",
+            }
+
             invalid_arguments: list[tuple[str, dict[str, object]]] = [
                 ("review_profile", {"limit": 101}),
                 ("review_profile", {"limit": True}),
@@ -117,6 +133,9 @@ def test_review_mcp_stdio_demo() -> None:
                 ("review_section", {"s_m": 25500, "offset": 12}),
                 ("review_provenance", {"s_m": "25500"}),
                 ("review_critical", {"limit": 21}),
+                ("review_desktop_navigation", {"s_m": 25501}),
+                ("review_desktop_navigation", {"s_m": True}),
+                ("review_desktop_navigation", {"s_m": 25500, "action": "execute"}),
             ]
             for name, arguments in invalid_arguments:
                 assert (await client.call_tool(name, arguments)).is_error

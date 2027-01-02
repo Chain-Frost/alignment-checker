@@ -258,7 +258,7 @@ for (const index of data.critical) {
     critical.append(button);
 }
 if (!data.critical.length) critical.append('No known comparisons');
-update(data.critical[0] ?? rows.findIndex(row => inWindow(row.s_m)));
+update(data.initial ?? data.critical[0] ?? rows.findIndex(row => inWindow(row.s_m)));
 """
 
 _FIELDS = (
@@ -273,9 +273,10 @@ _FIELDS = (
 )
 
 
-def review_html(review: Review) -> str:
+def review_html(review: Review, *, initial_s_m: float | None = None, comment: str = "") -> str:
     """Return a standalone UTF-8 HTML document for browsing the sampled review.
 
+    Supply an exact sampled baseline distance in metres to reopen a saved view.
     The caller owns file creation. All display data are embedded as JSON and
     handled as text or numerical samples. No external assets are required.
     """
@@ -287,6 +288,7 @@ def review_html(review: Review) -> str:
         rows.append({"s_m": row.s_m, "delta_m": row.delta_m, "baseline": baseline, "option": option})
     payload = dumps(
         {
+            "initial": None if initial_s_m is None else chainage_indices[review.at(initial_s_m).s_m],
             "window": asdict(review.window),
             "rows": rows,
             "critical": [chainage_indices[row.s_m] for row in review.critical()],
@@ -295,6 +297,7 @@ def review_html(review: Review) -> str:
         allow_nan=False,
         separators=(",", ":"),
     ).replace("<", "\\u003c")
+    note = f"<p><strong>Review note</strong> {escape(comment)}</p>" if comment else ""
     name = escape(review.name)
     frame = review.frame
     ref = frame.ref
@@ -316,6 +319,7 @@ def review_html(review: Review) -> str:
 <body>
 <header>
 <h1>{name}</h1>
+{note}
 <p>Sampled alignment screening · {escape(review.level)}</p>
 <p class="fine">Frame {frame_text} · CRS {escape(frame.horizontal_crs)} · Vertical datum {escape(frame.vertical_datum)}</p>
 <p class="fine">Baseline window {review.window.start_m:g} to {review.window.end_m:g} m · Up to {review.window.context_m:g} m context each side</p>

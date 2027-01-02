@@ -1,0 +1,12 @@
+[general]
+name=Alignment Checker Review
+qgisMinimumVersion=3.40
+qgisMaximumVersion=4.99
+description=Linked map and longitudinal profile for sampled corridor screening
+about=Open a local Alignment Checker review GeoPackage and inspect matched sample pairs.
+version=1.0.0
+author=Alignment Checker contributors
+email=
+repository=https://github.com/Chain-Frost/alignment-checker
+tracker=https://github.com/Chain-Frost/alignment-checker/issues
+category=Vector
