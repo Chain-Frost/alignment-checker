@@ -27,3 +27,5 @@ validation on [#14](https://github.com/Chain-Frost/alignment-checker/issues/14).
 The [crossing and footprint benchmark](CATCHMENT_CORRIDOR.md) links #8, #9, #11 and #13 under #14 using synthetic peaks and a placement-only objective. Representative qualification remains open.
 
 The [6 km joint control](JOINT_CORRIDOR.md) verifies a finite 108-pair search under #13 and #14, including land, water and supply constraints.
+
+The [long corridor control](SCALE_CORRIDOR.md) under #14 measures end-area bias and finite search completeness. Representative terrain and native comparisons remain open.

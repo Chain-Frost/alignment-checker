@@ -188,3 +188,5 @@ zone membership throughout each straight reach.
 For a read-only check with the base install, follow the
 [JSON profile guide](docs/PROFILE_IO.md). The offline schema, dry run
 and sample commands use standard input and output.
+
+Reproduce the [24.576 km mesh and ranking controls](docs/SCALE_CORRIDOR.md) with the development install.
