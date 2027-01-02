@@ -26,6 +26,8 @@ for review status. Development packaging and CI are tracked under #1.
 
 ## Screening examples
 
+- [Compare haul cost and fill across 108 route and profile combinations](docs/JOINT_CORRIDOR.md).
+
 - [Check hydraulic clearance against the full embankment footprint](docs/CATCHMENT_CORRIDOR.md).
 
 - [Compare editable profiles on a 4 km staged corridor](docs/CORRIDOR_CONTROL.md).
