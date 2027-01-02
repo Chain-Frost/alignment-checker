@@ -502,3 +502,35 @@ def discover_formation_events(
         tuple(sorted(unresolved, key=lambda item: (item.start_m, item.end_m, item.issue, _revision_key(item.rule)))),
         tuple(sorted(sources, key=_revision_key)),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class PolygonTrack:
+    """Exact boundary parameters and point predicates on an affine XY track."""
+
+    origin: _Point
+    delta: _Point
+    areas: tuple[tuple[_Ring, ...], ...]
+
+    @classmethod
+    def bind(cls, track: PointTrack, area: AreaGeometry) -> PolygonTrack:
+        """Bind the complete polygon, including holes, to the declared track."""
+        origin = (Fraction(track.start_xy_m[0]), Fraction(track.start_xy_m[1]))
+        end = (Fraction(track.end_xy_m[0]), Fraction(track.end_xy_m[1]))
+        return cls(origin, _subtract(end, origin), _exact_polygons(area))
+
+    def parameters(self) -> set[Fraction]:
+        """Return rational segment fractions for crossings and collinear limits."""
+        return set[Fraction]().union(*(_boundary_parameters(self.origin, self.delta, rings) for rings in self.areas))
+
+    def contains(self, parameter: Fraction, *, boundary: bool) -> bool:
+        """Test a point without rounding the parameter or its projected coordinates."""
+        if not 0 <= parameter <= 1:
+            raise ValueError("Outside the affine track")
+        point = (self.origin[0] + parameter * self.delta[0], self.origin[1] + parameter * self.delta[1])
+        if boundary:
+            return _covered(point, self.areas)
+        return any(
+            _ring_location(point, outer) == 1 and all(_ring_location(point, hole) == 0 for hole in holes)
+            for outer, *holes in self.areas
+        )
