@@ -51,8 +51,7 @@ offsets = tuple(range(-50, 51, 10))
 fixed = compare("Survey update", window, parent, parent, coarse, second, pairs, offsets)
 
 editable = Window(24_000, 27_000, 500, ((24_000, 27_000),))
-alternative = compare("Profile only", editable, parent, road(lowered=True),
-                      second, second, pairs, offsets)
+alternative = compare("Profile only", editable, parent, road(lowered=True), second, second, pairs, offsets)
 assert alternative.at(25_500).delta_m == -3
 consumers = (
     Dependency("west cut", ((1000, 1800),)),
