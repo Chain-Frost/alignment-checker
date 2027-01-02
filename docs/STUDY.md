@@ -65,3 +65,11 @@ covers sampled formation, profile limits and crossing clearance only.
 Independently assess footprint, structures, supply, other standards and
 intervening coverage before any project decision. No solver restart state,
 native model or external geospatial source is embedded.
+
+Each evaluated row includes diagnostic codes for non-passing checks and
+unavailable quantities or price. Its `hydraulics` record retains network
+coverage, trace exactness and every crossing/event outcome from the same
+assessment. A null peak identifies missing event evidence. An unverified
+check with a peak can reflect missing review, unresolved geometry or
+an interval spanning the criterion. Use these records even when a price
+is available. Verification covers the diagnostics too.

@@ -158,3 +158,16 @@ def test_cli(monkeypatch: pytest.MonkeyPatch) -> None:
     assert json.loads(value)["state"] == "complete"
     assert json.loads(call("verify", sha256(value).hexdigest()))["state"] == "verified"
     assert json.loads(call("verify", "0" * 64, code=2))["code"] == "RESULT_CONFLICT"
+
+
+def test_missing_peak_diagnostic() -> None:
+    """An available price cannot obscure a missing crossing event."""
+    source = study()
+    low, high = source.alternatives
+    data = encode_study(replace(source, alternatives=(low, replace(high, peaks=(PEAK,)))))
+    result = study_report(data, operation="run", engine=ENGINE, expected_sha256=sha256(data).hexdigest())
+    encoded = encode_report(result)
+    assert b"PEAK_CLEARANCE_FAIL" in encoded
+    assert b"PEAK_CLEARANCE_UNVERIFIED" in encoded
+    assert b'"peak":null' in encoded
+    assert SECOND.event.entity_id.encode() in encoded

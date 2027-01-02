@@ -8,7 +8,7 @@ from alignment_checker.assessment import Evidence, Interval, Objective, Scan, Sc
 from alignment_checker.contracts import RevisionRef, RuleStatus
 from alignment_checker.criteria import Criterion
 from alignment_checker.horizontal import HorizontalKind
-from alignment_checker.hydraulic_screen import PeakLevel, screen_peak_levels
+from alignment_checker.hydraulic_screen import HydraulicScreen, PeakLevel, screen_peak_levels
 from alignment_checker.pricing import Ledger
 from alignment_checker.profile_search import ProfileLimits
 from alignment_checker.scenario import WorkScenario
@@ -140,6 +140,12 @@ def screen_study(study: Study) -> Scan:
     Results concern the three declared checks only. A capped run covers the
     evaluated prefix. No whole-project feasibility or clearance is implied.
     """
+    return screen_details(study)[0]
+
+
+def screen_details(study: Study) -> tuple[Scan, dict[RevisionRef, HydraulicScreen]]:
+    """Retain the original clearance evidence for each evaluated candidate."""
+    screens: dict[RevisionRef, HydraulicScreen] = {}
     scope = study.scope()
     catalogue = {a.work.scenario: a for a in study.alternatives}
 
@@ -163,6 +169,7 @@ def screen_study(study: Study) -> Scan:
             events=study.events,
             evidence=item.peaks,
         )
+        screens[key] = water
         values: tuple[Interval, ...] = ()
         if priced.pricing is not None:
             total = next(x.total for x in priced.pricing.ledgers if x.ledger is Ledger.CAPEX)
@@ -179,4 +186,4 @@ def screen_study(study: Study) -> Scan:
             values,
         )
 
-    return reassess(scope, tuple(catalogue), evaluate, budget=study.budget)
+    return reassess(scope, tuple(catalogue), evaluate, budget=study.budget), screens
