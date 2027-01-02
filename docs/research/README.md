@@ -17,6 +17,16 @@ on alternative generators, export versions, drainage, commercial trials, the
 5–15 km pilot and a second independent project. It distinguishes historical
 advice from approved project constraints.
 
+## Results from the follow-up investigation
+
+| Engineering question | Reproduction and finding |
+|---|---|
+| Does the original 8 km preference survive cost uncertainty? | [Full sensitivity study](decision-study.md) covers 696,681 slider settings. The baseline winner and the minimum worst-regret route differ at 50 m. |
+| What can be compared before vendor trials? | [Seven portable controls](comparison-controls.md) exercise the proposed commercial cases and identify what each licensed trial must establish. |
+| Which road and drainage documents are relevant? | [Authority cross-check](authority-crosswalk.md) reconciles subject identities and records the remaining adoption decision. Includes a worked Ryan Culverts sensitivity with the foundation adapter. |
+| Can the original budget, stock and tie-in studies be repeated? | [Additional experiments](additional-replays.md) cover all original route budgets, the changed incumbent, 160 price inventories, a four-stage 100,000-arc chain and 512 signed tie-ins. |
+| What does a Windows XML difference mean? | [LandXML v3 procedure](landxml-xsd.md) separates historical identity from validation. [Replay evidence](https://github.com/Chain-Frost/alignment-checker/issues/14) retains platform results. |
+
 ## Start here
 
 | Package | Permanent assets | Evidence and limits |
@@ -53,6 +63,8 @@ Use a Python 3.14 environment from the PR checkout:
 python -m pip install -e ".[dev]"
 python -m pytest tests/test_historical_archive.py tests/test_research_benchmarks.py
 python -m examples.research_benchmarks > research-benchmarks.json
+python -m pytest -qs tests/research_replay.py
+python -m examples.research_sensitivity
 python -m examples.replay_sparse_haul --full > sparse-haul.json
 python -m examples.replay_historical_8km --output research-replay-8km --full
 ```
@@ -66,15 +78,15 @@ checkout commit, dependency versions, runner digest and any discrepancy when
 repeating a result. Timings are observations of one environment, not performance
 acceptance limits. Never overwrite the archived expected records to make a replay pass.
 
-## Remaining evidence and responsibility
+## Limits and adoption decisions
 
 | Remaining item | Existing owner and acceptance |
 |---|---|
 | Earlier working notes and harnesses | #84 has preserved the recoverable outputs and documented the missing originals. Add new discoveries with provenance. Keep the separate reconstructed procedures identified as such. |
-| Windows full study and browser comparisons | #14 records dated observations by platform and workload. Keep numerical and browser outcomes separate. A reconstructed case matrix cannot certify an unknown historical matrix. |
+| Platform qualification | [Full Windows numerical evidence](https://github.com/Chain-Frost/alignment-checker/issues/14#issuecomment-8296981789) is recorded. Keep the separate browser comparison and actual XML byte observations with the tested checkout. The earlier browser matrix remains unknown. |
 | Native editable 12d/snippet and other commercial comparisons | #14 with #6/#16: use authorised installations and named versions; preserve loss reports and reviewer evidence. No access is currently assumed. |
-| Austroads/authority edition pairing and project criteria adoption | #3: resolve the supplement inconsistencies in [standards.md](standards.md); supply approved edition, clause, limit, applicability and departure records. |
-| Ryan package integration | Existing consumers #3/#6/#7/#9/#13/#15: implement only the required adapter, recheck APIs, and qualify dependencies and failures on Python 3.14 Windows/Linux. Source inspection is not adapter acceptance. |
+| Project criteria adoption | [Public-source comparison](authority-crosswalk.md) completed. #3 is the implemented criteria contract. Project approval must identify the applicable editions, clauses, limits and departures. |
+| Ryan integration | [Optional crossing adapter exercise](authority-crosswalk.md#worked-check-of-the-existing-optional-ryan-adapter) completed on a pinned foundation checkout. Retain the [source inventory](reuse.md) for other cases. Any new adapter requires a consumer-specific decision. |
 | Foundation integration | Coordinator under #84/#2: review final-head CI and resolve conflicts with concurrent work. Keep #17 draft and do not merge to main. |
 
 ## Evidence handling rules

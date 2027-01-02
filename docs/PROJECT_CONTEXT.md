@@ -30,7 +30,10 @@ to recover design intent, including the separate assessment of channel crossings
 and floodplain exposure. Browser, sparse haul and LandXML schema studies have
 distinct replay receipts. Check #14 for platform and native qualification and
 #3 for project criteria adoption.
-Do not duplicate these fronts or treat research examples as approved design rules.
+Check the [sensitivity study](research/decision-study.md), [commercial
+controls](research/comparison-controls.md), [authority reference comparison](research/authority-crosswalk.md)
+and [extended numerical evidence](research/additional-replays.md) before
+repeating a study. Research examples have no project approval.
 
 For a reproducible cross-discipline starting point, run the
 [staged corridor control](CORRIDOR_CONTROL.md). Preserve unresolved

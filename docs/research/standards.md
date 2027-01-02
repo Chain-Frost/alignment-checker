@@ -26,6 +26,10 @@ Retain the distinction between a source locator and an adopted requirement.
 
 ## Western Australian road authority supplements
 
+Read the [follow-up publication and clause cross-check](authority-crosswalk.md)
+for the distinction between the 5A title and 5B identifier, the documented
+precedence, project decisions and a synthetic headwater example.
+
 Use these candidates where Main Roads Western Australia (MRWA) or the
 contract makes them applicable.
 

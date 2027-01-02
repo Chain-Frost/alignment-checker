@@ -498,3 +498,40 @@ def test_unrepresentable_total_preserves_known_failure() -> None:
     assert outcome.fixed_mass is None
     assert outcome.status is AllocationStatus.INFEASIBLE
     assert outcome.solver_status is None
+
+
+def compare_integer_cost(price_table: tuple[tuple[int, ...], ...]) -> float:
+    """Return the absolute AUD discrepancy under the independently enumerated staging constraints."""
+    expected, _ = _integer_oracle(price_table)
+    result = _allocate(*_fixture(price_table))
+    assert result.status is AllocationStatus.AUDITED
+    assert result.cost is not None
+    assert result.audit is not None
+    assert result.audit.status is RuleStatus.PASS
+    error = abs(result.cost - expected)
+    assert error <= TOLERANCE_COST
+    return error
+
+
+def check_chain_closure() -> dict[str, object]:
+    """Exercise the four-stage 100,000-arc control and its third-stage blockage."""
+    graph, plan, rates = _chain(25000)
+    assert len(graph.arcs) == 100000
+    assert len(graph.nodes) == 25002
+    opened = _allocate(graph, plan, rates)
+    _check_chain(opened, 25000)
+    assert opened.audit is not None
+    index = 62500
+    closure = replace(graph.arcs[index], access=RuleStatus.FAIL)
+    assert closure.stage == plan.stages[2].revision
+    blocked = replace(graph, arcs=(*graph.arcs[:index], closure, *graph.arcs[index + 1 :]))
+    closed = _allocate(blocked, plan, rates)
+    assert closed.status is AllocationStatus.SOLVER_INFEASIBLE
+    assert closed.cost is closed.audit is closed.plan is None
+    return {
+        "arcs": len(graph.arcs),
+        "nodes": len(graph.nodes),
+        "cost_aud": opened.cost,
+        "stocks_dry_t": [r.closing_t for r in opened.audit.stockpiles],
+        "blocked": closed.status.value,
+    }

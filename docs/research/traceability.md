@@ -12,7 +12,8 @@ Existing implementation issues remain the owners; this register creates no compe
 
 The [original register](../COMMERCIAL_FEATURES.md) defines the IDs. The
 [detailed review](commercial.md) supplies citations, access scope and comparison
-fixtures. All native comparisons remain unverified under #14.
+fixtures. [Seven tested reference cases](comparison-controls.md) map to these IDs.
+All native comparisons remain unverified under #14.
 
 | ID and capability | Existing consumer and implementation | Portable acceptance evidence | Remaining gate |
 |---|---|---|---|

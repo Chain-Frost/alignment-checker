@@ -34,6 +34,9 @@ The tangent timer covers the four query calls and result materialisation with th
 
 ## Historical observations
 
+The [additional reproduction](additional-replays.md) executes the complete
+#13 budget experiment, staged-price and stockpile checks, and #12 tie-ins.
+
 - Gate D recorded 22,464 matching criteria comparisons and maximum vertical discrepancies of 1.14e−13 m and 1.39e−17 m/m. It recorded 6,000 circular inverse cases, 200 transitions and 10,000 translated arc cases. The translated sweep initially found 234 misses. The retest at `971fa1a` passed all three horizontal sweeps. The raster and polygon sweeps reported a 2.28e−13 m maximum elevation error and 1,000 exact overlap classifications. [Issue #14, Gate D](https://github.com/Chain-Frost/alignment-checker/issues/14#issuecomment-8285282518)
 - The prism sweep recorded maximum errors at most 1.14e−13 in each respective unit. The same comment recorded separate LandXML 1.2 XSD checks. [Issue #14, prism and XML](https://github.com/Chain-Frost/alignment-checker/issues/14#issuecomment-8286563969)
 - The tangent run recorded exact scalar, batch and partition agreement. The call times were 0.340 s cold, 0.425 s repeat, 0.447 s scalar and 0.605 s tiled, with process peak RSS of 81,468 KiB. The continuous strip attained zero gap in one panel and found the thin polygon under both contact policies. [Issue #14, tangent](https://github.com/Chain-Frost/alignment-checker/issues/14#issuecomment-8287097651)

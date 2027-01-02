@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from datetime import date
+from math import atan
 
 import pytest
 from shapely import Polygon
@@ -80,7 +81,7 @@ def _controls(plan: HorizontalAlignment) -> CorridorControls:
     )
 
 
-def _footprint(g: AlignmentGeometry) -> RuleStatus:
+def _footprint(g: AlignmentGeometry, area_gap_limit_m2: float, max_panels: int) -> RuleStatus:
     survey = FramedPolygon(_ref("survey"), FRAME, Polygon([(-10, -15), (110, -15), (110, 15), (-10, 15)]))
     exclusion = FramedPolygon(_ref("avoid"), FRAME, Polygon([(49, -0.1), (51, -0.1), (51, 0.1), (49, 0.1)]))
     index = ExclusionIndex(survey, (exclusion,))
@@ -91,8 +92,8 @@ def _footprint(g: AlignmentGeometry) -> RuleStatus:
             _ref(f"strip-{g.plan.domain.ref.entity_id}-{e.element_id}"),
             SweepSection(e.start_s_m, -1, 1),
             SweepSection(e.end_s_m, -1, 1),
-            area_gap_limit_m2=2,
-            max_panels=16,
+            area_gap_limit_m2=area_gap_limit_m2,
+            max_panels=max_panels,
         )
         status = assess_sweep_exclusions(bounds, index, ExclusionContact.ANY_CONTACT).status
         if status is not OK:
@@ -100,7 +101,7 @@ def _footprint(g: AlignmentGeometry) -> RuleStatus:
     return OK
 
 
-def _assess(g: AlignmentGeometry) -> Evidence:
+def _assess(g: AlignmentGeometry, *, area_gap_limit_m2: float = 2, max_panels: int = 16) -> Evidence:
     model = g.profile.level_model
     length = g.plan.domain.length_m
     # Constant rectangular fill between vertical sides. The signed transverse
@@ -151,7 +152,7 @@ def _assess(g: AlignmentGeometry) -> Evidence:
     return Evidence(
         model,
         SCOPE.basis,
-        ((LAND, _footprint(g)), (HAUL, result.audit.status)),
+        ((LAND, _footprint(g, area_gap_limit_m2, max_panels)), (HAUL, result.audit.status)),
         (Interval(AUD, result.cost, result.cost),),
     )
 
@@ -316,3 +317,60 @@ def test_frame_collision() -> None:
             evaluations_per_route=1,
             assessments_per_route=1,
         )
+
+
+type Scan = dict[tuple[float, float], tuple[RuleStatus, float]]
+
+
+def replay_offset_budget(offsets: tuple[float, ...], budget: int, *, refine: bool = False) -> Scan:
+    """Check two independently costed levels for every plan in a bounded arc search."""
+    families = tuple(OffsetFamily(f"{i:02}", d, d, RouteShape.ARC) for i, d in enumerate(offsets))
+    proposals = generate_routes(replace(PROBLEM, families=families), _length, _length, budget=len(offsets))
+    assert tuple(t.offset_m for t in proposals.trials) == offsets
+    by_plan = {t.plan.domain.ref: t.offset_m for t in proposals.trials if t.plan is not None}
+    assert len(by_plan) == len(offsets)
+    levels: dict[RevisionRef, float] = {}
+
+    def assess(g: AlignmentGeometry) -> Evidence:
+        row = _assess(g, area_gap_limit_m2=0.02 if refine else 2, max_panels=128 if refine else 16)
+        levels[row.candidate] = g.profile.elements[0].z_start_m
+        return row
+
+    search = search_corridors(
+        proposals.routes,
+        SCOPE,
+        _controls,
+        lambda g: g.profile.elements[0].z_start_m,
+        assess,
+        frame=FRAME.ref,
+        plan_rule=PLAN,
+        profile_rule=PROFILE,
+        footprint_rule=LAND,
+        haul_rule=HAUL,
+        max_abs_curvature_per_m=0.03,
+        route_budget=budget,
+        evaluations_per_route=6,
+        assessments_per_route=2,
+    )
+    rows: Scan = {}
+    winners: set[tuple[float, float]] = set()
+    for attempt in search.attempts:
+        assert attempt.vertical is not None
+        assert attempt.vertical.scan is not None
+        offset = by_plan[attempt.plan]
+        d = abs(offset)
+        length = 100 if not d else 8 * ((2500 + d * d) / (4 * d)) * atan(d / 50)
+        for evidence in attempt.vertical.scan.evaluated:
+            value = evidence.values[0]
+            assert value.low == value.high
+            level = levels[evidence.candidate]
+            assert value.low == pytest.approx(8 * length * (level - 10) - 300, rel=0, abs=1e-9)
+            key = (offset, level)
+            assert key not in rows
+            rows[key] = (evidence.status(SCOPE), value.low)
+            if evidence.candidate in search.frontier:
+                winners.add(key)
+    assert len(rows) == 2 * budget
+    ranked = {key: cost for key, (status, cost) in rows.items() if status is RuleStatus.PASS}
+    assert winners == ({min(ranked, key=ranked.__getitem__)} if ranked else set())
+    return rows

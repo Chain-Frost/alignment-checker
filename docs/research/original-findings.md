@@ -27,6 +27,9 @@ procedure used for the earlier count.
 
 ## Decision illustrated by the original 8 km study
 
+The [new rate and buffer study](decision-study.md) evaluates every slider
+setting and checks each worst-case cost penalty at the price corners.
+
 The example asks whether a route should cross two tributaries upstream of a
 confluence or one channel and a wider floodplain downstream. At the original
 50 m buffer and AUD 18/m³ handling rate, both candidate families have summed synthetic catchment

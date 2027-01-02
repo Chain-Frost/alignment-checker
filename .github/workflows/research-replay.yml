@@ -71,6 +71,48 @@ jobs:
                   failures.append(label)
           if failures:
               raise SystemExit("Failed studies " + ", ".join(failures))
+      - name: Replay route budgets, staged allocations and signed tie-ins
+        shell: pwsh
+        run: |
+          $results = Join-Path $env:RUNNER_TEMP 'research-results'
+          python -m pytest -qs tests/research_replay.py --junitxml="$results/additional.xml" |
+            Tee-Object -FilePath "$results/additional.txt"
+          exit $LASTEXITCODE
+      - name: Collect synthetic Windows LandXML bytes for offline validation
+        shell: python
+        run: |
+          import base64
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import sys
+
+          sys.path.insert(0, str(Path.cwd()))
+          from examples.replay_landxml_xsd import controls, HISTORICAL_CONTROL_SHA256
+
+          output = Path(os.environ["RUNNER_TEMP"]) / "research-results"
+          for case in controls():
+              row = {
+                  "name": case.name,
+                  "sha256": hashlib.sha256(case.data).hexdigest(),
+                  "archived": HISTORICAL_CONTROL_SHA256.get(case.name),
+                  "xml_base64": base64.b64encode(case.data).decode("ascii"),
+              }
+              print("SYNTHETIC_XML " + json.dumps(row))
+              (output / (case.name + ".xml")).write_bytes(case.data)
+      - name: Compare the archived ranking page in Windows Chrome
+        shell: pwsh
+        run: |
+          $chrome = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
+          $version = (Get-Item -LiteralPath $chrome -ErrorAction Stop).VersionInfo.ProductVersion
+          $receipt = Join-Path $env:RUNNER_TEMP 'research-results/browser.json'
+          python -m examples.replay_browser_rankings --browser $chrome --browser-version "Google Chrome $version" --output $receipt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $run = Get-Content -LiteralPath $receipt -Raw | ConvertFrom-Json
+          $fields = 'browser','browser_user_agent','python','cases_sha256','runner_sha256','compared_rows','matched_rows','all_fields_match'
+          $run | Select-Object -Property $fields | ConvertTo-Json -Compress
+          if ($run.matched_rows -ne 75 -or $run.cases.Count -ne 5 -or -not $run.all_fields_match) { throw 'Incomplete browser results' }
       - name: Retain study receipts and raw diagnostics
         if: always()
         uses: actions/upload-artifact@v7

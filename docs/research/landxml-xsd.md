@@ -43,6 +43,15 @@ The saved receipt was generated at research checkout
 an uncommitted file. It records the executed runner hash, XML input and output
 hashes, software versions and schema results.
 
+## Corrected acceptance replay
+
+The [version 3 Linux receipt](landxml-xsd-v3-linux.json) was reproduced with
+the corrected runner at `02307abd3ec0eaabbd3023b5ae0fa8771fedfd12`. All
+eight schema outcomes and diagnostics and all five archived positive hashes
+matched. The version 2 receipt above remains a historical record. The
+[Windows procedure](windows-replay.md) retains exact synthetic bytes for
+independent checking with the same external schema.
+
 ## Offline reproduction
 
 Keep a permitted local copy of the exact schema. From the repository root, use

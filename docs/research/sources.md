@@ -7,6 +7,8 @@ checked 2027-01-02. The linked registers record read scope and limitations.
 | Evidence | Source register | Use |
 |---|---|---|
 | Original study and design brief | [Original findings and pilot](original-findings.md), [immutable study](archive/8km/manifest.json) | Original report, research register, supporting links, pilot decisions, candidate clause locators and provenance limits. |
+| Follow-up experiments | [Rate and buffer sensitivity](decision-study.md), [geometry and staged haul](additional-replays.md) | Grid, independent expectations and checked outputs. |
+| Follow-up sources | [Comparison controls](comparison-controls.md), [authority cross-check](authority-crosswalk.md) | Primary product and historical publication evidence linked to reproducible reference cases. |
 | L01–L03 | [Corridor generation and coupling](literature.md#corridor-generation-and-coupling) | Bibliographic records and selected methods for spatially diverse paths, bilevel road alignment and 3D Hybrid A* proposals. |
 | L04–L07 | [Vertical alignment, earthworks and mass haul](literature.md#vertical-alignment-earthworks-and-mass-haul) | Primary fixed-plan, allocation and network optimisation studies. |
 | L08–L11 | [Uncertainty and multi-objective screening](literature.md#uncertainty-and-multi-objective-screening) | Primary sensitivity, robust optimisation and trade-off methods. |

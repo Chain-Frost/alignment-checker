@@ -244,7 +244,8 @@ or grade limits are inferred for belts.
 
 ## Comparison fixtures
 
-These are proposed comparisons using synthetic data. Values below are fixture
+[Seven executable reference cases](comparison-controls.md) now cover the
+portable parts of each comparison. Native trials remain proposed. Values below are fixture
 inputs and analytic checks. Each run should identify supported fields and
 semantic differences before comparing outputs.
 

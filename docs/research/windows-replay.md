@@ -43,6 +43,20 @@ example. Review all receipts, including failures and missing observations.
 | [Ten reconstructed controls](benchmarks.md) | All full counts and metrics must pass their declared tests. Compare raw worst-case discrepancies independently of wall time. The Linux process-memory diagnostic is unavailable on Windows. |
 | [Sparse haul](sparse-haul.md) | Check the full 100,000-arc open and closed variants, route identity, material state, account residuals, work, cost and solver status. |
 
-This procedure excludes the [Chromium comparison](browser-rankings.md),
-[offline schema checks](landxml-xsd.md), vendor software and representative
-project qualification. Each has separate evidence requirements.
+## Additional opt-in checks
+
+The same optional workflow also runs the [four longer controls](additional-replays.md)
+and the [archived browser comparison](browser-rankings.md) in installed Windows
+Chrome. To reproduce them separately use `python -m pytest -qs tests/research_replay.py`
+and the PowerShell command in the browser guide. Keep both full receipts
+and the browser case digest. Seven commercial reference cases and the
+archive slider grid are fast enough for routine tests.
+
+The workflow collects all eight synthetic Windows XML documents and their
+digests for offline comparison. The capture does not validate or certify
+XML. Validate them against the exact external [LandXML schema](landxml-xsd.md).
+For a Windows-only difference compare the actual bytes with the archived
+control and preserve the observed diagnostic even if the document is
+schema-valid. A successful capture cannot override a historical mismatch.
+
+No native engineering application or representative project is used.
