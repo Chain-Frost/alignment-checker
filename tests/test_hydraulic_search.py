@@ -4,9 +4,9 @@ from dataclasses import replace
 from itertools import permutations
 
 import pytest
+import test_joint_local as fixture
 from test_culvert_screen import OPTIONS as PIPES
 from test_culvert_screen import SUB
-from test_joint_local import CROSSING, FOOTPRINT, FRAME, METRES, OPTIONS, PLAN, PROBLEM, PROFILE, SCOPE
 from test_joint_local import _assess, _bind, _ref  # pyright: ignore[reportPrivateUsage]
 
 from alignment_checker.assessment import Evidence, Interval, Stop
@@ -29,9 +29,13 @@ COSTS = {"900": 1000, "1200": 2000, "1500": 3000}
 
 def _resolve(g: AlignmentGeometry) -> HydraulicInventory:
     (point,) = g.plan.inverse(
-        3100, 492, spatial_context=FRAME.ref, station_tolerance_m=METRES, distance_tolerance_m=METRES
+        3100,
+        492,
+        spatial_context=fixture.FRAME.ref,
+        station_tolerance_m=fixture.METRES,
+        distance_tolerance_m=fixture.METRES,
     )
-    assert point.distance_m == pytest.approx(0, abs=METRES, rel=0)
+    assert point.distance_m == pytest.approx(0, abs=fixture.METRES, rel=0)
     s = point.sample.location.s_m
     z = g.profile.evaluate(s, Approach.FROM_HIGHER_S).elevation_m
     key = CrossingKey(_ref("network"), g.profile.alignment, _ref("river"), 0)
@@ -55,22 +59,22 @@ def _value(g: AlignmentGeometry, choices: tuple[OptionAssessment, ...]) -> Evide
     row = _assess(g)
     fill, length = row.values
     amount = fill.low + COSTS[choice.option.ref.entity_id]
-    checks = tuple(check for check in row.checks if check[0] == FOOTPRINT)
+    checks = tuple(check for check in row.checks if check[0] == fixture.FOOTPRINT)
     return replace(row, checks=checks, values=(Interval(fill.objective, amount, amount), length))
 
 
 def _search(options: tuple[LocalPlanOption, ...], *, missing: bool = False) -> HydraulicSearch:
     return search_hydraulic_corridors(
-        PROBLEM,
+        fixture.PROBLEM,
         options,
-        SCOPE,
+        fixture.SCOPE,
         _bind,
         lambda g: None if missing else _resolve(g),
         _value,
-        plan_rule=PLAN,
-        profile_rule=PROFILE,
-        footprint_rule=FOOTPRINT,
-        hydraulic_rule=CROSSING,
+        plan_rule=fixture.PLAN,
+        profile_rule=fixture.PROFILE,
+        footprint_rule=fixture.FOOTPRINT,
+        hydraulic_rule=fixture.CROSSING,
         plan_budget=3,
         profile_budget=9,
     )
@@ -79,7 +83,7 @@ def _search(options: tuple[LocalPlanOption, ...], *, missing: bool = False) -> H
 def test_oracle() -> None:
     """Only lift 2 admits the 1200 mm pipe. The protected point eliminates R100."""
     expected: RevisionRef | None = None
-    for order in permutations(OPTIONS):
+    for order in permutations(fixture.OPTIONS):
         result = _search(order)
         assert result.search.stop is Stop.COMPLETE
         assert len(result.trials) == 9
@@ -88,9 +92,9 @@ def test_oracle() -> None:
             assert attempt.profiles is not None
             rows = attempt.profiles.scan.evaluated
             assert len(rows) == 3
-            assert all(r.status(SCOPE) is RuleStatus.FAIL for r in rows[:2])
+            assert all(r.status(fixture.SCOPE) is RuleStatus.FAIL for r in rows[:2])
             radius = attempt.plan.option.option_id
-            assert rows[2].status(SCOPE) is (RuleStatus.FAIL if radius == "100" else RuleStatus.PASS)
+            assert rows[2].status(fixture.SCOPE) is (RuleStatus.FAIL if radius == "100" else RuleStatus.PASS)
             assert rows[2].values[0].low == pytest.approx(2512, abs=1e-9, rel=0)
             if radius == "120":
                 expected = rows[2].candidate
@@ -99,7 +103,7 @@ def test_oracle() -> None:
 
 def test_unknown() -> None:
     """An unresolved occurrence inventory cannot release a candidate for pricing."""
-    result = _search(OPTIONS, missing=True)
+    result = _search(fixture.OPTIONS, missing=True)
     assert not result.search.frontier
     assert len(result.trials) == 9
     assert all(t.status is RuleStatus.UNVERIFIED for t in result.trials)
