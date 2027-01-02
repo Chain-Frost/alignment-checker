@@ -42,7 +42,9 @@ EVENTS = tuple(
 BASE = STUDY.scope.geometry
 GEOMETRY = replace(
     BASE,
-    profile=replace(BASE.profile, elements=(CHOICE.grade,), level_model=CHOICE.profile, reference_offsets=(CHOICE.road,)),
+    profile=replace(
+        BASE.profile, elements=(CHOICE.grade,), level_model=CHOICE.profile, reference_offsets=(CHOICE.road,)
+    ),
 )
 SCOPE = ref("common-crossing-capex")
 FLOODWAY = ref("low-level-crossing")
