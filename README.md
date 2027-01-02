@@ -26,6 +26,8 @@ for review status. Development packaging and CI are tracked under #1.
 
 ## Screening examples
 
+- [Check hydraulic clearance against the full embankment footprint](docs/CATCHMENT_CORRIDOR.md).
+
 - [Compare editable profiles on a 4 km staged corridor](docs/CORRIDOR_CONTROL.md).
 - [Refine uncertain footprint checks](docs/REFINEMENT.md) and [assess formation transitions and retaining walls](docs/TRANSITIONS.md).
 - [Archive a reproducible quantity and GeoPackage bundle](docs/EXPORT.md).

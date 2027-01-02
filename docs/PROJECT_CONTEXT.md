@@ -23,3 +23,5 @@ For a reproducible cross-discipline starting point, run the
 footprint checks and exact input revisions. Keep sampled envelope exports
 separate from continuous clearance evidence. Track outstanding local
 validation on [#14](https://github.com/Chain-Frost/alignment-checker/issues/14).
+
+The [crossing and footprint benchmark](CATCHMENT_CORRIDOR.md) links #8, #9, #11 and #13 under #14 using synthetic peaks and a placement-only objective. Representative qualification remains open.
