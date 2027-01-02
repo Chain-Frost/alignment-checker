@@ -250,3 +250,9 @@ jobs also require identical checkout identities and source hashes. Replays
 against the stored baseline permit newer source revisions. Retain and investigate discrepancies before
 updating any reference. Representative projects, native 12d transfer and
 independent real-world validation remain outside this synthetic exercise.
+
+## Follow-up study
+
+The [joint plan and profile study](refine-8km.md) tests the 300–350 m gaps with
+actual sampled batter footprints, alternative profiles and explicit haul pricing.
+The earlier benchmark results above retain their original cost basis.

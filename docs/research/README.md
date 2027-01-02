@@ -44,6 +44,7 @@ advice from approved project constraints.
 | RES-11–12 | [Section sweep](../../examples/benchmark_earthworks.py) and [spatial inventories](../../examples/benchmark_spatial.py) | Daylight, gross volumes, curvature, sampled footprints, drainage, floodplain and exclusions. |
 | RES-13–14 | [Valuation and finite search](../../examples/benchmark_decisions.py) | Production ledger and route ordering checked against exact prices and complete finite inventories. |
 | RES-15 | [Results and limitations](engine-8km.md), [runner](../../examples/benchmark_8km.py), [Linux evidence](engine-8km-linux.json) and [Windows evidence](engine-8km-windows.json) | Repeatable controls for the historical options, analytic crossing floors and additional routes. |
+| RES-16–19 | [Joint plan and profile study](refine-8km.md), [runner](../../examples/refine_8km.py) and [Linux reference](refine-8km-linux.json) | Sampled batter footprints, editable profiles, drainage and measured haul. Compare adaptive refinement with all 510 pairs. |
 
 The [source index](sources.md) links the detailed registers. The
 [ADR framework](../adr/README.md), [architecture register](../ARCHITECTURE_REGISTER.md)
