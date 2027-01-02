@@ -68,7 +68,8 @@ def search_offsets(
 
     visited: dict[int, tuple[Evidence, ...]] = {}
     outcomes: dict[int, tuple[RuleStatus, ...]] = {}
-    rows: list[Evidence] = []
+    seen: set[RevisionRef] = set()
+    survivors: tuple[Evidence, ...] = ()
     best: tuple[RevisionRef, ...] = ()
 
     def next_tick() -> int | None:
@@ -103,8 +104,15 @@ def search_offsets(
         if type(menu) is not tuple or not menu or any(type(row) is not Evidence for row in menu):
             raise ValueError("A plan requires a nonempty tuple of profile assessments")
         statuses = tuple(row.status(scope) for row in menu)
-        rows.extend(menu)
-        best = frontier(scope, tuple(rows))
+        if any(row.candidate in seen for row in menu):
+            raise ValueError("Expected distinct revisions in the basis project")
+        # Strict interval dominance is transitive on this fixed basis. A
+        # discarded row cannot re-enter, even when its dominator is replaced.
+        pool = survivors + menu
+        best = frontier(scope, pool)
+        retained = set(best)
+        survivors = tuple(row for row in pool if row.candidate in retained)
+        seen.update(row.candidate for row in menu)
         outcomes[tick] = statuses
         visited[tick] = menu
     limits = [anchors[0] - 1, *sorted(visited), anchors[-1] + 1]
