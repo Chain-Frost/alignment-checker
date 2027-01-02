@@ -10,10 +10,18 @@ from shapely import Polygon
 from test_recost import BOOK, ROAD, SCOPES, band
 from test_scenario import ENGINE
 
-from alignment_checker.formation import ZoneCondition, ZonePredicate, ZoneScope
+from alignment_checker.formation import (
+    Side,
+    StationSpan,
+    Transition,
+    TransitionKind,
+    ZoneCondition,
+    ZonePredicate,
+    ZoneScope,
+)
 from alignment_checker.pricing import Ledger, ValueRange
 from alignment_checker.scenario import WorkScenario, encode_scenario, replay_scenario, replay_work
-from alignment_checker.sections import ZoneBinding
+from alignment_checker.sections import SideTransition, ZoneBinding
 from alignment_checker.spatial import FramedPolygon
 
 
@@ -79,3 +87,29 @@ def test_invalid_work() -> None:
     _, result = replay_work(missing, expected_sha256=sha256(missing).hexdigest(), engine=ENGINE)
     assert result.pricing is not None
     assert all(x.total is None for x in result.pricing.ledgers)
+
+
+def test_zone_boundary() -> None:
+    """A polygon contact alone cannot identify the inward limiting treatment."""
+    case = work()
+    binding = case.zones[0]
+    zone = replace(binding.zone, geometry=Polygon([(-1, -1), (40, -1), (40, 1), (-1, 1)]))
+    case = replace(case, zones=(replace(binding, zone=zone),))
+    data = encode_scenario(case)
+    with pytest.raises(ValueError, match="Split at every treatment boundary"):
+        replay_work(data, expected_sha256=sha256(data).hexdigest(), engine=ENGINE)
+    left, right, widen = case.model.rules
+    scoped = replace(widen, stations=StationSpan(0, 40, False))
+    model = replace(case.model, rules=(replace(left, stations=StationSpan(40, 100, True)), right, scoped))
+    pinned = encode_scenario(replace(case, model=model, scenario=ref("station policy")))
+    _, result = replay_work(pinned, expected_sha256=sha256(pinned).hexdigest(), engine=ENGINE)
+    assert result.pricing is None
+    policy = ref("one-sided limits")
+    step = SideTransition(
+        Side.LEFT, Transition(ref("step"), widen.treatment, left.treatment, 40, 40, TransitionKind.ABRUPT, policy, None)
+    )
+    explicit = replace(model, transitions=(step,), endpoint_policy=policy)
+    data = encode_scenario(replace(case, model=explicit, scenario=ref("explicit step")))
+    _, result = replay_work(data, expected_sha256=sha256(data).hexdigest(), engine=ENGINE)
+    assert result.pricing is not None
+    assert next(x.total for x in result.pricing.ledgers if x.ledger is Ledger.CAPEX) == ValueRange.exact(Decimal(2160))

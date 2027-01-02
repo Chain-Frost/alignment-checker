@@ -58,3 +58,19 @@ The two-band control in `tests/test_work_scenario.py` restores a 100 m
 platform on flat terrain. A zone selecting a wider left treatment raises
 the synthetic total from AUD 1,600 to AUD 3,000. The archive excludes
 hydraulic models, external source rasters, haul schedules and solver state.
+
+### Shared zone boundaries
+
+Splitting the work bands alone cannot assign one-sided applicability.
+An inclusive polygon ending at station 40 m contains the boundary point
+from both approaches. A wide treatment selected solely by that predicate
+can leave the departing band internally inconsistent and raise
+`ValueError` during integration. No quote is available in this case.
+
+The synthetic boundary control first specifies station ranges for the
+wide and narrow treatments. Without an explicit transition the unresolved
+limit still withholds the quote. With the additional project-defined abrupt
+transition, source and target, and matching endpoint policy, the restored
+case prices 40 m at AUD 30/m and 60 m at AUD 16/m, or AUD 2,160. Derive
+these bindings from reviewed design inputs. Never shift the zone by an
+arbitrary distance to force a selection.
