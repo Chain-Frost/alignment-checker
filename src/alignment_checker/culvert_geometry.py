@@ -5,6 +5,8 @@ from fractions import Fraction
 from math import atan, hypot, pi
 from typing import TYPE_CHECKING
 
+from shapely import Point
+
 from alignment_checker._validation import finite_number, validate_identifier
 from alignment_checker.contracts import RevisionRef
 from alignment_checker.events import WitnessScope
@@ -15,7 +17,7 @@ from alignment_checker.moving_daylight import MovingDaylightCell, discover_movin
 from alignment_checker.sections import SideTreatment
 from alignment_checker.survey_daylight import SurveyMesh, survey_witnesses
 from alignment_checker.vertical import GradeLine, ReferenceOffset
-from alignment_checker.waterways import ContactType, CrossingKey, CrossingOccurrence
+from alignment_checker.waterways import ContactType, CrossingInventory, CrossingKey, CrossingOccurrence, DrainageBasis
 
 if TYPE_CHECKING:
     from alignment_checker.culvert_screen import CrossingLevels
@@ -63,6 +65,9 @@ class CulvertGeometry:
     formation: RevisionRef
     rule_set: RevisionRef
     terrain: RevisionRef
+    stage: RevisionRef
+    scenario: RevisionRef
+    frame: RevisionRef
     road_reference: ReferenceOffset
     datum: str
     length_m: float
@@ -229,6 +234,7 @@ def derive_culvert_geometry(
     scope: WitnessScope,
     mesh: SurveyMesh,
     *,
+    inventory: CrossingInventory,
     ref: RevisionRef,
     formation: RevisionRef,
     skew_ds_du: float,
@@ -246,6 +252,9 @@ def derive_culvert_geometry(
     crossing, scope, mesh
         Pinned transverse crossing, road subgrade and resolved formation,
         and surveyed terrain faces in canonical station-offset-RL metres.
+    inventory
+        Authoritative crossing inventory. The crossing must exactly match
+        its registered occurrence on the formation stage and alignment frame.
     ref, formation
         Revisions identifying this geometry computation and the exact resolved
         formation/crossfall input, respectively.
@@ -316,6 +325,18 @@ def derive_culvert_geometry(
         raise ValueError("Expected one fully defined interior transverse crossing")
     datum = profile.vertical_datum
     _, frame = geometry.project.resolve(crossing.start)
+    if type(inventory) is not CrossingInventory or type(inventory.basis) is not DrainageBasis:
+        raise ValueError("Expected a resolved crossing inventory and drainage basis")
+    basis = inventory.basis
+    if (
+        inventory.alignment != domain.ref
+        or basis.ref != crossing.key.graph
+        or basis.stage != scope.model.stage
+        or basis.stream_coverage.frame != frame
+        or tuple(item for item in inventory.occurrences if item.key == crossing.key) != (crossing,)
+        or (crossing.contributing_area is not None and crossing.contributing_area.basis != basis)
+    ):
+        raise ValueError("Crossing inventory occurrence, stage, graph or frame mismatch")
     sample = geometry.sample(
         SampleQuery(
             crossing.start, profile.level_model, profile.kind, profile.component_id, datum, Approach.FROM_HIGHER_S
@@ -324,6 +345,8 @@ def derive_culvert_geometry(
     position_tolerance = finite_number(position_tolerance_m, "position tolerance")
     angle_tolerance = finite_number(angle_tolerance_rad, "angle tolerance")
     east, north = (finite_number(value, "crossing coordinate") for value in crossing.start_xy_m)
+    if not basis.stream_coverage.geometry.covers(Point(east, north)):
+        raise ValueError("Crossing lies outside the registered stream coverage")
     skew = finite_number(skew_ds_du, "signed skew slope")
     acute = finite_number(crossing.angle_rad, "crossing angle")
     unsigned_skew = finite_number(crossing.skew_rad, "crossing skew")
@@ -408,6 +431,9 @@ def derive_culvert_geometry(
         formation,
         scope.model.rule_set,
         mesh.terrain,
+        basis.stage,
+        basis.scenario,
+        frame.ref,
         road_reference,
         datum,
         length,

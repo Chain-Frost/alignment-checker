@@ -1,31 +1,62 @@
 """Analytic controls and refusals for surveyed culvert geometry."""
 
 from dataclasses import replace
-from math import atan, hypot, inf, pi
+from math import hypot, inf, pi
 
 import pytest
-from corridor_control import FRAME, ROAD, ref
+from corridor_control import FRAME, ROAD, STAGE, ref
+from shapely import Polygon
 from test_survey_daylight import MESH, SCOPE, survey_quad, survey_strip
 
-from alignment_checker.contracts import EngineeringLocation
 from alignment_checker.culvert_geometry import CulvertGeometry, SiteLevel, ToeInvertPolicy, derive_culvert_geometry
 from alignment_checker.events import WitnessScope
 from alignment_checker.formation import Side
 from alignment_checker.geometry import ReferenceKind
+from alignment_checker.spatial import FramedPolygon
 from alignment_checker.survey_daylight import SurveyMesh
 from alignment_checker.vertical import GradeLine, ReferenceOffset
-from alignment_checker.waterways import ContactType, CrossingKey, CrossingOccurrence
+from alignment_checker.waterways import (
+    AlignmentTrace,
+    ContactType,
+    CrossingInventory,
+    CrossingKey,
+    CrossingOccurrence,
+    DrainageBasis,
+    DrainageNetwork,
+    DrainageNode,
+    DrainageReach,
+)
 
 ROAD_LEVEL = ReferenceOffset(ref("finished"), ReferenceKind.FINISHED_SURFACE, "axis", 0.25)
 GEOMETRY = ref("barrel-geometry")
 KEY = CrossingKey(ref("graph"), ROAD, ref("stream"), 0)
-LOCATION = EngineeringLocation(ROAD, FRAME.ref, 50)
-SKEW = atan(0.75)
-CROSSING = CrossingOccurrence(
-    KEY, ContactType.TRANSVERSE, LOCATION, LOCATION, (50, 0), (50, 0), pi / 2 - SKEW, SKEW, None
-)
 POLICY = ToeInvertPolicy(ref("invert-policy"), Side.LEFT, 0.125, 0.25)
 LEVEL = SiteLevel("overflow_crest", 11.0, FRAME.vertical_datum, GEOMETRY, ref("overflow-review"))
+BASIS = DrainageBasis(
+    KEY.graph,
+    STAGE,
+    ref("scenario"),
+    ref("network terrain"),
+    ref("conditioning"),
+    ref("routing"),
+    ref("area basis"),
+    FramedPolygon(ref("stream coverage"), FRAME, Polygon(((0, -6), (100, -6), (100, 6), (0, 6)))),
+)
+
+
+def _inventory(*, basis: DrainageBasis = BASIS, station: float = 50, skew: int = 3) -> CrossingInventory:
+    upstream, axis, downstream = (station + skew, 4), (station, 0), (station - skew, -4)
+    nodes = tuple(
+        DrainageNode(node, xy, (), ())
+        for node, xy in (("upstream", upstream), ("axis", axis), ("downstream", downstream))
+    )
+    reach = DrainageReach(KEY.reach, (upstream, axis, downstream), ((0, "upstream"), (1, "axis"), (2, "downstream")))
+    trace = AlignmentTrace(ROAD, basis.stream_coverage.frame, ((0, 0), (100, 0)), (0, 100))
+    return DrainageNetwork(basis, nodes, (reach,)).screen(trace)
+
+
+INVENTORY = _inventory()
+(CROSSING,) = INVENTORY.occurrences
 
 
 def _scope(*, grade: float = 0, elevation: float = 11) -> WitnessScope:
@@ -41,6 +72,7 @@ def _geometry(
     mesh: SurveyMesh,
     *,
     crossing: CrossingOccurrence = CROSSING,
+    inventory: CrossingInventory = INVENTORY,
     scope: WitnessScope | None = None,
     skew: float = 0.75,
     fall: float = 0,
@@ -52,6 +84,7 @@ def _geometry(
         crossing,
         _scope() if scope is None else scope,
         mesh,
+        inventory=inventory,
         ref=GEOMETRY,
         formation=ref("resolved-formation"),
         skew_ds_du=skew,
@@ -101,9 +134,12 @@ def test_skew_with_affine_moving_toes() -> None:
 
 def test_normal_crossing_at_triangle_seam() -> None:
     """Check both one-sided terrain supports and the explicit direction policy."""
-    normal = replace(CROSSING, angle_rad=pi / 2, skew_rad=0)
+    inventory = _inventory(skew=0)
+    (normal,) = inventory.occurrences
     mesh = replace(MESH, faces=survey_strip(0, 50, 10) + survey_strip(50, 100, 10))
-    result = _geometry(mesh, crossing=normal, skew=0, policy=replace(POLICY, inlet_side=Side.RIGHT), levels=())
+    result = _geometry(
+        mesh, crossing=normal, inventory=inventory, skew=0, policy=replace(POLICY, inlet_side=Side.RIGHT), levels=()
+    )
     assert result.length_m == 8
     assert result.inlet.offset_m == -4
     assert result.outlet.offset_m == 4
@@ -173,10 +209,36 @@ def test_refuses_incompatible_binding_and_policy() -> None:
 
 def test_refuses_extrapolation_across_domain_and_daylight_change() -> None:
     """Reject a skewed projection outside the domain or across a kinked toe."""
-    station = replace(LOCATION, s_m=1)
-    crossing = replace(CROSSING, start=station, end=station, start_xy_m=(1, 0), end_xy_m=(1, 0))
+    inventory = _inventory(station=1)
+    (crossing,) = inventory.occurrences
     with pytest.raises(ValueError, match="outside"):
-        _geometry(MESH, crossing=crossing)
+        _geometry(MESH, crossing=crossing, inventory=inventory)
     faces = survey_strip(0, 51, 10) + survey_quad((51, -8, 10), (100, -8, 11), (100, 8, 11), (51, 8, 10))
     with pytest.raises(ValueError, match="changes"):
         _geometry(replace(MESH, faces=faces))
+
+
+def test_inventory_binding_and_stage_provenance() -> None:
+    """Bind the exact routed occurrence, including its registered stage and frame."""
+    result = _geometry(MESH)
+    assert (result.stage, result.scenario, result.frame, result.terrain) == (
+        BASIS.stage,
+        BASIS.scenario,
+        FRAME.ref,
+        MESH.terrain,
+    )
+    foreign_stage = _inventory(basis=replace(BASIS, ref=ref("foreign graph"), stage=ref("foreign stage")))
+    (coincident,) = foreign_stage.occurrences
+    assert coincident.start_xy_m == CROSSING.start_xy_m
+    with pytest.raises(ValueError, match=r"inventory.*stage"):
+        _geometry(MESH, crossing=coincident, inventory=foreign_stage)
+    assert CROSSING.contributing_area is not None
+    changed = replace(CROSSING, contributing_area=replace(CROSSING.contributing_area, upstream_control="upstream"))
+    with pytest.raises(ValueError, match=r"inventory.*occurrence"):
+        _geometry(MESH, crossing=changed)
+    changed_frame = replace(FRAME, horizontal_crs="foreign EN")
+    frame_inventory = _inventory(
+        basis=replace(BASIS, stream_coverage=replace(BASIS.stream_coverage, frame=changed_frame))
+    )
+    with pytest.raises(ValueError, match=r"inventory.*frame"):
+        _geometry(MESH, crossing=frame_inventory.occurrences[0], inventory=frame_inventory)

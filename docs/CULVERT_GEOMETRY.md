@@ -14,6 +14,14 @@ option. The deterministic geometry calculation requires no hydraulic solver.
   station, signed offset and absolute elevation metres. Positive offset is
   left when looking towards increasing canonical station. Display station labels
   do not enter the calculation.
+- Supply the authoritative `CrossingInventory` returned by
+  `DrainageNetwork.screen(trace)` as the `inventory` argument. The full
+  occurrence must match one registered record, belong to the registered
+  graph and alignment, and lie inside stream coverage. The graph's stage
+  must match the formation stage and its complete spatial frame must match
+  the alignment's frame. Geometry retains that stage, scenario and frame.
+  The local survey can have its own terrain revision when it represents
+  the same physical stage and frame used for this derivation.
 - Supply one tangent, one linear native subgrade, and the project-resolved
   constant crossfall. Each side has one fixed, unzoned fill rule with an
   unbounded nonnegative height band evaluated at the subgrade axis, one
