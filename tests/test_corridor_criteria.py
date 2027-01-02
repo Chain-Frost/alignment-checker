@@ -47,6 +47,22 @@ def policy(condition: Condition) -> CorridorCriteria:
     )
 
 
+def test_orientation_inventory() -> None:
+    """All-fill sections owe no cut observation, even for unconditional hard extrema."""
+    cut = replace(STRICT, ref=ref("cut-rule"), metric="batter.cut.minimum")
+    gate = policy(Condition(min_height_m=1.25))
+    both = replace(gate.config.basis, rules=(*gate.config.basis.rules, cut))
+    gate = replace(gate, cut=(cut.metric,), config=replace(gate.config, basis=both))
+    result = gate.evaluate(BASE)
+    assert result.status is RuleStatus.PASS
+    assert replace(gate, fill=()).evaluate(BASE).status is RuleStatus.UNVERIFIED
+    assert replace(gate, terrain=Terrain(_surface("lower", 2, 9.75))).evaluate(BASE).status is RuleStatus.FAIL
+    context = replace(result.checks[0].context, earthwork="cut")
+    scope = result.checks[0].result.report.scope
+    selected = gate.config.resolve(scope, gate.as_of, context, required_metrics=(cut.metric,))
+    assert {r.metric for r in selected.basis.rules} == {cut.metric, GRADE.metric}
+
+
 def test_height_and_survey_changes() -> None:
     """A new level or survey can activate a stricter requirement at fixed XY."""
     gate = policy(Condition(min_height_m=1.25))

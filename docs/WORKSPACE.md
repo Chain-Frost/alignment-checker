@@ -67,7 +67,12 @@ longitudinal integration.
 
 The workspace reassesses the composed edit inside the adoption transaction.
 Unresolved quantities prevent adoption. A cold read replays the saved
-calculation and checks quantities, preserving the original work lists.
+calculation and checks totals and ordered reach quantities, including owner,
+extent and terrain revision. Each decision is checked against a stored digest.
+These checks detect accidental changes. They do not authenticate the database.
+Pre-merge prototype books without decision pins and version 1 workspaces
+lack this evidence. Keep originals for audit and rebuild from reviewed inputs
+in a new workspace. Do not infer historic reach quantities from totals.
 Within a session unchanged reaches can reuse evidence. Repartitioning transfers
 dependencies to overlapping successors. Run `python -m pytest tests/test_workspace_demo.py`
 to compare each update against a full calculation. Track field checks in

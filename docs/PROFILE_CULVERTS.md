@@ -6,12 +6,17 @@ with the optional `culverts` dependencies. The result preserves inventory
 order and identifies the revised profile, derived site geometry and each
 catalogue installation with its mandatory hydraulic case checks.
 
+The [vertical optimiser](VERTICAL_OPT.md) retains the physical offsets
+and revises their target identities. Use the new finished-road mapping
+and rebuild the witness scope and site evidence against that profile. An unchanged mapping ID cannot establish
+current finished-road levels. Recheck the revised design before acceptance.
+
 1. Keep the current crossing inventory, coordinate frame, vertical datum and
    stage. If the plan or drainage routing changes, [rescreen drainage](DRAINAGE_UPDATE.md)
    before reassessing the revised profile.
 2. Supply the full revised `VerticalProfile` and candidate-bound formation
-   in a `WitnessScope`. Register a fresh finished-road reference referenced
-   to the revised subgrade. Provide one `ProfileCulvertSite` per occurrence
+   in a `WitnessScope`. Register a fresh finished-road reference for the
+   revised subgrade. Provide one `ProfileCulvertSite` per occurrence
    with survey triangles, supported formation, explicit invert policy,
    project-supplied tolerances and stock and rate records.
 3. Supply the independent mandatory case inventory and applicable

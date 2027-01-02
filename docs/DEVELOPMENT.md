@@ -19,9 +19,10 @@ Claim issues, record branch and scope, agree shared interfaces first. Keep PRs s
 ### Merge-first workflow
 
 All agents follow this process. The integration owner records the target, component PRs and
-dependency order on the coordinating issue. While #17 is in draft, deliver to
-`foundation/governance`. Keep #17 draft. Authority to merge dependent PRs does not
-authorise marking #17 ready, merging to `main` or publishing.
+dependency order on the coordinating issue. Use `foundation/governance` until #17 merges.
+After that squash, branch from the updated `main` and target it for standalone
+and integration PRs. Authority to merge a dependent PR applies only to its
+approved target. Keep publication paused pending separate authorisation.
 
 1. **Choose the route.** For multiple workstreams, create an integration branch from
    the current approved target. Open each workstream PR against that integration

@@ -12,7 +12,7 @@ from alignment_checker._validation import finite_number
 from alignment_checker.assessment import Evidence, Scan, Scope
 from alignment_checker.contracts import RevisionRef, RuleStatus
 from alignment_checker.geometry import Approach
-from alignment_checker.profile_search import LevelLock, ProfileLimits, search_profiles
+from alignment_checker.profile_search import LevelLock, ProfileLimits, mapped_revisions, search_profiles
 from alignment_checker.provider import AlignmentGeometry
 from alignment_checker.vertical import (
     GradeLine,
@@ -134,7 +134,8 @@ def _materialise(source: VerticalProfile, lineage: bytes, shift_m: float, grade_
         return source
     key = lineage + repr(elements).encode()
     model = replace(source.level_model, revision_id=f"vertical-{sha256(key).hexdigest()}")
-    return replace(source, level_model=model, elements=tuple(elements))
+    offsets = mapped_revisions(source, model)
+    return replace(source, level_model=model, elements=tuple(elements), reference_offsets=offsets)
 
 
 def _element_residual(element: VerticalElement, limits: ProfileLimits) -> ElementResidual:

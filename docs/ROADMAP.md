@@ -44,7 +44,7 @@ Main ruleset 31041116 and the three required check names were verified under
 contracts entered the foundation through #34 and #31. See [decision control](ARCHITECTURE_REGISTER.md#decision-control)
 for the reviewed A–L boundaries. Implementation issues #3–#16 contain their
 first independent controls. Claims require the observation set recorded for
-each scope. Keep #17 in draft until separately authorised.
+each scope. The foundation merge in #17 requires explicit authority and does not qualify a release.
 
 ## Gate D screening and comparison
 
