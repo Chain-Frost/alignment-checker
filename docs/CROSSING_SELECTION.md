@@ -17,8 +17,10 @@ outputs for the exact road geometry, terrain, formation and operating stage.
    Include every approved floodway limit in that inventory. Each configured
    floodway must carry those same cases and limits and cover the recorded
    crossing. Each design needs current `FloodwayResult` and `FloodwayReview`
-   records. The external review covers the exact modelled design, event,
-   boundary conditions, datum, required spatial and temporal coverage,
+   records. When recording the approval, bind each review to the site
+   and resolved formation supplied to the reviewer, the full stage revision
+   and the modelled road crossfall. The external review covers the exact
+   modelled design, boundary conditions, datum, event and spatial coverage,
    and any scenario-specific conditions attached to the case revision.
 3. Issue one comparable CAPEX scope. The culvert costs cover installed
    barrel length, fixed work and bulk fill. Define the floodway's approved
@@ -31,9 +33,17 @@ outputs for the exact road geometry, terrain, formation and operating stage.
    scope evidence for completeness.
 
 ```python
-from alignment_checker.crossing_selection import FloodwayCandidate, select_crossing
+from alignment_checker.crossing_selection import (
+    BoundFloodwayReview,
+    FloodwayCandidate,
+    FloodwayReviewBasis,
+    select_crossing,
+)
 
-floodways = (FloodwayCandidate(design, results, reviews, floodway_cost_plan),)
+# Capture these inputs at independent review.
+review_basis = FloodwayReviewBasis(reviewed_scope, reviewed_crossing, reviewed_stage, reviewed_crossfall)
+bound_reviews = tuple(BoundFloodwayReview(review, review_basis) for review in reviews)
+floodways = (FloodwayCandidate(design, results, bound_reviews, floodway_cost_plan),)
 decision = select_crossing(
     study,
     grade,

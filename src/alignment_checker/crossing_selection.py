@@ -3,9 +3,11 @@
 from dataclasses import dataclass, replace
 from datetime import date
 
+from alignment_checker._validation import finite_number
 from alignment_checker.contracts import RevisionRef, RuleStatus
 from alignment_checker.crossing_cases import ModelCase
 from alignment_checker.crossing_search import CrossingStudy, CrossingTrial, GradeChoice, search_crossings
+from alignment_checker.events import WitnessScope
 from alignment_checker.floodway_parameters import (
     FloodwayAssessment,
     FloodwayDesign,
@@ -20,12 +22,30 @@ from alignment_checker.waterways import CrossingOccurrence
 
 
 @dataclass(frozen=True, slots=True)
+class FloodwayReviewBasis:
+    """Site and resolved formation inputs covered by an independent review."""
+
+    scope: WitnessScope
+    crossing: CrossingOccurrence
+    stage: RevisionRef
+    crossfall: float
+
+
+@dataclass(frozen=True, slots=True)
+class BoundFloodwayReview:
+    """Retain the site inputs affirmed by the reviewer with the approved result."""
+
+    review: FloodwayReview
+    basis: FloodwayReviewBasis
+
+
+@dataclass(frozen=True, slots=True)
 class FloodwayCandidate:
     """One configured design with applicable reviewed results and a CAPEX plan."""
 
     design: FloodwayDesign
     results: tuple[FloodwayResult, ...]
-    reviews: tuple[FloodwayReview, ...]
+    reviews: tuple[BoundFloodwayReview, ...]
     cost_plan: FixedPlan | None
 
 
@@ -87,6 +107,7 @@ def _floodway(
     candidate: FloodwayCandidate,
     as_of: date,
     cost_scope: RevisionRef,
+    review_basis: FloodwayReviewBasis,
 ) -> CrossingAlternative:
     design = candidate.design
     option = design.option
@@ -101,10 +122,15 @@ def _floodway(
         raise ValueError("Floodway design must cover the current crossing and match its formation, terrain and stage")
     if {event.ref: event for event in option.events} != {event.ref: event for event in floodway_events}:
         raise ValueError("Floodway design must match the independently supplied case and limits inventory")
-    assessment = assess_floodway(geometry, design, as_of, results=candidate.results, reviews=candidate.reviews)
+    if type(candidate.reviews) is not tuple or any(type(item) is not BoundFloodwayReview for item in candidate.reviews):
+        raise TypeError("Require immutable floodway reviews bound to their approved site inputs")
+    reviews = tuple(item.review for item in candidate.reviews if item.basis == review_basis)
+    assessment = assess_floodway(geometry, design, as_of, results=candidate.results, reviews=reviews)
     pricing = _capex_row(study, candidate, cost_scope)
     capex = None if pricing is None else _capex(pricing)
     issues: list[str] = []
+    if len(reviews) != len(candidate.reviews):
+        issues.append("STALE_FLOODWAY_REVIEW_BASIS")
     grade_pass = study.limits.accepts(geometry.profile)
     if not grade_pass:
         issues.append("PROFILE_LIMITS_FAILED")
@@ -221,7 +247,13 @@ def select_crossing(
             )
             for item in study.items
         )
-    rows.extend(_floodway(study, geometry, floodway_events, candidate, as_of, cost_scope) for candidate in floodways)
+    review_basis = FloodwayReviewBasis(
+        study.scope, study.crossing, study.inventory.basis.stage, finite_number(study.crossfall, "crossfall")
+    )
+    rows.extend(
+        _floodway(study, geometry, floodway_events, candidate, as_of, cost_scope, review_basis)
+        for candidate in floodways
+    )
     if len({row.ref.entity_id for row in rows}) != len(rows):
         raise ValueError("Repeated crossing alternative")
     passing = {row.ref: row.capex for row in rows if row.status is RuleStatus.PASS and row.capex is not None}

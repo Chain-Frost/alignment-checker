@@ -12,7 +12,13 @@ from test_culvert_catalogue import rate
 
 from alignment_checker.contracts import RevisionRef, RuleStatus
 from alignment_checker.crossing_search import CrossingStudy
-from alignment_checker.crossing_selection import CrossingSelection, FloodwayCandidate, select_crossing
+from alignment_checker.crossing_selection import (
+    BoundFloodwayReview,
+    CrossingSelection,
+    FloodwayCandidate,
+    FloodwayReviewBasis,
+    select_crossing,
+)
 from alignment_checker.floodway_parameters import (
     FloodwayDesign,
     FloodwayEvent,
@@ -78,7 +84,10 @@ def _candidate() -> FloodwayCandidate:
         ref("external-model"),
     )
     results = tuple(FloodwayResult(design, event.ref, ref(f"output-{i}"), 0.25, 1.5) for i, event in enumerate(EVENTS))
-    reviews = tuple(FloodwayReview(ref(f"review-{i}"), result) for i, result in enumerate(results))
+    basis = FloodwayReviewBasis(STUDY.scope, STUDY.crossing, STAGE, STUDY.crossfall)
+    reviews = tuple(
+        BoundFloodwayReview(FloodwayReview(ref(f"review-{i}"), result), basis) for i, result in enumerate(results)
+    )
     charge = Charge(
         ChargeKey(FLOODWAY, STAGE, FLOODWAY, "floodway", Ledger.CAPEX, MeasureUnit.COUNT),
         ValueRange.exact(Decimal(1)),
@@ -144,7 +153,8 @@ def test_missing_or_stale_evidence_keeps_selection_open() -> None:
         assert result.contenders == (BOX,)
         assert not result.complete
         assert result.selected is None
-    approved_breach = replace(candidate, results=(breach,), reviews=(FloodwayReview(ref("new-review"), breach),))
+    bound = replace(candidate.reviews[0], review=FloodwayReview(ref("new-review"), breach))
+    approved_breach = replace(candidate, results=(breach,), reviews=(bound,))
     result = _run(approved_breach)
     assert result.alternatives[-1].status is RuleStatus.FAIL
     assert result.selected == BOX
@@ -181,3 +191,28 @@ def test_unsupported_culvert_layout_keeps_all_stock_rows() -> None:
     assert all(row.status is RuleStatus.UNVERIFIED and row.issues for row in result.alternatives[:2])
     assert result.contenders == (FLOODWAY,)
     assert result.selected is None
+
+
+def test_review_requires_current_formation_crossfall_and_stage_revision() -> None:
+    """An unchanged template and stage ID cannot carry obsolete model review."""
+    study = _study(2100)
+    candidate = _candidate()
+    model = replace(study.scope.model, rule_set=ref("updated-formation-rules"))
+    stage = replace(STAGE, revision_id="2")
+    updated_stage = replace(
+        study,
+        scope=replace(study.scope, model=replace(study.scope.model, stage=stage)),
+        inventory=replace(study.inventory, basis=replace(study.inventory.basis, stage=stage)),
+        book=replace(study.book, rates=tuple(replace(rate, stage=stage) for rate in study.book.rates)),
+    )
+    for changed in (
+        replace(study, scope=replace(study.scope, model=model)),
+        replace(study, crossfall=0.015625),
+        updated_stage,
+    ):
+        result = select_crossing(changed, CHOICE, EVENTS, (replace(candidate, cost_plan=None),), DAY, cost_scope=SCOPE)
+        floodway = result.alternatives[-1]
+        assert floodway.floodway is not None
+        assert floodway.floodway.status is RuleStatus.UNVERIFIED
+        assert "STALE_FLOODWAY_REVIEW_BASIS" in floodway.issues
+        assert result.selected is None
