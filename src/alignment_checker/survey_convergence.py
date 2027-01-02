@@ -137,7 +137,7 @@ def compare_surveys(
         before, after = _incident(previous, xy, old), _incident(current, xy, new)
         a = [s.elevation_m for s in before if s.elevation_m is not None]
         b = [s.elevation_m for s in after if s.elevation_m is not None]
-        seam = max(b) - min(b) if len(b) >= max(1, len(new.get(xy, ()))) else None
+        seam = max(b) - min(b) if len(b) >= 2 or len(b) == len(after) == 1 else None
         change = max((abs(x - y) for x, y in product(a, b)), default=None)
         if (
             len(a) < max(1, len(old.get(xy, ())))

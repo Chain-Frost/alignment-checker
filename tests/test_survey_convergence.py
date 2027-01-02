@@ -2,12 +2,14 @@
 
 from dataclasses import replace
 
+import numpy as np
 import pytest
-from shapely import Polygon
+from shapely import Polygon, box
 from test_terrain_hierarchy import COARSE, FINE, ref, run
 
 from alignment_checker.contracts import RuleStatus
 from alignment_checker.survey_convergence import compare_surveys
+from alignment_checker.terrain import RasterTile, SurfaceReason
 from alignment_checker.terrain_hierarchy import TerrainAssignment
 
 BASE = replace(run(COARSE), ref=ref("before"))
@@ -67,3 +69,24 @@ def test_shared_oblique() -> None:
     shared = [r for r in result.differences if 1 < r.xy_m[0] < 2.5 and r.xy_m != POINTS[0]]
     assert shared
     assert all(len(r.previous) == len(r.current) == 2 for r in shared)
+
+
+@pytest.mark.parametrize(("limit", "status"), [(5, RuleStatus.FAIL), (14, RuleStatus.UNVERIFIED)])
+def test_known_seam_spread_with_nodata_at_three_source_contact(limit: float, status: RuleStatus) -> None:
+    """A known 14 m spread can fail an inclusive limit despite a third missing level."""
+    southwest = replace(COARSE, mask=replace(COARSE.mask, ref=ref("southwest"), geometry=box(1, 3, 2, 4)))
+    northeast = replace(FINE, mask=replace(FINE.mask, ref=ref("northeast"), geometry=box(2, 4, 3, 5)))
+    tile = RasterTile(ref("nodata tile"), 0, 0, np.full((3, 3), 40.0), np.zeros((3, 3), dtype=bool))
+    remainder = replace(
+        FINE,
+        surface=replace(FINE.surface, source=replace(FINE.surface.source, ref=ref("nodata survey")), tiles=(tile,)),
+        mask=COARSE.mask,
+    )
+    current = run(southwest, northeast, remainder)
+    assert not current.covered
+    result = compare_surveys(BASE, current, POINTS, spacing_m=0.5, seam_limit_m=limit, change_limit_m=100)
+    assert result.status is status
+    (junction,) = (row for row in result.differences if row.xy_m == POINTS[0])
+    assert junction.seam_m == 14
+    assert [sample.elevation_m for sample in junction.current] == [26, 40, None]
+    assert junction.current[-1].reason is SurfaceReason.NODATA_SUPPORT
