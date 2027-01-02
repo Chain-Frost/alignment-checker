@@ -114,7 +114,7 @@ def test_invalid_survey_and_curvature() -> None:
     """Withhold gaps and reject contradictions, duplicate coverage and noninjective maps."""
     scope, _ = _abrupt()
     with pytest.raises(ValueError, match="RL conflict"):
-        _run(scope, replace(MESH, faces=survey_strip(0, 50, 10) + survey_strip(50, 100, 10.5)))
+        _run(scope, replace(MESH, faces=survey_strip(0, 50, 10) + survey_strip(50, 100, 11)))
     with pytest.raises(ValueError, match="Overlapping"):
         _run(scope, replace(MESH, faces=MESH.faces * 2))
     with pytest.raises(ValueError, match="datum"):
