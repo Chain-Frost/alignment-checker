@@ -96,3 +96,11 @@ The [6 km replay](SECTION_REFINEMENT_CONTROL.md) checks A, D, G, H and L
 through preserved ties, re-screened crossings, survey support and independent
 volume controls. [Geological intersection](GEOLOGY.md) and [strip ownership](TRENCH_BALANCE.md)
 exercise C and F within their declared surface limits. No ADR status changes.
+
+### Implementation evidence under existing decisions
+
+[VER-03](CORRIDOR_REPLAY.md) links OPT-04/05 (#13), FORM-01 (#3),
+TERR-02 (#129), HYD-12 (#105) and EW-07 (#8). Keep verification independent
+of candidate generation. Survey limits, formation approval, objective
+enclosures and hydraulic case applicability remain project inputs.
+The synthetic control adds no design standard or native approval.
