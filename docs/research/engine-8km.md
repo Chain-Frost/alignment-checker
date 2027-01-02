@@ -79,9 +79,9 @@ difference explains the switch.
   A$967.51 and changes the sampled half-width from 13.5 to 13.0 m. On the
   finer mesh the corresponding price change is A$46.72. S350 has slack
   at the crossing and its price is unchanged by the extra solve.
-- Across 57 solves the maximum independent discrepancies were below
-  2.2 × 10⁻¹⁴ m at daylight, 1.5 × 10⁻¹¹ m³ in integrated quantities and
-  7.8 × 10⁻⁹ m² in sampled footprint area. Agreement on the same samples
+- Across 57 solves on each platform the maximum independent discrepancies were below
+  2.2 × 10⁻¹⁴ m at daylight, 2.2 × 10⁻¹¹ m³ in integrated quantities and
+  8.5 × 10⁻⁹ m² in sampled footprint area. Agreement on the same samples
   cannot establish accuracy between them.
 
 ### Runtime and provenance
@@ -203,7 +203,7 @@ the enumerated settings and imply no probability distribution.
 The separate production scan interleaves Direct, northern and southern
 families ordered within each by excess length and length. It checks plan
 controls, profile and actual crossing-floor feasibility, exclusion contact
-and the 50 m study reserve. Every assessed price is checked independently
+and the 50 m study reserve. Every eligible assessed price is checked independently
 with rational arithmetic. The audited inventory, assessed prefix, stop
 reason and all minimum-cost ties must agree. A capped search with no
 eligible result establishes nothing about the unassessed routes.
