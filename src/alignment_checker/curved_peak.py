@@ -1,6 +1,6 @@
 """Screen reviewed peak clearance over bounded circular-arc stream contacts."""
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from fractions import Fraction
 from functools import lru_cache
@@ -158,6 +158,8 @@ def _contacts(
     a: XY,
     b: XY,
     depth: int,
+    *,
+    exact_roots: bool = False,
 ) -> Iterator[tuple[Fraction, Fraction, ContactType]]:
     x, y = map(Fraction, a)
     dx, dy = Fraction(b[0]) - x, Fraction(b[1]) - y
@@ -167,9 +169,9 @@ def _contacts(
     along_origin = dx * x + dy * y
     remaining_boxes = 128
 
-    def side(s: Fraction) -> int:
+    def side(s: Fraction) -> _Range:
         lo, hi = _project(sample(s)[0], dy, -dx)
-        return _sign((lo - offset, hi - offset))
+        return lo - offset, hi - offset
 
     def search(lo: Fraction, hi: Fraction, remaining: int) -> Iterator[tuple[Fraction, Fraction, ContactType]]:
         nonlocal remaining_boxes
@@ -189,18 +191,47 @@ def _contacts(
         derivative_lo, derivative_hi = _project(tangent, dy, -dx)
         spread = curvature * reach
         if _sign((derivative_lo - spread, derivative_hi + spread)):
-            left, right = side(lo), side(hi)
+            left_side, right_side = side(lo), side(hi)
+            if exact_roots:
+                for endpoint, signed_side in ((lo, left_side), (hi, right_side)):
+                    if signed_side == (0, 0):
+                        along = _project(sample(endpoint)[0], dx, dy)
+                        if along_origin <= along[1] and along[0] <= along_origin + norm:
+                            proven = 0 < endpoint < length and along_origin < along[0] <= along[1] < along_origin + norm
+                            yield endpoint, endpoint, ContactType.TRANSVERSE if proven else ContactType.AMBIGUOUS
+                        return
+            left, right = _sign(left_side), _sign(right_side)
             if left == right and left != 0:
                 return
             if left * right == -1:
                 # Refine a certified unique root without ever discarding an uncertain midpoint.
                 for _ in range(remaining):
                     center = (lo + hi) / 2
-                    sign = side(center)
+                    center_side = side(center)
+                    if exact_roots and center_side == (0, 0):
+                        lo = hi = center
+                        break
+                    sign = _sign(center_side)
                     if sign == left:
                         lo = center
                     elif sign == right:
                         hi = center
+                    elif exact_roots:
+                        # An uncertain midpoint does not prove a root there.
+                        # Probe either side and keep certified endpoint signs.
+                        previous = lo, hi
+                        probes = ((lo + center) / 2, (center + hi) / 2)
+                        for probe in probes:
+                            probe_side = side(probe)
+                            if probe_side == (0, 0):
+                                lo = hi = probe
+                                break
+                            if _sign(probe_side) == left:
+                                lo = probe
+                            elif _sign(probe_side) == right:
+                                hi = probe
+                        if lo == hi or (lo, hi) == previous:
+                            break
                     else:
                         break
                 center, half = (lo + hi) / 2, (hi - lo) / 2
@@ -270,14 +301,55 @@ def screen_curved_peak_levels(
         numerical effort and sets no positional or engineering tolerance.
         At most 128 interval boxes are visited per stream segment.
     """
-    plan, profile = geometry.plan, geometry.profile
-    domain = plan.domain
+    plan = geometry.plan
     if len(plan.elements) != 1 or plan.elements[0].kind is not HorizontalKind.ARC:
         raise ValueError("Curved peak screening requires one circular arc")
     arc = plan.elements[0]
     length, curvature = Fraction(arc.length_m), abs(Fraction(arc.start_curvature_per_m))
     if length * curvature > 1:
         raise ValueError("Curved peak screening supports an absolute turn of at most one radian")
+    scope = _scope(geometry, network, asset, formation, criterion, events, subdivision_depth)
+    mask = network.basis.stream_coverage
+    sample = _arc_sampler(arc)
+    centered, _ = sample(length / 2)
+    east, north = centered
+    rectangle_bounds = (
+        _outward(east[0] - length / 2, -inf),
+        _outward(north[0] - length / 2, -inf),
+        _outward(east[1] + length / 2, inf),
+        _outward(north[1] + length / 2, inf),
+    )
+    coverage = Coverage.UNKNOWN
+    if mask.geometry.covers(Point(arc.east_m, arc.north_m)):
+        coverage = Coverage.PARTIAL
+    if all(map(isfinite, rectangle_bounds)):
+        west, south, east_bound, north_bound = rectangle_bounds
+        envelope = Polygon([(west, south), (east_bound, south), (east_bound, north_bound), (west, north_bound)])
+        if mask.geometry.covers(envelope):
+            coverage = Coverage.COMPLETE
+
+    hits = (
+        sorted(
+            hit
+            for a, b in pairwise(reach.vertices)
+            for hit in _contacts(sample, length, curvature, a, b, subdivision_depth)
+        )
+        for reach in network.reaches
+    )
+    return _evaluate_inventory(scope, coverage, hits, formation, criterion, events, evidence)
+
+
+def _scope(
+    geometry: AlignmentGeometry,
+    network: DrainageNetwork,
+    asset: AssetKind,
+    formation: RevisionRef,
+    criterion: Criterion,
+    events: tuple[RevisionRef, ...],
+    subdivision_depth: int,
+) -> CurvedPeakScope:
+    plan, profile = geometry.plan, geometry.profile
+    domain = plan.domain
     if type(subdivision_depth) is not int or not 0 <= subdivision_depth <= 24:
         raise ValueError("Subdivision depth must be an integer from 0 through 24")
     if (
@@ -309,35 +381,26 @@ def screen_curved_peak_levels(
     mask = network.basis.stream_coverage
     if frame != mask.frame or frame.distance_basis is not DistanceBasis.GROUND:
         raise ValueError("Expected a common ground-distance frame")
-    scope = CurvedPeakScope(geometry, network, subdivision_depth)
-    sample = _arc_sampler(arc)
-    centered, _ = sample(length / 2)
-    east, north = centered
-    rectangle_bounds = (
-        _outward(east[0] - length / 2, -inf),
-        _outward(north[0] - length / 2, -inf),
-        _outward(east[1] + length / 2, inf),
-        _outward(north[1] + length / 2, inf),
-    )
-    coverage = Coverage.UNKNOWN
-    if mask.geometry.covers(Point(arc.east_m, arc.north_m)):
-        coverage = Coverage.PARTIAL
-    if all(map(isfinite, rectangle_bounds)):
-        west, south, east_bound, north_bound = rectangle_bounds
-        envelope = Polygon([(west, south), (east_bound, south), (east_bound, north_bound), (west, north_bound)])
-        if mask.geometry.covers(envelope):
-            coverage = Coverage.COMPLETE
+    return CurvedPeakScope(geometry, network, subdivision_depth)
 
+
+def _evaluate_inventory(
+    scope: CurvedPeakScope,
+    coverage: Coverage,
+    hits: Iterable[list[tuple[Fraction, Fraction, ContactType]]],
+    formation: RevisionRef,
+    criterion: Criterion,
+    events: tuple[RevisionRef, ...],
+    evidence: tuple[ArcPeakLevel, ...],
+) -> CurvedPeakScreen:
+    network, geometry = scope.network, scope.geometry
+    domain, profile = geometry.plan.domain, geometry.profile
+    frame = network.basis.stream_coverage.frame
     contacts: list[ArcContact] = []
     stations: dict[CrossingKey, _Range] = {}
-    for reach in network.reaches:
-        hits = sorted(
-            hit
-            for a, b in pairwise(reach.vertices)
-            for hit in _contacts(sample, length, curvature, a, b, subdivision_depth)
-        )
+    for reach, reach_hits in zip(network.reaches, hits, strict=True):
         merged: list[tuple[Fraction, Fraction, ContactType]] = []
-        for lo, hi, contact in hits:
+        for lo, hi, contact in reach_hits:
             if merged and lo <= merged[-1][1]:
                 previous, end, _ = merged[-1]
                 merged[-1] = previous, max(end, hi), ContactType.AMBIGUOUS
