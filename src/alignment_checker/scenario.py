@@ -44,7 +44,24 @@ class ReachScenario:
             or any(c not in "0123456789abcdef" for c in self.engine)
         ):
             raise ValueError("Expected lowercase engine commit SHA")
-        if self.scenario.project_id != self.record.geometry.project.project_id:
+        project = self.record.geometry.project.project_id
+        if (
+            type(self.inputs) is not tuple
+            or len(self.inputs) < 2
+            or any(type(item) is not SectionInput for item in self.inputs)
+        ):
+            raise ValueError("Expected at least two section inputs")
+        if any(
+            type(r) is not RevisionRef or r.project_id != project
+            for r in (
+                self.scenario,
+                self.owner,
+                self.envelope,
+                self.model.template.ref,
+                *(item.trace_ref for item in self.inputs),
+                *(item.terrain.ref for item in self.inputs),
+            )
+        ):
             raise ValueError("Wrong scenario project")
         if any(rule.zone is not None for rule in self.model.rules):
             raise ValueError("Spatially zoned cases require the external zone inventory")

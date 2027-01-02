@@ -79,3 +79,17 @@ def test_missing_terrain() -> None:
     data = encode_scenario(case)
     _, result = replay_scenario(data, expected_sha256=sha256(data).hexdigest(), engine=ENGINE)
     assert result.quantities is None
+
+
+@pytest.mark.parametrize("field", ["owner", "envelope"])
+def test_foreign_work(field: str) -> None:
+    """Unresolved sections cannot bypass ownership validation during replay."""
+    source = example()
+    start, middle, end = source.inputs
+    case = replace(source, inputs=(start, replace(middle, terrain=replace(middle.terrain, runs=())), end))
+    data = encode_scenario(case)
+    needle = f'"entity_id":"{field}","project_id":"synthetic"'.encode()
+    assert data.count(needle) == 1
+    data = data.replace(needle, needle.replace(b"synthetic", b"foreign"))
+    with pytest.raises(ValueError, match="scenario project"):
+        replay_scenario(data, expected_sha256=sha256(data).hexdigest(), engine=ENGINE)
