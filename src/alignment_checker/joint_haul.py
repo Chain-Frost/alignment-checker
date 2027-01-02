@@ -15,8 +15,6 @@ from alignment_checker.materials import (
     MaterialRef,
     MaterialState,
     NodeKind,
-    _account_key,
-    _validate_accounts,
 )
 from alignment_checker.scheduling import ScheduledPlan, SchedulePolicy, ScheduleSearch, optimise_schedule
 
@@ -108,11 +106,19 @@ type _Milestone = tuple[RevisionRef, str, MaterialRef, MaterialState, float, int
 
 
 def _fixed_accounts(plan: HaulPlan, nodes: dict[str, HaulNode]) -> dict[_AccountKey, float | None]:
-    accounts = {_account_key(account): account for account in plan.accounts}
-    _validate_accounts(accounts, nodes)
     fixed: dict[_AccountKey, float | None] = {}
-    for key, account in accounts.items():
-        kind = nodes[account.node_id].kind
+    for account in plan.accounts:
+        node = nodes.get(account.node_id)
+        if node is None:
+            raise ValueError("Material account references an absent graph node")
+        kind = node.kind
+        if kind is not NodeKind.STOCKPILE and (account.opening_t != 0 or account.closing_t != 0):
+            raise ValueError("Inventory can only be recorded at stockpiles")
+        if kind not in (NodeKind.EXCAVATION, NodeKind.BORROW) and account.production_t != 0:
+            raise ValueError("Production requires an excavation or borrow node")
+        if kind not in (NodeKind.FILL, NodeKind.DISPOSAL) and account.consumption_t != 0:
+            raise ValueError("Consumption requires a fill or disposal node")
+        key = account.stage, account.node_id, account.material, account.state
         if kind is not NodeKind.BORROW and account.production_t != 0:
             fixed[(*key, "production")] = account.production_t
         if kind is not NodeKind.DISPOSAL and account.consumption_t != 0:
