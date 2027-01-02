@@ -293,8 +293,8 @@ is the selector station, which can be the open reach's midpoint.
 Supply each optional `criteria_zones.CriteriaMap` as a framed coverage polygon
 and tuple of named `ZoneClass` polygons. All closed classes at a point must
 pass, including combinations of overlapping geology and planning zones.
-Missing coverage, unclassified gaps, incompatible frames, curved mapped
-alignments and inexact tangent contacts block acceptance. A map describes
+Missing coverage, unclassified gaps, incompatible frames and
+inexact tangent contacts block acceptance. A map describes
 the centreline only. Continue to check the actual footprint separately.
 
 A hard failure or unverified trial has no objective score and cannot consume
@@ -310,3 +310,28 @@ Use project-approved sampling, additional event stations and independent
 coverage checks. The optimiser does not prove continuous compliance or
 global infeasibility. Revise the comparison basis when the terrain, maps,
 formation, criteria, operating inputs or sampling policy changes.
+
+## Configure additional checks
+
+Use [curve refinement](CURVED_CRITERIA.md) for each map that covers arcs
+or clothoids. Enable [adaptive sections](ADAPTIVE_CRITERIA.md) on the
+corridor policy. Both require project-selected numerical controls.
+
+```python
+from dataclasses import replace
+from alignment_checker.adaptive_criteria import AdaptiveCriteria
+from alignment_checker.criteria_zones import CurveRefinement
+
+curve = CurveRefinement(chord_limit_m, panel_span_m, evaluation_error_m, panel_budget)
+adaptive = AdaptiveCriteria(max_station_spacing_m=spacing_m,
+                            interpolation_tolerance_m=tolerance_m,
+                            max_stations=station_budget, max_depth=depth_budget)
+policy = replace(policy, geology=replace(geology, curve_refinement=curve),
+                 adaptive=adaptive)
+check = policy.evaluate(geometry)
+```
+
+For crossing options, supply [culvert parameters](CULVERT_PARAMETERS.md)
+to the crossing search or compare reviewed event results with the
+[floodway parameters](FLOODWAY_PARAMETERS.md). Run these checks separately
+from the corridor grade and batter assessment.

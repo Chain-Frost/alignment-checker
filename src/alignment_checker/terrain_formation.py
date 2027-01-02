@@ -246,6 +246,18 @@ def _inward_surface(terrain: Terrain, patch_starts: tuple[float, ...], start: fl
     return patch.surface if patch is not None and start < patch.end_m else terrain.regional
 
 
+def formation_seams(geometry: AlignmentGeometry, terrain: Terrain, plan: FormationPlan) -> tuple[float, ...]:
+    """Return all ownership seams before querying terrain or allocating sections."""
+    boundaries = {
+        *plan.split_stations_m,
+        *(element.start_s_m for element in geometry.plan.elements),
+        *(element.s_start_m for element in geometry.profile.elements),
+        *plan.model.station_boundaries(),
+        *(s for patch in terrain.patches for s in (patch.start_m, patch.end_m)),
+    }
+    return (plan.start_m, *sorted(float(s) for s in boundaries if plan.start_m < s < plan.end_m), plan.end_m)
+
+
 def resolve_reaches(geometry: AlignmentGeometry, terrain: Terrain, plan: FormationPlan) -> tuple[ReachInput, ...]:
     """Resolve an ordered raster-backed formation partition for incremental assessment.
 
@@ -282,14 +294,7 @@ def _resolve_reaches(
     if any(rule.zone is not None and rule.zone.spatial_context != frame.ref for rule in plan.model.rules):
         raise ValueError("Zone rules must use the resolved alignment frame")
 
-    boundaries = {
-        *plan.split_stations_m,
-        *(element.start_s_m for element in geometry.plan.elements),
-        *(element.s_start_m for element in profile.elements),
-        *plan.model.station_boundaries(),
-        *(s for patch in terrain.patches for s in (patch.start_m, patch.end_m)),
-    }
-    seams = (plan.start_m, *sorted(float(s) for s in boundaries if plan.start_m < s < plan.end_m), plan.end_m)
+    seams = formation_seams(geometry, terrain, plan)
     offsets = tuple(sorted({0.0, *plan.offsets_m}))
     zone_evidence = tuple(
         (binding.zone.ref, binding.zone.geometry.wkb_hex, binding.coverage.ref, binding.coverage.geometry.wkb_hex)

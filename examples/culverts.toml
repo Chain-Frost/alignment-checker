@@ -1,0 +1,74 @@
+# Synthetic example for tests/test_crossing_search.py.
+schema = 1
+project = "synthetic"
+base_id = "comparison"
+base_revision = "1"
+id = "comparison"
+revision = "2"
+rate_book_id = "costs"
+rate_book_revision = "1"
+
+[geometry]
+invert_id = "invert-policy"
+invert_revision = "1"
+inlet_side = "left"
+inlet_recess_m = 0.125
+outlet_recess_m = 0.25
+skew_ds_du = 0
+crossfall = 0
+position_tolerance_m = 1e-9
+angle_tolerance_rad = 1e-12
+
+[[items]]
+id = "P900"
+revision = "1"
+shape = "pipe"
+span_mm = 900
+rise_mm = 900
+count = 1
+roughness = 0.013
+installed_scope = "pipe"
+fixed_scope = "ends"
+crown_rule = "crown"
+
+[[items]]
+id = "B1200"
+revision = "1"
+shape = "box"
+span_mm = 1200
+rise_mm = 900
+count = 1
+roughness = 0.013
+installed_scope = "box"
+fixed_scope = "ends"
+crown_rule = "crown"
+
+[[crown_rules]]
+id = "crown"
+revision = "1"
+minimum_gap_m = 0.125
+source = { authority = "Synthetic authority", document = "Fixture", edition = "1", clause = "A", derivation = "Control only", approval = "test" }
+
+[[rates]]
+scope = "pipe"
+unit = "m"
+source_id = "pipe"
+source_revision = "1"
+components = ["pipe"]
+value = 100
+
+[[rates]]
+scope = "box"
+unit = "m"
+source_id = "box"
+source_revision = "1"
+components = ["box"]
+value = 150
+
+[[rates]]
+scope = "ends"
+unit = "count"
+source_id = "ends"
+source_revision = "1"
+components = ["ends"]
+value = 500
