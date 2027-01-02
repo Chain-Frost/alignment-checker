@@ -22,16 +22,39 @@ and runtime environment. A digest detects changes and does not authenticate
 the issuer. Keep these inputs together with the result manifest. The
 [profile checkpoint runner](RESUME.md) still replays only profile reports.
 
-Version 1 accepts at most 16 MiB of canonical JSON per case. Only constructor
+Both schemas accept at most 16 MiB of canonical JSON per case. Only constructor
 fields reachable from the typed input schema are reconstructed. Derived
 indexes are regenerated. The evaluator checks samples against the restored
 plan and profile before section selection and quantity integration. The
 record holds no prior pass flag. Preserve unresolved diagnostics and require
 fresh clearance and coverage checks before ranking.
 
-This format covers one homogeneous unzoned partition per case. It excludes
+The reach schema covers one homogeneous unzoned partition per case. It excludes
 external zone polygons, rate books, hydraulic files and solver state. Preserve
 the engine revision for replay. No automatic migration between schema or
 engine versions is provided. In the 100 m synthetic control the level case
 gives 600 m³. The parabolic crest gives an end-area estimate of 825 m³ at
 50 m spacing. That estimate is specific to the sampled mesh.
+
+## Multi-partition work archive
+
+For a full formation placement assessment use `WorkScenario` with the
+same encoder and the separate `replay_work` entry point. Its
+`alignment-checker/formation-work/1` schema stores the resolved editable
+alignment, complete ordered work bands, terrain and approach evidence,
+model, zone polygons and survey coverage, placement schedule and dated
+rate book. Use one stage and owner. Supply every zone referenced by the
+model exactly once. Keep the [partition rules](RECOST.md) and independent
+swept-clearance checks in force.
+
+The archive uses hexadecimal WKB for ground-frame polygons, ISO calendar
+dates and decimal strings for monetary inputs. Restore only from the trusted
+project catalogue with a separate digest and engine SHA. The runner rebuilds
+the sections and quantities before applying the rates. Missing commercial
+coverage leaves the quote incomplete. Even a complete placement amount
+requires separate feasibility checks before ranking.
+
+The two-band control in `tests/test_work_scenario.py` restores a 100 m
+platform on flat terrain. A zone selecting a wider left treatment raises
+the synthetic total from AUD 1,600 to AUD 3,000. The archive excludes
+hydraulic models, external source rasters, haul schedules and solver state.
